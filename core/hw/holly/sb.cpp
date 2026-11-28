@@ -225,7 +225,7 @@ static void sb_write_SB_SFRES(u32 addr, u32 data)
 template <u32 reg_addr>
 void sb_write_SUSP(u32 addr, u32 data)
 {
-	SB_REGN_32(reg_addr) = (SB_REGN_32(reg_addr) & 0xfffffffe) | (data & 1);
+	// DMA suspend not implemented
 }
 
 void HollyRegisters::init()
@@ -453,7 +453,7 @@ void HollyRegisters::init()
 	setRW<SB_ADTSEL_addr, u32, 7>();
 
 	//0x005F7814    SB_ADEN     RW  AICA:G2-DMA enable
-	setRW<SB_ADEN_addr, u32, 1>();
+	// aica
 
 	//0x005F7818    SB_ADST     RW  AICA:G2-DMA start
 	// aica
@@ -654,6 +654,7 @@ void sb_Init()
 	bba_Init();
 	ModemInit();
 
+	SB_ISTNRM1 = 0;
 	SB_SBREV = 0xB;
 	SB_G2ID = 0x12;
 	SB_G1SYSM = ((0 << 4) | 1);
@@ -698,4 +699,5 @@ void sb_deserialize(Deserializer& deser)
 {
 	deser >> sb_regs;
 	deser >> SB_ISTNRM1;
+	SB_ADST &= 1; // get rid of defunct SB_ADST hack
 }
