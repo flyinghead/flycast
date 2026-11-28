@@ -30,7 +30,7 @@ protected:
         emu.init(DC_PLATFORM_DREAMCAST);
         settings.content.windowsCE = true;
 		CCN_MMUCR.AT = 1;
-		mmu::enabled = true;
+		mmu::mmuOn = true;
 		mmu::reset();
 	}
 
