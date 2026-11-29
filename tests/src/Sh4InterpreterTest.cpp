@@ -102,3 +102,12 @@ TEST_F(Sh4InterpreterTest, DoubleFloatingPointTest)
 {
 	Sh4OpTest::DoubleFloatingPointTest();
 }
+TEST_F(Sh4InterpreterTest, MacLTest)
+{
+	Sh4OpTest::MacLTest();
+}
+TEST_F(Sh4InterpreterTest, MacWTest)
+{
+	Sh4OpTest::MacWTest();
+}
+

@@ -1365,22 +1365,27 @@ sh4op(i0100_nnnn_mmmm_1111)
 {
 	u32 n = GetN(op);
 	u32 m = GetM(op);
-	if (ctx->sr.S != 0)
-	{
-		die("mac.w @<REG_M>+,@<REG_N>+ : S=1");
+
+	s32 rn = (s32)(s16)ReadMem16(ctx->r[n]);
+	s32 rm = (s32)(s16)ReadMem16(ctx->r[m] + (n == m ? 2 : 0));
+	ctx->r[n] += 2;
+	ctx->r[m] += 2;
+
+	s32 mul = rm * rn;
+	if (ctx->sr.S == 0)	{
+		ctx->mac.full += (int64_t)mul;
 	}
 	else
 	{
-		s32 rm,rn;
-
-		rn = (s32)(s16)ReadMem16(ctx->r[n]);
-		rm = (s32)(s16)ReadMem16(ctx->r[m] + (n == m ? 2 : 0));
-
-		ctx->r[n] += 2;
-		ctx->r[m] += 2;
-
-		s32 mul = rm * rn;
-		ctx->mac.full += (s64)mul;
+		int64_t acc = (int)ctx->mac.l + (int64_t)mul;
+		if (acc > 0x7fffffff)
+			// set mach lsb bit to 1
+			ctx->mac.full = 0x17fffffffll;
+		else if (acc < -0x80000000ll)
+			// set mach lsb bit to 1
+			ctx->mac.full = 0x180000000ll;
+		else
+			ctx->mac.l = acc;
 	}
 }
 //mac.l @<REG_M>+,@<REG_N>+
@@ -1390,14 +1395,14 @@ sh4op(i0000_nnnn_mmmm_1111)
 	u32 m = GetM(op);
 	s32 rm, rn;
 
-	verify(ctx->sr.S == 0);
-
 	ReadMemS32(rm, ctx->r[m]);
 	ReadMemS32(rn, ctx->r[n] + (n == m ? 4 : 0));
 	ctx->r[m] += 4;
 	ctx->r[n] += 4;
 
-	ctx->mac.full += (s64)rm * (s64)rn;
+	ctx->mac.full += (int64_t)rm * (int64_t)rn;
+	if (ctx->sr.S == 1)
+		ctx->mac.full = std::clamp<int64_t>(ctx->mac.full, -0x800000000000ll, 0x7fffffffffffll);
 }
 
 //mul.l <REG_M>,<REG_N>
