@@ -288,9 +288,9 @@ static void GDCC_HLE_GETSCD()
 		gd_hle_state.cur_sector = cdda.CurrAddr.FAD;
 	u8 scd[100];
 	gd_get_subcode(format, gd_hle_state.cur_sector, scd);
-	verify(scd[3] == size);
+	size = std::min<u32>(size, scd[3]);
 
-	if (!mmu::enabled() && GetMemPtr(dest, size) != NULL)
+	if (!mmu::enabled() && GetMemPtr(dest, size) != nullptr)
 		memcpy(GetMemPtr(dest, size), scd, size);
 	else
 	{
@@ -351,7 +351,6 @@ static void multi_xfer()
 			}
 			if (gd_hle_state.multi_read_offset >= 2048)
 			{
-				verify(gd_hle_state.multi_read_offset == 2048);
 				gd_hle_state.multi_read_sector++;
 				gd_hle_state.multi_read_offset = 0;
 				break;
