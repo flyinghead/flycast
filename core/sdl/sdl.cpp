@@ -656,12 +656,7 @@ void sdlReceiveSlaveKeyboardEvent(u16 scancode, bool pressed)
 	{
 		u32 flags = SDL_GetWindowFlags(window);
 		if ((flags & SDL_WINDOW_INPUT_FOCUS) == 0)
-		{
 			SDL_SetWindowInputFocus(window);
-			// Doesn't raise the window on linux but shows a popup "Flycast is ready"
-			// Likely to be the same on other platforms for security reasons.
-			SDL_RaiseWindow(window);
-		}
 	}
 }
 
