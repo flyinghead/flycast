@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-22 11:57+0100\n"
-"PO-Revision-Date: 2026-11-22 18:31\n"
+"PO-Revision-Date: 2026-12-01 15:23\n"
 "Last-Translator: \n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
@@ -274,12 +274,12 @@ msgstr "No se puede leer el directorio %s"
 #: core/oslib/storage.cpp:213
 #, c-format
 msgid "Cannot stat %s"
-msgstr "No se puede iniciar %s"
+msgstr "No se pudo obtener archivo de información %s"
 
 #: core/oslib/storage.cpp:234
 #, c-format
 msgid "Invalid device %s"
-msgstr "Dispositivo inválido %s"
+msgstr "Dispositivo %s inválido"
 
 #: core/oslib/storage.cpp:258
 #, c-format
@@ -714,7 +714,7 @@ msgstr "Muestra la pantalla LCD del VMU del control A si es que hay pantalla sec
 
 #: core/ui/settings_video.cpp:228
 msgid "Secondary Display Scaling:"
-msgstr "Escala de pantalla secundaria:"
+msgstr "Escalado de pantalla secundaria:"
 
 #: core/ui/settings_video.cpp:230
 msgid "Fit"
@@ -1122,7 +1122,7 @@ msgstr "Japón"
 
 #: core/ui/settings_general.cpp:246 core/ui/settings_general.cpp:247
 msgid "USA"
-msgstr "Estados unidos"
+msgstr "Estados Unidos"
 
 #: core/ui/settings_general.cpp:246
 msgid "Europe"
@@ -1325,7 +1325,7 @@ msgstr "Activar RetroAchievements"
 
 #: core/ui/settings_general.cpp:415
 msgid "Track your game achievements using RetroAchievements.org"
-msgstr "Sigue los logros de tu juego usando RetroAchievements.org"
+msgstr "Sigue los logros de tus juegos usando RetroAchievements.org"
 
 #: core/ui/settings_general.cpp:419
 msgid "Show Achievement Popups"
@@ -1333,7 +1333,7 @@ msgstr "Mostrar notificaciones de logros"
 
 #: core/ui/settings_general.cpp:420
 msgid "Shows achievement popups in game."
-msgstr "Muestra las notificaciones de logro en el juego"
+msgstr "Muestra las notificaciones de logro en el juego."
 
 #: core/ui/settings_general.cpp:422
 msgid "Enable RetroAchievements hardcore mode. Using cheats and loading a state are not allowed in this mode."
@@ -1527,19 +1527,19 @@ msgstr "Control de pesca"
 
 #: core/ui/settings_controls.cpp:52
 msgid "Pop'n Music controller"
-msgstr "Control de Pop'n Music"
+msgstr "Mando de Pop'n Music"
 
 #: core/ui/settings_controls.cpp:53
 msgid "Racing Controller"
-msgstr "Control de carrera"
+msgstr "Volante"
 
 #: core/ui/settings_controls.cpp:54
 msgid "Densha de Go! Controller"
-msgstr "Control Densha de Go!"
+msgstr "Mando Densha de Go!"
 
 #: core/ui/settings_controls.cpp:55
 msgid "Panther DC/Full Controller"
-msgstr "Control Panther DC/Full"
+msgstr "Mando Panther DC/Full"
 
 #: core/ui/settings_controls.cpp:56
 msgid "DreamParaPara Controller"
@@ -2156,7 +2156,7 @@ msgstr "Flycast no puedo escribir este archivo."
 
 #: core/ui/gui.cpp:1113
 msgid "Select Flycast Home Folder"
-msgstr "Selecciona la carpeta de inicio de Flycast"
+msgstr "Selecciona la carpeta base de Flycast"
 
 #: core/ui/gui.cpp:1147 core/ui/gui.cpp:1278 core/emulator.cpp:723
 msgid "Starting..."
@@ -2972,7 +2972,7 @@ msgstr "No se pudo leer el archivo de textura personalizado"
 
 #: core/rend/CustomTexture.cpp:1030
 msgid "PNG/JPEG custom texture could not be decoded"
-msgstr "No se pudo decodificar la textura personalizada PNG/JPEG"
+msgstr "No se pudo descodificar la textura personalizada PNG/JPEG"
 
 #: core/rend/CustomTexture.cpp:1033
 msgid "Compressed custom texture could not be loaded.\n"
