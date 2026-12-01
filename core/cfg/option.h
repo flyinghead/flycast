@@ -129,6 +129,9 @@ public:
 
 	void save() const override
 	{
+		if (name.empty())
+			// not a persistent option on this platform
+			return;
 		if (overridden) {
 			if (value == overriddenDefault)
 				return;
