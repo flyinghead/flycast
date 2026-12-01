@@ -1,6 +1,8 @@
 #include "gtest/gtest.h"
 #include "types.h"
 #include "cfg/cfg.h"
+#include "cfg/option.h"
+#include <algorithm>
 using namespace config;
 
 class ConfigTest : public ::testing::Test {
@@ -65,4 +67,12 @@ TEST_F(ConfigTest, parseCommandLine)
 	argv[2] = "whatever";
 	parseCommandLine(3, argv);
 	ASSERT_TRUE(settings.content.path.empty());
+}
+
+TEST_F(ConfigTest, unnamedOptionNotSaved)
+{
+	// VblankPacing has no name outside of libretro and must not be saved
+	VblankPacing.save();
+	std::vector<std::string> entries = getEntries("config");
+	ASSERT_EQ(0, std::count(entries.begin(), entries.end(), ""));
 }
