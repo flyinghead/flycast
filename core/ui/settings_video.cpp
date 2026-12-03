@@ -22,6 +22,7 @@
 #include "polygon_viewer_window.h"
 #include "resource_usage_window.h"
 #include "fps_window.h"
+#include "framebuffer_window.h"
 #include "wsi/context.h"
 
 enum RenderAPI {
@@ -407,6 +408,9 @@ void gui_settings_video()
 		if (resourceUsageWindow::supported)
 			OptionCheckbox(T("Show CPU / Memory Usage"), config::ShowResourceUsage,
 					T("Display emulated CPU, main memory and sound memory usage estimates in a separate window."));
+		if (framebufferWindow::supported)
+			OptionCheckbox(T("Show Frame Buffer State"), config::ShowFramebufferState,
+					T("Display the PowerVR2 frame buffer registers and a preview of the displayed frame in a separate window."));
     }
 #ifdef VIDEO_ROUTING
 	ImGui::Spacing();

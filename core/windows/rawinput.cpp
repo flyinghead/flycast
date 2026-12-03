@@ -31,6 +31,7 @@
 #include "ui/resource_usage_window.h"
 #include "ui/fps_window.h"
 #include "ui/audio_volume_window.h"
+#include "ui/framebuffer_window.h"
 
 #include <algorithm>
 #include <cstring>
@@ -288,7 +289,7 @@ static LRESULT CALLBACK rawWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM
 			if (pressed && (textureViewerWindow::hasFocus() || vmuWindow::hasFocus()
 					|| polygonViewerWindow::hasFocus() || geometryStatsWindow::hasFocus()
 					|| resourceUsageWindow::hasFocus() || fpsWindow::hasFocus()
-					|| audioVolumeWindow::hasFocus()))
+					|| audioVolumeWindow::hasFocus() || framebufferWindow::hasFocus()))
 				break;
 			u8 keycode = 0xff;
 			if ((ri.data.keyboard.Flags & RI_KEY_E0) != 0)
@@ -316,7 +317,7 @@ static LRESULT CALLBACK rawWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM
 			if (textureViewerWindow::hasFocus() || vmuWindow::hasFocus()
 					|| polygonViewerWindow::hasFocus() || geometryStatsWindow::hasFocus()
 					|| resourceUsageWindow::hasFocus() || fpsWindow::hasFocus()
-					|| audioVolumeWindow::hasFocus())
+					|| audioVolumeWindow::hasFocus() || framebufferWindow::hasFocus())
 			{
 				ri.data.mouse.usFlags = MOUSE_MOVE_RELATIVE;
 				ri.data.mouse.lLastX = ri.data.mouse.lLastY = 0;

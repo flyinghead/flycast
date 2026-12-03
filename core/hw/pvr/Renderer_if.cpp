@@ -1,4 +1,5 @@
 #include "Renderer_if.h"
+#include "framebuffer_state.h"
 #include "spg.h"
 #include "rend/texconv.h"
 #include "rend/transform_matrix.h"
@@ -546,6 +547,7 @@ void rend_reset()
 void rend_start_render()
 {
 	render_called = true;
+	framebufferState::onRender(FB_W_SOF1);
 	pend_rend = false;
 
 	TA_context *ctx = nullptr;
@@ -646,6 +648,7 @@ int rend_end_render(int tag, int cycles, int jitter, void *arg)
 
 void rend_vblank()
 {
+	framebufferState::vblank(!render_called && fb_dirty && FB_R_CTRL.fb_enable);
 	if (config::EmulateFramebuffer
 			|| (!render_called && fb_dirty && FB_R_CTRL.fb_enable))
 	{

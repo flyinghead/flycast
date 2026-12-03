@@ -3168,3 +3168,243 @@ msgstr ""
 #: core/ui/audio_volume_window.cpp core/ui/settings_audio.cpp
 msgid "Output"
 msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Frame Buffer Panel"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Show Frame Buffer State"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Display the PowerVR2 frame buffer registers and a preview of the displayed frame in a separate window."
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Waiting for the emulator..."
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Paused - showing the last captured state."
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Live - registers sampled every vblank."
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Displayed frame (VRAM)"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "No image: the display is disabled."
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "%d x %d pixels, decoded about 10 times per second"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Display (read)"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Display output"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Read address"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Pixel format"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Size"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Line modulus"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Line doubling"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Padding bits"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Chroma threshold"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Strip buffer"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Render target (write)"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Write address"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Pack mode"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Dithering"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Line stride"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Clip X"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Clip Y"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Scaler"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Alpha threshold"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "K value"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Video output"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Video mode"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Interlace"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Current field"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Pixel doubling"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Start position"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Border color"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Video blanking"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Activity"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Renders to frame buffer"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Renders to texture"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Displayed buffer flips"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "CPU writes to the displayed buffer"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Displayed buffer"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Render addresses (latest / previous)"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Frame buffer emulation"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Enabled"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "On"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Off"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "%.1f / s"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Latest render"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Previous render (double buffering)"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Not a recent render target"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "No render yet"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Full (Emulate frame buffer)"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Fast (renderer output only)"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Render to texture"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "horizontal 1/2"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Field 1"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Field 2"
+msgstr ""
+
+#: core/ui/framebuffer_window.cpp
+msgid "Registers are read from the PowerVR2 at each vblank. The preview is decoded from emulated VRAM: unless frame buffer emulation is enabled, rendered 3D frames are not written back to VRAM, so the preview may be black or stale while the game window shows the picture."
+msgstr ""

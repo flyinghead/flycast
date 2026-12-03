@@ -38,6 +38,7 @@
 #include "resource_usage_window.h"
 #include "fps_window.h"
 #include "audio_volume_window.h"
+#include "framebuffer_window.h"
 
 #include <chrono>
 #include <thread>
@@ -61,6 +62,8 @@ bool mainui_rend_frame()
 		config::ShowGeometryStats = false;
 	if (!resourceUsageWindow::update(game_started && config::ShowResourceUsage, emu.running()))
 		config::ShowResourceUsage = false;
+	if (!framebufferWindow::update(game_started && config::ShowFramebufferState))
+		config::ShowFramebufferState = false;
 	if (!vmuWindow::update(game_started && settings.platform.isConsole() && config::ShowVmuWindow))
 		config::ShowVmuWindow = false;
 	if (!textureViewerWindow::update(game_started && config::ShowTextureViewer))

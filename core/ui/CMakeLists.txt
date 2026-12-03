@@ -42,6 +42,7 @@ if(NOT LIBRETRO)
         target_sources(${PROJECT_NAME} PRIVATE resource_usage_window.cpp resource_usage_window.h)
         target_sources(${PROJECT_NAME} PRIVATE fps_window.cpp fps_window.h)
         target_sources(${PROJECT_NAME} PRIVATE audio_volume_window.cpp audio_volume_window.h)
+        target_sources(${PROJECT_NAME} PRIVATE framebuffer_window.cpp framebuffer_window.h)
         target_link_libraries(${PROJECT_NAME} PRIVATE gdi32 user32)
     endif()
 

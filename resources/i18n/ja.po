@@ -3190,3 +3190,183 @@ msgstr "VMUビープ音"
 msgid "Output"
 msgstr "出力（全体）"
 
+
+msgid "Frame Buffer Panel"
+msgstr "フレームバッファパネル"
+
+msgid "Show Frame Buffer State"
+msgstr "フレームバッファの状態を表示"
+
+msgid "Display the PowerVR2 frame buffer registers and a preview of the displayed frame in a separate window."
+msgstr "PowerVR2 のフレームバッファ関連レジスタと表示中フレームのプレビューを別ウィンドウに表示します。"
+
+msgid "Waiting for the emulator..."
+msgstr "エミュレーターの開始を待っています..."
+
+msgid "Paused - showing the last captured state."
+msgstr "一時停止中：最後に取得した状態を表示しています。"
+
+msgid "Live - registers sampled every vblank."
+msgstr "リアルタイム：VBlank ごとにレジスタを取得しています。"
+
+msgid "Displayed frame (VRAM)"
+msgstr "表示中のフレーム（VRAM）"
+
+msgid "No image: the display is disabled."
+msgstr "画像なし：表示出力が無効です。"
+
+msgid "%d x %d pixels, decoded about 10 times per second"
+msgstr "%d x %d ピクセル（毎秒約10回デコード）"
+
+msgid "Display (read)"
+msgstr "表示（読み出し）"
+
+msgid "Display output"
+msgstr "表示出力"
+
+msgid "Read address"
+msgstr "読み出しアドレス"
+
+msgid "Pixel format"
+msgstr "ピクセル形式"
+
+msgid "Size"
+msgstr "サイズ"
+
+msgid "Line modulus"
+msgstr "ライン間隔（modulus）"
+
+msgid "Line doubling"
+msgstr "ライン倍化"
+
+msgid "Padding bits"
+msgstr "下位補完ビット"
+
+msgid "Chroma threshold"
+msgstr "クロマしきい値"
+
+msgid "Strip buffer"
+msgstr "ストリップバッファ"
+
+msgid "Render target (write)"
+msgstr "描画先（書き込み）"
+
+msgid "Write address"
+msgstr "書き込みアドレス"
+
+msgid "Pack mode"
+msgstr "書き込み形式"
+
+msgid "Dithering"
+msgstr "ディザリング"
+
+msgid "Line stride"
+msgstr "ラインストライド"
+
+msgid "Clip X"
+msgstr "クリップ X"
+
+msgid "Clip Y"
+msgstr "クリップ Y"
+
+msgid "Scaler"
+msgstr "スケーラー"
+
+msgid "Alpha threshold"
+msgstr "アルファしきい値"
+
+msgid "K value"
+msgstr "K 値"
+
+msgid "Video output"
+msgstr "映像出力"
+
+msgid "Video mode"
+msgstr "映像モード"
+
+msgid "Interlace"
+msgstr "インターレース"
+
+msgid "Current field"
+msgstr "現在のフィールド"
+
+msgid "Pixel doubling"
+msgstr "ピクセル倍化"
+
+msgid "Start position"
+msgstr "表示開始位置"
+
+msgid "Border color"
+msgstr "ボーダー色"
+
+msgid "Video blanking"
+msgstr "映像ブランク"
+
+msgid "Activity"
+msgstr "動作状況"
+
+msgid "Renders to frame buffer"
+msgstr "フレームバッファへの描画"
+
+msgid "Renders to texture"
+msgstr "テクスチャへの描画"
+
+msgid "Displayed buffer flips"
+msgstr "表示バッファの切り替え"
+
+msgid "CPU writes to the displayed buffer"
+msgstr "表示バッファへのCPU書き込み"
+
+msgid "Displayed buffer"
+msgstr "表示中のバッファ"
+
+msgid "Render addresses (latest / previous)"
+msgstr "描画先アドレス（最新 / 前回）"
+
+msgid "Frame buffer emulation"
+msgstr "フレームバッファエミュレーション"
+
+msgid "Enabled"
+msgstr "有効"
+
+msgid "On"
+msgstr "オン"
+
+msgid "Off"
+msgstr "オフ"
+
+msgid "%.1f / s"
+msgstr "%.1f 回/秒"
+
+msgid "Latest render"
+msgstr "最新の描画結果"
+
+msgid "Previous render (double buffering)"
+msgstr "前回の描画結果（ダブルバッファ）"
+
+msgid "Not a recent render target"
+msgstr "最近の描画先ではないバッファ"
+
+msgid "No render yet"
+msgstr "まだ描画されていません"
+
+msgid "Full (Emulate frame buffer)"
+msgstr "完全（フレームバッファをエミュレート）"
+
+msgid "Fast (renderer output only)"
+msgstr "高速（レンダラー出力のみ）"
+
+msgid "Render to texture"
+msgstr "テクスチャへの描画"
+
+msgid "horizontal 1/2"
+msgstr "水平 1/2"
+
+msgid "Field 1"
+msgstr "フィールド 1"
+
+msgid "Field 2"
+msgstr "フィールド 2"
+
+msgid "Registers are read from the PowerVR2 at each vblank. The preview is decoded from emulated VRAM: unless frame buffer emulation is enabled, rendered 3D frames are not written back to VRAM, so the preview may be black or stale while the game window shows the picture."
+msgstr "レジスタ値は VBlank ごとに PowerVR2 から読み取っています。プレビューはエミュレートされた VRAM からデコードしたものです。フレームバッファエミュレーションが無効の場合、3D の描画結果は VRAM に書き戻されないため、ゲーム画面に映像が出ていてもプレビューは黒いままか古い内容になることがあります。"
