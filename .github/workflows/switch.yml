@@ -69,7 +69,7 @@ jobs:
           rclone_config: ${{ secrets.RCLONE_CONFIG }}
 
       - name: Upload to S3
-        run:
+        run: |
           rclone copy artifact/bin scaleway:flycast-builds/${{ matrix.config.destDir }}/${GITHUB_REF#refs/}-$GITHUB_SHA
           mkdir -p latest
           branchName=`echo ${GITHUB_REF_NAME} | tr / -`

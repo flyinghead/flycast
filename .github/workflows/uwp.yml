@@ -60,7 +60,7 @@ jobs:
           rclone_config: ${{ secrets.RCLONE_CONFIG }}
 
       - name: Upload to S3
-        run:
+        run: |
           mv build/artifact/flycast.appx build/artifact/flycast-${FLYCAST_VERSION}.appx
           rclone copy build/artifact scaleway:flycast-builds/xbox/${GITHUB_REF#refs/}-$GITHUB_SHA
           mkdir -p latest

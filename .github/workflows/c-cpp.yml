@@ -171,7 +171,7 @@ jobs:
             branchName=`echo ${GITHUB_REF_NAME} | tr / -`
             echo ${GITHUB_REF#refs/}-$GITHUB_SHA/flycast-${FLYCAST_VERSION}-x86_64.AppImage > "latest/latest-${branchName}-x86_64"
           fi
-          if: matrix.config.name == 'x86_64-pc-linux-gnu'
+        if: matrix.config.name == 'x86_64-pc-linux-gnu'
 
       - name: Package app (macos)
         run: |
