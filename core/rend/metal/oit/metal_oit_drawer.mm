@@ -72,7 +72,7 @@ bool MetalOITDrawer::Draw(const MetalTexture *fogTexture,
 		return false;
 	pipelineManager->Init();
 	MakeBuffers(w, h);
-	if (colorAttachments[0] == nil)
+	if (resolveBackground == nil)
 		return false;
 
 	if (currentCommandBuffer == nil)
@@ -873,34 +873,8 @@ void MetalOITDrawer::MakeBuffers(int width, int height)
 		return;
 	}
 
-	// Two ping-pong color attachments — BGRA8Unorm matches the swapchain
-	// format used by MetalContext for screen presentation, and matches
-	// the colorAttachments[0].pixelFormat baked into the OIT pipeline
-	// states in MetalOITPipelineManager (see metal_oit_pipeline.h).
-	MTLTextureDescriptor *colorDesc =
-		[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
-															width:width
-														   height:height
-														mipmapped:NO];
-	colorDesc.usage       = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
-	colorDesc.storageMode = MTLStorageModePrivate;
-
-	// Depth32Float_Stencil8 matches the pipeline's depth/stencil pixel
-	// formats. Same descriptor for both ping-pong slots.
-	MTLTextureDescriptor *depthDesc =
-		[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float_Stencil8
-															width:width
-														   height:height
-														mipmapped:NO];
-	depthDesc.usage       = MTLTextureUsageRenderTarget;
-	depthDesc.storageMode = MTLStorageModePrivate;
-
-	for (int i = 0; i < 2; ++i) {
-		colorAttachments[i] = [device newTextureWithDescriptor:colorDesc];
-		colorAttachments[i].label = [NSString stringWithFormat:@"OIT color %d", i];
-		depthAttachments[i] = [device newTextureWithDescriptor:depthDesc];
-		depthAttachments[i].label = [NSString stringWithFormat:@"OIT depth %d", i];
-	}
+	if (!makeAttachments(device, width, height))
+		return;
 
 	// Scratch background for the resolve pass. Same format/size as the color
 	// attachments; it only ever receives a blit and is sampled by
@@ -917,7 +891,6 @@ void MetalOITDrawer::MakeBuffers(int width, int height)
 
 	maxWidth  = width;
 	maxHeight = height;
-	clearNeeded.assign(2, true);
 }
 
 // ----- MetalOITDrawer: main buffer upload ---------------------------------
@@ -1393,7 +1366,7 @@ void MetalOITScreenDrawer::EndFrame()
 			// copy the slot just rendered back there. Appends its blits to
 			// this frame's command buffer, then commits and waits.
 			// Vulkan: OITScreenDrawer::EndFrame.
-			scaleAndWriteFramebuffer(colorAttachments[framebufferIndex]);
+			scaleAndWriteFramebuffer(colorAttachment);
 		} else {
 			// Hand the command buffer to the pool — it commits it as part of
 			// EndFrame and rotates the ring index. Mirrors what MetalScreen
@@ -1406,28 +1379,53 @@ void MetalOITScreenDrawer::EndFrame()
 	currentCommandBuffer = nil;
 }
 
+bool MetalOITScreenDrawer::makeAttachments(id<MTLDevice> device, int width, int height)
+{
+	// BGRA8Unorm matches the swapchain format MetalContext presents and the
+	// color format baked into the OIT pipeline states (metal_oit_pipeline.h).
+	MTLTextureDescriptor *colorDesc =
+		[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
+															width:width
+														   height:height
+														mipmapped:NO];
+	colorDesc.usage       = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+	colorDesc.storageMode = MTLStorageModePrivate;
+
+	// Depth32Float_Stencil8 matches the pipeline's depth/stencil pixel formats.
+	MTLTextureDescriptor *depthDesc =
+		[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float_Stencil8
+															width:width
+														   height:height
+														mipmapped:NO];
+	depthDesc.usage       = MTLTextureUsageRenderTarget;
+	depthDesc.storageMode = MTLStorageModePrivate;
+
+	colorAttachment = [device newTextureWithDescriptor:colorDesc];
+	colorAttachment.label = @"OIT color";
+	depthAttachment = [device newTextureWithDescriptor:depthDesc];
+	depthAttachment.label = @"OIT depth";
+	clearNeeded = true;
+
+	return colorAttachment != nil && depthAttachment != nil;
+}
+
 MTLRenderPassDescriptor *MetalOITScreenDrawer::getOitRenderPassDescriptor(
 	int renderPassIndex, int renderPassCount, bool initialPass)
 {
 	(void)renderPassIndex;
 	(void)renderPassCount;
-	// Keep the screen target across renders. With delayed swapping, a second
-	// render may need to load the first render before either is presented.
-	const int idx = framebufferIndex;
-	MTLRenderPassDescriptor *desc = tempPassDescriptors[idx];
-	if (desc == nil) {
-		desc = [MTLRenderPassDescriptor renderPassDescriptor];
-		tempPassDescriptors[idx] = desc;
-	}
-	if (colorAttachments[idx] == nil || depthAttachments[idx] == nil)
+	if (colorAttachment == nil || depthAttachment == nil)
 		return nil;
+	if (passDescriptor == nil)
+		passDescriptor = [MTLRenderPassDescriptor renderPassDescriptor];
+	MTLRenderPassDescriptor *desc = passDescriptor;
 
-	desc.colorAttachments[0].texture     = colorAttachments[idx];
-	desc.colorAttachments[0].loadAction  = initialPass && (clearNeeded[idx] || rendContext->clearFramebuffer) ? MTLLoadActionClear : MTLLoadActionLoad;
+	desc.colorAttachments[0].texture     = colorAttachment;
+	desc.colorAttachments[0].loadAction  = initialPass && (clearNeeded || rendContext->clearFramebuffer) ? MTLLoadActionClear : MTLLoadActionLoad;
 	desc.colorAttachments[0].storeAction = MTLStoreActionStore;
 	desc.colorAttachments[0].clearColor  = MTLClearColorMake(0.0, 0.0, 0.0, 1.0);
 
-	desc.depthAttachment.texture         = depthAttachments[idx];
+	desc.depthAttachment.texture         = depthAttachment;
 	desc.depthAttachment.loadAction      = initialPass ? MTLLoadActionClear : MTLLoadActionLoad;
 	desc.depthAttachment.storeAction     = MTLStoreActionStore;
 	// Reversed log depth: 0.0 = farthest. Vulkan OIT clears to 0
@@ -1435,12 +1433,12 @@ MTLRenderPassDescriptor *MetalOITScreenDrawer::getOitRenderPassDescriptor(
 	// every Greater/GEqual test fail on pixels the background doesn't cover.
 	desc.depthAttachment.clearDepth      = 0.0;
 
-	desc.stencilAttachment.texture       = depthAttachments[idx];
+	desc.stencilAttachment.texture       = depthAttachment;
 	desc.stencilAttachment.loadAction    = initialPass ? MTLLoadActionClear : MTLLoadActionLoad;
 	desc.stencilAttachment.storeAction   = MTLStoreActionStore;
 	desc.stencilAttachment.clearStencil  = 0;
 
-	clearNeeded[idx] = false;
+	clearNeeded = false;
 	return desc;
 }
 
@@ -1450,10 +1448,9 @@ bool MetalOITScreenDrawer::PresentFrame()
 	if (!frameRendered)
 		return false;
 	frameRendered = false;
-	int presentIdx = framebufferIndex;
-	if (colorAttachments[presentIdx] == nil)
+	if (colorAttachment == nil)
 		return false;
-	MetalContext::Instance()->PresentFrame(colorAttachments[presentIdx], viewport, aspectRatio);
+	MetalContext::Instance()->PresentFrame(colorAttachment, viewport, aspectRatio);
 	return true;
 }
 
@@ -1628,7 +1625,6 @@ void MetalOITTextureDrawer::EndFrame()
 
 	currentCommandBuffer = nil;
 	rttColorImage = nil;
-	framebufferIndex = (framebufferIndex + 1) & 1;
 }
 
 MTLRenderPassDescriptor *MetalOITTextureDrawer::getOitRenderPassDescriptor(
@@ -1646,7 +1642,6 @@ MTLRenderPassDescriptor *MetalOITTextureDrawer::getOitRenderPassDescriptor(
 	// black.
 	(void)renderPassIndex;
 	(void)renderPassCount;
-	framebufferIndex = 0;
 	MTLRenderPassDescriptor *desc = rttPassDescriptor;
 	desc.colorAttachments[0].texture = rttColorImage;
 	desc.colorAttachments[0].loadAction = initialPass ? MTLLoadActionClear : MTLLoadActionLoad;

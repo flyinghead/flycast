@@ -74,30 +74,30 @@ protected:
 		resolveDepthStencil = nil;
 	}
 
-	/// Drop the ping-pong attachments and resolve background so the next
-	/// MakeBuffers() allocates them at exactly the requested size.
+	/// Drop the attachments and resolve background so the next MakeBuffers()
+	/// allocates them at exactly the requested size.
 	void ReleaseBuffers()
 	{
-		for (auto &tex : colorAttachments) tex = nil;
-		for (auto &tex : depthAttachments) tex = nil;
-		for (auto &fb  : tempPassDescriptors) fb = nil;
+		releaseAttachments();
 		resolveBackground = nil;
 		maxWidth  = 0;
 		maxHeight = 0;
 	}
 
-	/// Allocate / resize the ping-pong color + depth attachments to
-	/// (width,height). Re-creates only if the requested size exceeds
-	/// the cached max dimensions.
+	/// Grow the shared per-pixel storage, the resolve background and this
+	/// drawer's own attachments to (width,height). Re-creates only if the
+	/// requested size exceeds the cached max dimensions.
 	void MakeBuffers(int width, int height);
+	/// The render targets a drawer owns besides the shared buffers. The screen
+	/// drawer has one color/depth pair; the RTT drawer renders straight into
+	/// the texture it is given and needs none.
+	virtual bool makeAttachments(id<MTLDevice> device, int width, int height) { return true; }
+	virtual void releaseAttachments() {}
 
-	/// Per-render-pass framebuffer (Vulkan OITScreenDrawer toggles ping-pong
-	/// each pass). Legacy 3-encoder path used getRenderPassDescriptor(0..2).
 	virtual MTLRenderPassDescriptor *getOitRenderPassDescriptor(int renderPassIndex,
 																  int renderPassCount,
 																  bool initialPass) = 0;
 
-	void toggleFramebufferIndex() { framebufferIndex = (framebufferIndex + 1) & 1; }
 	void resetOitPixelCounter();
 	void bindCommonFragmentState(id<MTLRenderCommandEncoder> encoder,
 								 const MetalTexture *fogTexture,
@@ -144,13 +144,8 @@ protected:
 	void drawTranslucentDepthOnly(id<MTLRenderCommandEncoder> encoder,
 								  bool autosort, u32 first, u32 last);
 
-	int getFramebufferIndex() const { return framebufferIndex; }
-
 	// Per-frame state. Names mirror Vulkan OITDrawer for easy cross-reference.
 	MTLViewport viewport {};
-	std::array<id<MTLTexture>, 2>                 colorAttachments {};
-	std::array<id<MTLTexture>, 2>                 depthAttachments {};
-	std::array<MTLRenderPassDescriptor *, 2>      tempPassDescriptors {};
 	/// Scratch copy of the opaque color attachment, blitted between the
 	/// collect and resolve encoders and sampled by oit_resolve_fragment.
 	/// Replaces the [[color(0)]] framebuffer fetch the resolve shader used
@@ -175,10 +170,8 @@ protected:
 	/// the resolve inherits whatever DrawModifierVolumes left bound.
 	id<MTLDepthStencilState>                      resolveDepthStencil = nil;
 	id<MTLCommandBuffer>                          currentCommandBuffer = nil;
-	std::vector<bool>                             clearNeeded;
 	int  maxWidth        = 0;
 	int  maxHeight       = 0;
-	int  framebufferIndex = 0;
 	bool needAttachmentTransition = false;
 
 protected:
@@ -235,7 +228,7 @@ protected:
 						  const MetalFragmentShaderUniforms &fragmentUniforms);
 
 	// Regular (non-OIT) pipeline manager for opaque + punch-through
-	// draws that render into the OIT ping-pong colour attachment before
+	// draws that render into the OIT colour attachment before
 	// the collect pass. Owned by the screen drawer subclass; passed in
 	// via Init. Required for full visual output — without it the OIT
 	// path renders only translucent geometry on a black background.
@@ -301,8 +294,21 @@ protected:
 	MTLRenderPassDescriptor *getOitRenderPassDescriptor(int renderPassIndex,
 														  int renderPassCount,
 														  bool initialPass) override;
+	bool makeAttachments(id<MTLDevice> device, int width, int height) override;
+	void releaseAttachments() override
+	{
+		colorAttachment = nil;
+		depthAttachment = nil;
+		passDescriptor = nil;
+	}
 
 private:
+	// The screen target. Kept across renders: with delayed swapping, a second
+	// render may need to load the first one before either is presented.
+	id<MTLTexture> colorAttachment = nil;
+	id<MTLTexture> depthAttachment = nil;
+	MTLRenderPassDescriptor *passDescriptor = nil;
+	bool clearNeeded = true;
 	std::unique_ptr<MetalOITPipelineManager> screenPipelineManager;
 	std::unique_ptr<MetalPipelineManager>    regularPipelineManager_;
 	bool  frameRendered      = false;
