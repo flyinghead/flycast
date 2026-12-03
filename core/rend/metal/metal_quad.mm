@@ -33,7 +33,8 @@ void MetalQuadPipeline::CreatePipeline()
 	[color setSourceRGBBlendFactor:MTLBlendFactorSourceAlpha];
 	[color setDestinationRGBBlendFactor:MTLBlendFactorOneMinusSourceAlpha];
 	[color setRgbBlendOperation:MTLBlendOperationAdd];
-	[color setSourceAlphaBlendFactor:MTLBlendFactorSourceAlpha];
+	// One, not SourceAlpha: keeps an opaque target opaque, for video routing
+	[color setSourceAlphaBlendFactor:MTLBlendFactorOne];
 	[color setDestinationAlphaBlendFactor:MTLBlendFactorOneMinusSourceAlpha];
 	[color setAlphaBlendOperation:MTLBlendOperationAdd];
 	[color setWriteMask:MTLColorWriteMaskAll];
