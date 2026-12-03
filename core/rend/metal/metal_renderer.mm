@@ -271,35 +271,32 @@ public:
 		drawer->setRendContext(rendContext);
 
 		drawer->Draw(fogTexture.get(), paletteTexture.get());
-		if (config::EmulateFramebuffer || rendContext->isRTT)
-			// delay ending the render pass in case of multi render
-			drawer->EndRenderPass();
-		else if (config::ThreadedRendering)
+		// Always end the render pass here. Process() does its texture work on
+		// this pool's command buffer, and mipmap generation opens a blit
+		// encoder there: Metal allows one active encoder per command buffer,
+		// so a screen pass left open for a second render before Present()
+		// (unthreaded, DelayFrameSwapping) would still be encoding when the
+		// next Process() runs. A repeated screen render starts a new pass
+		// that loads the color attachment. Present() is unaffected: its
+		// EndRenderPass() is then a no-op and frameRendered stays set.
+		drawer->EndRenderPass();
+		if (!config::EmulateFramebuffer && !rendContext->isRTT && config::ThreadedRendering)
 		{
 			// GPU-completion-before-RENDER_DONE invariant.
 			//
 			// In threaded mode the SH4 thread blocks in rend_end_render() on
 			// renderEnd until PvrMessageQueue::render() calls renderEnd.Set()
-			// immediately after this Render() returns. For SCREEN renders the
-			// command buffer is only ENCODED here — the commit happens later
-			// in Present()/EndRenderPass() and is async — so without this the
-			// SH4 thread would be released (and games like Sonic Adventure,
+			// immediately after this Render() returns. EndRenderPass() above
+			// only commits the screen command buffer, so without this the SH4
+			// thread would be released (and games like Sonic Adventure,
 			// Resident Evil 2 and Unreal Tournament read VRAM/framebuffer on
 			// the holly_RENDER_DONE interrupt) while the GPU is still drawing,
 			// yielding garbage or boot failures.
 			//
-			// End the pass now (commits the screen command buffer via
-			// commandPool->EndFrame()) and block on the just-committed
-			// buffer's MTLSharedEvent until the GPU finishes, mirroring the
-			// RTT path's EndFrameAndWait(). The subsequent Present() path is
-			// re-entrant: screenDrawer.PresentFrame()->EndRenderPass() is a
-			// no-op (renderPassStarted is now false) and frameRendered stays
-			// set, so the frame is still composited and presented normally.
-			//
-			// Only the threaded path is affected; with ThreadedRendering=false
-			// the SH4 thread never waits on renderEnd so behavior is unchanged.
-			// The RTT path above is untouched (it already waits).
-			drawer->EndRenderPass();
+			// Block on the just-committed buffer's MTLSharedEvent until the
+			// GPU finishes, mirroring the EndFrameAndWait() the RTT and
+			// framebuffer-emulation paths already do. With
+			// ThreadedRendering=false the SH4 thread never waits on renderEnd.
 			texCommandPool.WaitForLastFrame();
 		}
 
