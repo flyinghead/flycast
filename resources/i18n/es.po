@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-22 11:57+0100\n"
-"PO-Revision-Date: 2026-12-01 15:23\n"
+"PO-Revision-Date: 2026-12-03 10:20\n"
 "Last-Translator: \n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
@@ -20,11 +20,11 @@ msgstr ""
 #: core/achievements/achievements.cpp:389
 #, c-format
 msgid "User %s authenticated"
-msgstr "Usuario %s autenticado"
+msgstr "Usuario %s autentificado"
 
 #: core/achievements/achievements.cpp:405
 msgid "RetroAchievements authentication failed"
-msgstr "RetroAchievements fallo a autenticar"
+msgstr "RetroAchievements fallo a autentificar"
 
 #: core/achievements/achievements.cpp:440
 msgid "No user token returned"
@@ -62,7 +62,7 @@ msgstr "Tablero de clasificación %s enviado"
 #: core/achievements/achievements.cpp:708
 #, c-format
 msgid "Mastered %s"
-msgstr "Dominado%s"
+msgstr "Dominado %s"
 
 #: core/achievements/achievements.cpp:708
 #, c-format
@@ -103,7 +103,7 @@ msgstr "Error al cambiar medio"
 #: core/sdl/dreamconn.cpp:160
 #, c-format
 msgid "WARNING: DreamConn disconnected from port %c"
-msgstr "Advertencia: Dreamconn desconectado del puerto %c"
+msgstr "Advertencia: DreamConn desconectado del puerto %c"
 
 #: core/sdl/dreampicoport.cpp:1607 core/ui/settings_controls.cpp:197
 msgid "DPad2 Up"
@@ -131,19 +131,19 @@ msgstr "VMU1 B"
 
 #: core/sdl/dreampicoport.cpp:1615
 msgid "VMU1 Up"
-msgstr "VMU1 arriba"
+msgstr "VMU1 Arriba"
 
 #: core/sdl/dreampicoport.cpp:1616
 msgid "VMU1 Down"
-msgstr "VMU1 abajo"
+msgstr "VMU1 Abajo"
 
 #: core/sdl/dreampicoport.cpp:1617
 msgid "VMU1 Left"
-msgstr "VMU1 izquierdo"
+msgstr "VMU1 Izquierda"
 
 #: core/sdl/dreampicoport.cpp:1618
 msgid "VMU1 Right"
-msgstr "VMU1 Derecho"
+msgstr "VMU1 Derecha"
 
 #: core/sdl/dreamlink.cpp:78
 msgid "Connected"
@@ -172,25 +172,25 @@ msgstr "Start"
 #: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:97
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:351
 msgid "DPad Up"
-msgstr "Dpad arriba"
+msgstr "Cruceta Arriba"
 
 #: core/sdl/sdl_gamepad.cpp:555 core/sdl/sdl_gamepad.cpp:591
 #: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:99
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:353
 msgid "DPad Down"
-msgstr "DPad abajo"
+msgstr "Cruceta Abajo"
 
 #: core/sdl/sdl_gamepad.cpp:556 core/sdl/sdl_gamepad.cpp:595
 #: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:101
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:355
 msgid "DPad Left"
-msgstr "DPad izquierdo"
+msgstr "Cruceta Izquierda"
 
 #: core/sdl/sdl_gamepad.cpp:557 core/sdl/sdl_gamepad.cpp:599
 #: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:103
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:357
 msgid "DPad Right"
-msgstr "DPad derecho"
+msgstr "Cruceta Derecha"
 
 #: core/sdl/sdl_gamepad.cpp:558
 msgid "Misc"
@@ -199,22 +199,22 @@ msgstr "Misceláneo"
 #: core/sdl/sdl_gamepad.cpp:559
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:379
 msgid "Paddle 1"
-msgstr "Control giratorio 1"
+msgstr "Palanca trasera 1"
 
 #: core/sdl/sdl_gamepad.cpp:560
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:381
 msgid "Paddle 2"
-msgstr "Control giratorio 2"
+msgstr "Palanca trasera 2"
 
 #: core/sdl/sdl_gamepad.cpp:561
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:383
 msgid "Paddle 3"
-msgstr "Control giratorio 3"
+msgstr "Palanca trasera 3"
 
 #: core/sdl/sdl_gamepad.cpp:562
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:385
 msgid "Paddle 4"
-msgstr "Control giratorio 4"
+msgstr "Palanca trasera 4"
 
 #: core/sdl/sdl_gamepad.cpp:563
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:387
@@ -224,31 +224,31 @@ msgstr "Touchpad"
 #: core/sdl/sdl_gamepad.cpp:622
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:405
 msgid "Left Stick X"
-msgstr "Stick X izquierdo"
+msgstr "Analógico (Joystick) Izquierdo Eje X"
 
 #: core/sdl/sdl_gamepad.cpp:623
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:407
 msgid "Left Stick Y"
-msgstr "Stick Y izquierdo"
+msgstr "Analógico (Joystick) Izquierdo Eje Y"
 
 #: core/sdl/sdl_gamepad.cpp:624
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:409
 msgid "Right Stick X"
-msgstr "Stick X derecho"
+msgstr "Analógico (Joystick) Derecho Eje X"
 
 #: core/sdl/sdl_gamepad.cpp:625
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:411
 msgid "Right Stick Y"
-msgstr "Stick Y derecho"
+msgstr "Analógico (Joystick) Derecho Eje Y"
 
 #: core/sdl/sdl_gamepad.cpp:704
 msgid "Default Mouse"
-msgstr "Mouse por defecto"
+msgstr "Ratón por defecto"
 
 #: core/sdl/sdl_gamepad.cpp:706
 #, c-format
 msgid "Mouse %d"
-msgstr "Mouse %d"
+msgstr "Ratón %d"
 
 #: core/sdl/sdl.cpp:1011 core/windows/winmain.cpp:376
 msgid "Flycast Error"
@@ -260,7 +260,7 @@ msgstr "Sin audio"
 
 #: core/audio/audiobackend_oboe.cpp:81
 msgid "Automatic AAudio / OpenSL selection"
-msgstr "Automático AAudio / OpenSL selección"
+msgstr "Selección Automática AAudio / OpenSL"
 
 #: core/oslib/oslib.cpp:355
 msgid "Can't find Pictures library"
@@ -289,7 +289,7 @@ msgstr "No se pueden obtener atributos de %s"
 #: core/oslib/storage.cpp:265
 #, c-format
 msgid "Invalid file name %s"
-msgstr "Nombre inválido del archivo %s"
+msgstr "Nombre no válido del archivo %s"
 
 #: core/imgread/common.cpp:111
 msgid "Unknown disk format"
@@ -297,12 +297,12 @@ msgstr "Formato desconocido del disco"
 
 #: core/imgread/common.cpp:390 core/emulator.cpp:656
 msgid "This media cannot be loaded"
-msgstr "No se puede cargar este medio"
+msgstr "No se pudo cargar este medio"
 
 #: core/imgread/cue.cpp:57
 #, c-format
 msgid "Cannot open CUE file %s"
-msgstr "No se puede abrir el archivo CUE %s"
+msgstr "No se pudo abrir el archivo CUE %s"
 
 #: core/imgread/cue.cpp:68
 msgid "CUE parse error: CUE file too big"
@@ -313,7 +313,7 @@ msgstr "Error de análisis CUE: archivo CUE demasiado grande"
 #: core/imgread/cue.cpp:296 core/imgread/cue.cpp:308 core/imgread/cue.cpp:312
 #: core/imgread/cue.cpp:316 core/imgread/cue.cpp:320
 msgid "Invalid CUE file"
-msgstr "Archivo CUE inválido"
+msgstr "Archivo CUE no válido"
 
 #: core/imgread/cue.cpp:190 core/imgread/cue.cpp:270
 #, c-format
@@ -322,7 +322,7 @@ msgstr "Archivo CUE: no se puede abrir la pista %s"
 
 #: core/imgread/cue.cpp:209
 msgid "Invalid PREGAP in CUE file"
-msgstr "PREGAP inválido en el archivo CUE"
+msgstr "PREGAP no válido en el archivo CUE"
 
 #: core/imgread/cue.cpp:226
 #, c-format
@@ -331,7 +331,7 @@ msgstr "Archivo CUE: la pista tiene un tipo de sector desconocido: %s"
 
 #: core/imgread/cue.cpp:293
 msgid "CUE parse error: failed to parse or invalid file with 0 tracks"
-msgstr "Error de análisis CUE: error al analizar o archivo inválido con 0 pistas"
+msgstr "Error de análisis CUE: error al analizar o archivo no válido con 0 pistas"
 
 #: core/imgread/cue.cpp:305
 msgid "CUE parse error: less than 3 tracks"
@@ -350,7 +350,7 @@ msgstr "No se puedo abrir el CHD %s"
 #: core/imgread/chd.cpp:122
 #, c-format
 msgid "Invalid CHD file %s"
-msgstr "Archivo CHD inválido %s"
+msgstr "Archivo CHD no válido %s"
 
 #: core/imgread/chd.cpp:135
 #, c-format
@@ -363,15 +363,15 @@ msgstr "Número de pista inesperado"
 
 #: core/imgread/chd.cpp:203
 msgid "Invalid CHD: pregap is longer than the track"
-msgstr "CHD inválido PREGAB es más largo que la pista"
+msgstr "CHD no válido: el PREGAP es más largo que la pista"
 
 #: core/imgread/chd.cpp:230
 msgid "Invalid CHD: less than 3 tracks"
-msgstr "CHD inválido: menos de 3 pistas"
+msgstr "CHD no válido: menos de 3 pistas"
 
 #: core/imgread/chd.cpp:236
 msgid "Invalid CHD: no track found"
-msgstr "CHD no válido: no se encontró pistas"
+msgstr "CHD no válido: no se encontraron pistas"
 
 #: core/imgread/gdi.cpp:13
 #, c-format
@@ -387,12 +387,12 @@ msgstr "Archivo GDI muy grande"
 #: core/imgread/gdi.cpp:104 core/imgread/gdi.cpp:110 core/imgread/gdi.cpp:114
 #: core/imgread/gdi.cpp:122 core/imgread/gdi.cpp:147
 msgid "Invalid GDI file"
-msgstr "Archivo GDI inválido"
+msgstr "Archivo GDI no válido"
 
 #: core/imgread/gdi.cpp:134
 #, c-format
 msgid "GDI file: Cannot open track %s"
-msgstr "Archivo GDI: No se puede abrir la pista %s"
+msgstr "Archivo GDI: No se pudo abrir la pista %s"
 
 #: core/imgread/cdi.cpp:17
 #, c-format
@@ -402,12 +402,12 @@ msgstr "No se pudo abrir el CDI %s"
 #: core/imgread/cdi.cpp:23
 #, c-format
 msgid "Invalid CDI file %s"
-msgstr "Archivo CDI inválido %s"
+msgstr "Archivo CDI no válido %s"
 
 #: core/imgread/cdi.cpp:27 core/imgread/cdi.cpp:31 core/imgread/cdi.cpp:49
 #: core/imgread/cdi.cpp:60 core/imgread/cdi.cpp:73
 msgid "Invalid CDI image"
-msgstr "Imagen CDI inválido"
+msgstr "Imagen CDI no válida"
 
 #: core/imgread/cdi.cpp:78
 msgid "Invalid CDI sector size"
@@ -425,7 +425,7 @@ msgstr "Tarjeta expulsada"
 #: core/hw/naomi/naomi.cpp:344
 #, c-format
 msgid "Speed: %3d"
-msgstr "Velocidad %3d"
+msgstr "Velocidad: %3d"
 
 #: core/hw/naomi/printer.cpp:857
 msgid "Print out saved"
@@ -458,12 +458,12 @@ msgstr "Juego desconocido"
 #: core/hw/naomi/naomi_cart.cpp:243
 #, c-format
 msgid "Cannot open %s or %s"
-msgstr "No se puede abrir %s o %s"
+msgstr "No se pudo abrir %s o %s"
 
 #: core/hw/naomi/naomi_cart.cpp:245
 #, c-format
 msgid "Cannot open %s"
-msgstr "No se puede abrir %s"
+msgstr "No se pudo abrir %s"
 
 #: core/hw/naomi/naomi_cart.cpp:325
 msgid "Invalid ROM"
@@ -472,7 +472,7 @@ msgstr "ROM inválida"
 #: core/hw/naomi/naomi_cart.cpp:346
 #, c-format
 msgid "Cannot find %s"
-msgstr "No se puedo encontrar %s"
+msgstr "No se pudo encontrar %s"
 
 #: core/hw/naomi/naomi_cart.cpp:356 core/hw/naomi/naomi_cart.cpp:373
 #, c-format
@@ -481,12 +481,12 @@ msgstr "ROM inválida: %s truncado"
 
 #: core/hw/naomi/naomi_cart.cpp:466
 msgid "Error: cannot load BIOS from naomi.zip"
-msgstr "Error: no se puede cargar BIOS desde naomi.zip"
+msgstr "Error: no se pudo cargar BIOS desde naomi.zip"
 
 #: core/hw/naomi/naomi_cart.cpp:473
 #, c-format
 msgid "Error: can't open %s"
-msgstr "Error: no se puedo abrir %s"
+msgstr "Error: no se pudo abrir %s"
 
 #: core/hw/naomi/naomi_cart.cpp:482
 msgid "Invalid empty ROM"
@@ -498,7 +498,7 @@ msgstr "Sin memoria"
 
 #: core/hw/naomi/naomi_cart.cpp:515
 msgid "Error: Failed to load BIN/DAT file"
-msgstr "Error: fallo a cargar el BIN/ DAT"
+msgstr "Error: fallo al cargar el BIN/ DAT"
 
 #: core/hw/naomi/naomi_cart.cpp:665 core/hw/naomi/multiboard.cpp:462
 #: core/hw/naomi/multiboard.cpp:479 core/ui/settings_controls.cpp:179
@@ -519,16 +519,16 @@ msgstr "Calibración completada"
 
 #: core/hw/naomi/midiffb.cpp:201
 msgid "Calibrating the wheel. Keep it centered."
-msgstr "Calibrando la rueda. Manténgala centrada."
+msgstr "Calibrando el volante. Manténgalo centrado."
 
 #: core/hw/naomi/gdcartridge.cpp:527
 #, c-format
 msgid "Naomi GDROM: Cannot open %s.chd"
-msgstr "Naomi GDROM: No se puede abrir %s.chd"
+msgstr "NAOMI GDROM: No se pudo abrir %s.chd"
 
 #: core/hw/naomi/gdcartridge.cpp:628
 msgid "Naomi GDROM: Could not find the file to decrypt."
-msgstr "Naomi GDROM: No se pudo encontrar el archivo para descifrar."
+msgstr "NAOMI GDROM: No se pudo encontrar el archivo para descifrar."
 
 #: core/hw/naomi/multiboard.cpp:475
 msgid "Center"
@@ -550,7 +550,7 @@ msgstr "No se pudo encontrar el archivo de arranque %s"
 
 #: core/reios/reios.cpp:685
 msgid "Naomi boot failure"
-msgstr "Fallo de arranque de Naomi"
+msgstr "Fallo de arranque de NAOMI"
 
 #: core/reios/reios.cpp:691
 msgid "Invalid cart size"
@@ -562,7 +562,7 @@ msgstr "Código de truco inválido"
 
 #: core/cheats.cpp:867 core/cheats.cpp:906 core/cheats.cpp:919
 msgid "Missing value"
-msgstr "Valor ausente"
+msgstr "Valor faltante"
 
 #: core/cheats.cpp:885
 msgid "Missing values"
@@ -570,7 +570,7 @@ msgstr "Valores faltantes"
 
 #: core/cheats.cpp:932
 msgid "Missing address or value"
-msgstr "Falta dirección o valor"
+msgstr "Dirección o valor faltantes"
 
 #: core/cheats.cpp:941 core/cheats.cpp:1045
 msgid "Unsupported cheat type"
@@ -578,7 +578,7 @@ msgstr "Tipo de truco no soportado"
 
 #: core/cheats.cpp:949
 msgid "Missing count or value"
-msgstr "Falta el número o el valor"
+msgstr "Número o valor faltantes"
 
 #: core/cheats.cpp:963 core/cheats.cpp:987
 msgid "Missing count or destination address"
@@ -594,7 +594,7 @@ msgstr "Código condicional no soportado"
 
 #: core/cheats.cpp:1015
 msgid "Missing test address"
-msgstr "Falta dirección de prueba"
+msgstr "Dirección de prueba faltante"
 
 #: core/cheats.cpp:1116
 msgid "Can't save cheat file"
@@ -606,7 +606,7 @@ msgstr "API Gráfica"
 
 #: core/ui/settings_video.cpp:96
 msgid "MoltenVK: An implementation of Vulkan that runs on Apple's Metal graphics framework"
-msgstr "MoltenVK: Una implementación de Vulkan que se ejecuta en el framework de gráficos de Apple Metal"
+msgstr "MoltenVK: Una implementación de Vulkan que se ejecuta en el marco gráfico de las placas de Apple (Apple's Metal graphics framework)"
 
 #: core/ui/settings_video.cpp:116
 msgid "Transparent Sorting"
@@ -618,23 +618,23 @@ msgstr "Por triángulo"
 
 #: core/ui/settings_video.cpp:123
 msgid "Sort transparent polygons per triangle. Fast but may produce graphical glitches"
-msgstr "Ordenar polígonos transparentes por triángulo. Rápido pero puede producir fallos gráficos"
+msgstr "Ordena los polígonos transparentes por triángulo. Rápido pero puede producir fallos gráficos"
 
 #: core/ui/settings_video.cpp:125
 msgid "Per Strip"
-msgstr "Por banda"
+msgstr "Por línea"
 
 #: core/ui/settings_video.cpp:127
 msgid "Sort transparent polygons per strip. Faster but may produce graphical glitches"
-msgstr "Ordena los polígonos transparentes por raya. Más rápido, pero puede producir errores gráficos"
+msgstr "Ordena los polígonos transparentes por línea. Más rápido, pero puede producir errores gráficos"
 
 #: core/ui/settings_video.cpp:131
 msgid "Per Pixel"
-msgstr "Por pixel"
+msgstr "Por píxel"
 
 #: core/ui/settings_video.cpp:133
 msgid "Sort transparent polygons per pixel. Slower but accurate"
-msgstr "Ordenar polígonos transparentes por píxel. Más lento pero preciso"
+msgstr "Ordena los polígonos transparentes por píxel. Más lento pero preciso"
 
 #: core/ui/settings_video.cpp:153
 msgid "Rendering Options"
@@ -654,7 +654,7 @@ msgstr "Resolución interna"
 
 #: core/ui/settings_video.cpp:203
 msgid "Internal render resolution. Higher is better, but more demanding on the GPU. Values higher than your display resolution (but no more than double your display resolution) can be used for supersampling, which provides high-quality antialiasing without reducing sharpness."
-msgstr "Resolución de renderizado interna. Más alta es mejor, pero más exigente con el GPU. Valores superiores a la resolución de la pantalla (pero no más del doble de la resolución de la pantalla) pueden utilizarse para supermuestrear, que proporciona antialiasing de alta calidad sin reducir la nitidez."
+msgstr "Resolución de renderizado interna. Más alta es mejor, pero más exigente con la GPU. Valores superiores a la resolución de la pantalla (pero no más del doble de la resolución de la pantalla) pueden utilizarse para supermuestreo, que proporciona antialiasing de alta calidad sin reducir la nitidez."
 
 #: core/ui/settings_video.cpp:204
 msgid "Integer Scaling"
@@ -670,15 +670,15 @@ msgstr "Interpolación lineal"
 
 #: core/ui/settings_video.cpp:205
 msgid "Scales the output with linear interpolation. Will use nearest neighbor interpolation otherwise. Disable with integer scaling."
-msgstr "Escala la salida con interpolación lineal. Usará la interpolación vecina más cercana de lo contrario. Deshabilita con escalado entero."
+msgstr "Escala la salida con interpolación lineal. Usará la interpolación vecina más cercana en caso de fallo. Deshabilítalo con escalado entero."
 
 #: core/ui/settings_video.cpp:207
 msgid "VSync"
-msgstr "VSync"
+msgstr "Sincronización Vertical (VSync)"
 
 #: core/ui/settings_video.cpp:207
 msgid "Synchronizes the frame rate with the screen refresh rate. Recommended"
-msgstr "Sincroniza la frecuencia de fotogramas con la tasa de actualización de pantalla. Recomendado"
+msgstr "Sincroniza la frecuencia de fotogramas con la tasa de refresco de pantalla. Recomendado"
 
 #: core/ui/settings_video.cpp:212
 msgid "Frame Pacing (Experimental)"
@@ -686,7 +686,7 @@ msgstr "Procesamiento de fotogramas (experimental)"
 
 #: core/ui/settings_video.cpp:213
 msgid "Provide the GPU with presentation timing for each frame to replicate original frame pacing."
-msgstr "Proporciona al GPU la temporización de presentación de cada fotograma para replicar el ritmo del fotograma original."
+msgstr "Proporciona a la GPU la sincronización de presentación para cada fotograma para replicar el ritmo del fotograma original."
 
 #: core/ui/settings_video.cpp:216
 msgid "Duplicate frames"
@@ -694,7 +694,7 @@ msgstr "Duplicar fotogramas"
 
 #: core/ui/settings_video.cpp:216
 msgid "Duplicate frames on high refresh rate monitors (120 Hz and higher)"
-msgstr "Duplicar fotogramas en monitores de alta tasa de actualización (120 Hz y superior)"
+msgstr "Duplicar fotogramas en monitores con alta tasa de actualización (120 Hz y superior)"
 
 #: core/ui/settings_video.cpp:221
 msgid "Show VMU In-game"
@@ -702,7 +702,7 @@ msgstr "Mostrar VMU en el juego"
 
 #: core/ui/settings_video.cpp:221
 msgid "Show the VMU LCD screens while in-game"
-msgstr "Mostrar las pantallas LCD de VMU durante el juego"
+msgstr "Mostrar las pantallas LCD de las VMU durante el juego"
 
 #: core/ui/settings_video.cpp:223
 msgid "Show VMU on Secondary Display"
@@ -710,7 +710,7 @@ msgstr "Mostrar VMU en pantalla secundaria"
 
 #: core/ui/settings_video.cpp:224
 msgid "Show the VMU LCD screen of controller A on the secondary display, if any"
-msgstr "Muestra la pantalla LCD del VMU del control A si es que hay pantalla secundaria"
+msgstr "Muestra la pantalla LCD de la VMU del control A si es que hay pantalla secundaria"
 
 #: core/ui/settings_video.cpp:228
 msgid "Secondary Display Scaling:"
@@ -726,27 +726,27 @@ msgstr "Escala la pantalla VMU para rellenar la mayor parte de la pantalla posib
 
 #: core/ui/settings_video.cpp:232
 msgid "Integer"
-msgstr "Integer"
+msgstr "Entero"
 
 #: core/ui/settings_video.cpp:232
 msgid "Scale the VMU screen by the largest whole number that fits, for evenly sized pixels"
-msgstr "Escala la pantalla VMU por el número entero más grande que encaja, para píxeles de tamaño uniforme"
+msgstr "Escala la pantalla VMU por el número entero más grande que encaje, para píxeles de tamaño uniforme"
 
 #: core/ui/settings_video.cpp:234
 msgid "Stretch"
-msgstr "Estrechar"
+msgstr "Estirar"
 
 #: core/ui/settings_video.cpp:234
 msgid "Stretch the VMU screen to fill the whole display, ignoring its aspect ratio"
-msgstr "Escribir la pantalla VMU para llenar toda la pantalla, ignorando su relación de aspecto"
+msgstr "Estira la pantalla VMU para llenar toda la pantalla, ignorando su relación de aspecto"
 
 #: core/ui/settings_video.cpp:239
 msgid "Full Framebuffer Emulation"
-msgstr "Emulación completa de Framebuffer"
+msgstr "Emulación completa del Framebuffer"
 
 #: core/ui/settings_video.cpp:240
 msgid "Fully accurate VRAM framebuffer emulation. Helps games that directly access the framebuffer for special effects. Very slow and incompatible with upscaling and wide screen."
-msgstr "Emulación completamente precisa del framebuffer VRAM. Ayuda a los juegos que acceden directamente al framebuffer para efectos especiales."
+msgstr "Emulación completamente precisa del framebuffer de la VRAM. Ayuda a los juegos que acceden directamente al framebuffer para efectos especiales."
 
 #: core/ui/settings_video.cpp:242
 msgid "Load Custom Textures"
@@ -774,7 +774,7 @@ msgstr "Memoria del sistema"
 
 #: core/ui/settings_video.cpp:262
 msgid "Preload custom textures at game start to prevent texture popping. Consumes system memory for the entire texture pack."
-msgstr "Precargar texturas personalizadas en el juego para prevenir la aparición de texturas. Consume memoria del sistema para todo el paquete de texturas."
+msgstr "Precarga texturas personalizadas en el juego para prevenir la aparición de texturas. Consume memoria del sistema para todo el paquete de texturas."
 
 #: core/ui/settings_video.cpp:266
 msgid "Video Memory"
@@ -782,7 +782,7 @@ msgstr "Memoria de video"
 
 #: core/ui/settings_video.cpp:271
 msgid "Preload custom textures at game start to prevent texture popping. Consumes video memory for the entire texture pack."
-msgstr "Precargar texturas personalizadas en el juego para prevenir la aparición de texturas. Consume memoria de vídeo para todo el paquete de texturas."
+msgstr "Precarga texturas personalizadas en el juego para prevenir el popping de texturas. Consume memoria de vídeo para todo el paquete de texturas."
 
 #: core/ui/settings_video.cpp:272
 msgid "Video-memory custom texture preloading is not supported by the current renderer."
@@ -790,7 +790,7 @@ msgstr "La precarga de textura personalizada de memoria de vídeo no está sopor
 
 #: core/ui/settings_video.cpp:281
 msgid "Aspect Ratio"
-msgstr "Relación de aspecto"
+msgstr "Ratio de aspecto"
 
 #: core/ui/settings_video.cpp:283
 msgid "Widescreen"
@@ -800,21 +800,21 @@ msgstr "Pantalla ancha"
 msgid "Draw geometry outside of the normal 4:3 aspect ratio. May produce graphical glitches in the revealed areas.\n"
 "Aspect Fit and shows the full 16:9 content."
 msgstr "Dibuja la geometría fuera de la relación de aspecto normal de 4:3. Puede producir errores gráficos en las áreas reveladas.\n"
-"Aspecto de Ajuste y muestra el contenido completo de 16:9."
+"Ajuste de Aspecto y muestra el contenido completo de 16:9."
 
 #: core/ui/settings_video.cpp:289
 msgid "Super Widescreen"
-msgstr "Super pantalla ancha"
+msgstr "Pantalla superancha"
 
 #: core/ui/settings_video.cpp:290
 msgid "Use the full width of the screen or window when its aspect ratio is greater than 16:9.\n"
 "Aspect Fill and remove black bars. Not compatible with integer scaling."
 msgstr "Usa el ancho completo de la pantalla o ventana cuando su relación de aspecto sea mayor que 16:9.\n"
-"Rellenar y quitar barras negras. No es compatible con escalado de enteros."
+"Relleno de Aspecto y quitar barras negras. No es compatible con escalado de enteros."
 
 #: core/ui/settings_video.cpp:293
 msgid "Widescreen Game Cheats"
-msgstr "Truco de juegos para pantalla ancha"
+msgstr "Trucos de juegos para pantalla ancha"
 
 #: core/ui/settings_video.cpp:294
 msgid "Modify the game so that it displays in 16:9 anamorphic format and use horizontal screen stretching. Only some games are supported."
@@ -822,11 +822,11 @@ msgstr "Modifica el juego para que se muestre en formato anamórfico 16:9 y util
 
 #: core/ui/settings_video.cpp:297
 msgid "Stretch to Fill"
-msgstr "Estrechar hasta llenar"
+msgstr "Estirar hasta llenar"
 
 #: core/ui/settings_video.cpp:298
 msgid "Stretch the screen to fill the entire screen or window."
-msgstr "Escribir la pantalla para llenar toda la pantalla o ventana."
+msgstr "Estirar la pantalla para llenar toda la pantalla o ventana."
 
 #: core/ui/settings_video.cpp:302
 msgid "Horizontal Stretching"
@@ -842,11 +842,11 @@ msgstr "Girar pantalla 90°"
 
 #: core/ui/settings_video.cpp:305
 msgid "Rotate the screen 90° counterclockwise"
-msgstr "Girar la pantalla 90° en sentido contrario a las agujas del reloj"
+msgstr "Gira la pantalla 90° en sentido contrario a las agujas del reloj"
 
 #: core/ui/settings_video.cpp:310
 msgid "Per Pixel Settings"
-msgstr "Configuración de por pixel"
+msgstr "Configuración por píxel"
 
 #: core/ui/settings_video.cpp:313
 msgid "512 MB"
@@ -866,11 +866,11 @@ msgstr "4 GB"
 
 #: core/ui/settings_video.cpp:351
 msgid "Pixel Buffer Size"
-msgstr "Tamaño del búfer de píxeles"
+msgstr "Tamaño del buffer de píxeles"
 
 #: core/ui/settings_video.cpp:353
 msgid "The size of the pixel buffer. May need to be increased when upscaling by a large factor."
-msgstr "El tamaño del búfer de píxeles. Puede necesitar ser incrementado al aumentar la escala por un factor grande."
+msgstr "El tamaño del buffer de píxeles. Puede necesitar ser incrementado al aumentar la escala por un factor grande."
 
 #: core/ui/settings_video.cpp:355
 msgid "Maximum Layers"
@@ -886,7 +886,7 @@ msgstr "Rendimiento"
 
 #: core/ui/settings_video.cpp:361
 msgid "Automatic Frame Skipping:"
-msgstr "Saltado de Fotogramas automático:"
+msgstr "Saltado de Fotogramas Automático:"
 
 #: core/ui/settings_video.cpp:363 core/ui/settings_video.cpp:388
 #: core/ui/settings_network.cpp:89
@@ -895,7 +895,7 @@ msgstr "Desactivado"
 
 #: core/ui/settings_video.cpp:363
 msgid "No frame skipping"
-msgstr "No saltar Fotogramas"
+msgstr "No saltar fotogramas"
 
 #: core/ui/settings_video.cpp:365
 msgid "Normal"
@@ -903,7 +903,7 @@ msgstr "Normal"
 
 #: core/ui/settings_video.cpp:365
 msgid "Skip a frame when the GPU and CPU are both running slow"
-msgstr "Omitir un fotograma cuando el GPU y la CPU se están ejecutando lentamente"
+msgstr "Omitir un fotograma cuando la GPU y la CPU estén ejecutándose lentamente"
 
 #: core/ui/settings_video.cpp:367
 msgid "Maximum"
@@ -911,11 +911,11 @@ msgstr "Máximo"
 
 #: core/ui/settings_video.cpp:367
 msgid "Skip a frame when the GPU is running slow"
-msgstr "Omitir un fotograma cuando el GPU se está ejecutando lentamente"
+msgstr "Omitir un fotograma cuando la GPU esté ejecutándose lentamente"
 
 #: core/ui/settings_video.cpp:370
 msgid "Frame Skipping"
-msgstr "Salto de fotogramas"
+msgstr "Saltado de fotogramas"
 
 #: core/ui/settings_video.cpp:371
 msgid "Number of frames to skip between two actually rendered frames"
@@ -979,11 +979,11 @@ msgstr "Filtrado anisotrópico"
 
 #: core/ui/settings_video.cpp:427
 msgid "Higher values make textures viewed at oblique angles look sharper, but are more demanding on the GPU. This option only has a visible impact on mipmapped textures."
-msgstr "Valores más altos hacen que las texturas se vean en ángulos oblicuos más claros, pero son más exigentes en la GPU. Esta opción solo tiene un impacto visible en las texturas mipmapadas."
+msgstr "Valores más altos hacen que las texturas se vean en ángulos oblicuos más claros, pero son más exigentes en la GPU. Esta opción solo tiene un impacto visible en las texturas mipmapeadas."
 
 #: core/ui/settings_video.cpp:429
 msgid "Texture Filtering:"
-msgstr "Filtrado de textura:"
+msgstr "Filtrado de texturas:"
 
 #: core/ui/settings_video.cpp:431 core/ui/settings_general.cpp:237
 #: core/ui/settings_general.cpp:241 core/ui/settings_general.cpp:246
@@ -996,11 +996,11 @@ msgstr "Usar el filtrado de texturas por defecto del juego"
 
 #: core/ui/settings_video.cpp:433
 msgid "Force Nearest-Neighbor"
-msgstr "Forzar más cercano"
+msgstr "Forzar \"vecino más cercano\""
 
 #: core/ui/settings_video.cpp:433
 msgid "Force nearest-neighbor filtering for all textures. Crisper appearance, but may cause various rendering issues. This option usually does not affect performance."
-msgstr "Forzar el filtrado más cercano para todas las texturas. Pero puede causar varios problemas de renderizado. Esta opción normalmente no afecta al rendimiento."
+msgstr "Forzar el filtrado \"vecino más cercano\" para todas las texturas. Apariencia más nítida pero puede causar varios problemas de renderizado. Esta opción normalmente no afecta al rendimiento."
 
 #: core/ui/settings_video.cpp:435
 msgid "Force Linear"
@@ -1016,7 +1016,7 @@ msgstr "Contador de FPS"
 
 #: core/ui/settings_video.cpp:438
 msgid "Show on-screen frame/sec counter"
-msgstr "Muestra los FPS que va el juego"
+msgstr "Muestra los fotogramas/segundo a los que va el juego en pantalla"
 
 #: core/ui/settings_video.cpp:443
 msgid "Video Routing (Syphon)"
@@ -1036,7 +1036,7 @@ msgstr "Enviar contenido de vídeo a otro programa"
 
 #: core/ui/settings_video.cpp:455
 msgid "e.g. Route GPU texture to OBS Studio directly instead of using CPU intensive Display/Window Capture"
-msgstr "ej. Ruta textura GPU a OBS Studio directamente en lugar de usar la captura intensiva de pantalla/ventana de CPU"
+msgstr "ej. Enruta las texturas GPU a OBS Studio directamente en lugar de usar la captura intensiva de CPU de pantalla/ventana"
 
 #: core/ui/settings_video.cpp:459
 msgid "Scale down before sending"
@@ -1044,7 +1044,7 @@ msgstr "Reducir la escala antes de enviar"
 
 #: core/ui/settings_video.cpp:459
 msgid "Could increase performance when sharing a smaller texture, YMMV"
-msgstr "Podría aumentar el rendimiento al compartir una textura más pequeña, YMV"
+msgstr "Podría aumentar el rendimiento al compartir una textura más pequeña, aunque el resultado puede variar"
 
 #: core/ui/settings_video.cpp:463
 msgid "Output vertical resolution"
@@ -1062,11 +1062,11 @@ msgstr "Aplicar"
 #: core/ui/settings_general.cpp:108 core/ui/settings_general.cpp:299
 #: core/ui/gui_cheats.cpp:102
 msgid "Add"
-msgstr "Añadir"
+msgstr "Agregar"
 
 #: core/ui/settings_general.cpp:161 core/ui/gui.cpp:769
 msgid "Select a Content Folder"
-msgstr "Seleccione una carpeta de contenido"
+msgstr "Selecciona una carpeta de contenido"
 
 #: core/ui/settings_general.cpp:191
 msgid "System Default"
@@ -1078,11 +1078,11 @@ msgstr "Idioma de la interfaz"
 
 #: core/ui/settings_general.cpp:237
 msgid "Japanese"
-msgstr "Japones"
+msgstr "Japonés"
 
 #: core/ui/settings_general.cpp:237
 msgid "English"
-msgstr "Ingles"
+msgstr "Inglés"
 
 #: core/ui/settings_general.cpp:237
 msgid "German"
@@ -1106,7 +1106,7 @@ msgstr "Idioma de la Dreamcast"
 
 #: core/ui/settings_general.cpp:239
 msgid "The language as configured in the Dreamcast BIOS"
-msgstr "El idioma configurado en el BIOS de Dreamcast"
+msgstr "El idioma configurado en la BIOS de la Dreamcast. El idioma seleccionado acá puede forzar el uso de ese idioma en el juego en reproducción"
 
 #: core/ui/settings_general.cpp:242
 msgid "Broadcast"
@@ -1114,7 +1114,7 @@ msgstr "Transmisión"
 
 #: core/ui/settings_general.cpp:243
 msgid "TV broadcasting standard for non-VGA modes"
-msgstr "Estándar de emisión de TV para modos no VGA"
+msgstr "Estándar de transmisión de TV para los modos que no son VGA"
 
 #: core/ui/settings_general.cpp:246 core/ui/settings_general.cpp:247
 msgid "Japan"
@@ -1131,7 +1131,7 @@ msgstr "Europa"
 #: core/ui/settings_general.cpp:247
 msgctxt "region"
 msgid "Export"
-msgstr "Exportar"
+msgstr "Ultramar"
 
 #: core/ui/settings_general.cpp:247
 msgid "Korea"
@@ -1151,7 +1151,7 @@ msgstr "VGA"
 
 #: core/ui/settings_general.cpp:252
 msgid "RGB Component"
-msgstr "Componente RGB"
+msgstr "Componentes RGB (SCART/Euroconector)"
 
 #: core/ui/settings_general.cpp:252
 msgid "TV Composite"
@@ -1163,7 +1163,7 @@ msgstr "Cable"
 
 #: core/ui/settings_general.cpp:272
 msgid "Video connection type"
-msgstr "Tipo de conector de video"
+msgstr "Tipo de conexión de video"
 
 #: core/ui/settings_general.cpp:282
 msgid "Content Location"
@@ -1175,7 +1175,7 @@ msgstr "Reescanear contenido"
 
 #: core/ui/settings_general.cpp:315
 msgid "The folders where your games are stored"
-msgstr "Las carpetas donde se almacenan tus juegos"
+msgstr "Las carpetas donde tus juegos están almacenados"
 
 #: core/ui/settings_general.cpp:321
 msgid "Data Folder"
@@ -1183,11 +1183,11 @@ msgstr "Carpeta de datos"
 
 #: core/ui/settings_general.cpp:329
 msgid "The folder containing BIOS files, as well as saved VMUs and states"
-msgstr "La carpeta que contiene archivos BIOS, así como VMUs y estados de guardado"
+msgstr "La carpeta que contiene los archivos de BIOS, así como VMUs y estados de guardado"
 
 #: core/ui/settings_general.cpp:334
 msgid "Home Folder"
-msgstr "Carpeta de inicio"
+msgstr "Carpeta base"
 
 #: core/ui/settings_general.cpp:343
 msgctxt "action"
@@ -1201,35 +1201,35 @@ msgstr "Exportar"
 
 #: core/ui/settings_general.cpp:351
 msgid "Reveal in Finder"
-msgstr "Mostrar en el Finder"
+msgstr "Mostrar en el Buscador"
 
 #: core/ui/settings_general.cpp:361
 msgid "The folder where Flycast saves configuration files and VMUs. BIOS files should be in a subfolder named \"data\""
-msgstr "La carpeta donde Flycast guarda archivos de configuración y VMUs. Los archivos BIOS deben estar en una subcarpeta llamada \"data\""
+msgstr "La carpeta donde Flycast guarda archivos de configuración y VMUs. Los archivos BIOS deberían estar en una subcarpeta llamada \"data\""
 
 #: core/ui/settings_general.cpp:372
 msgid "Box Art Game List"
-msgstr "Mostrar la portada del juego"
+msgstr "Lista de las carátulas de tus juegos"
 
 #: core/ui/settings_general.cpp:373
 msgid "Display game cover art in the game list."
-msgstr "Muestra la carátula del juego en la lista de juegos."
+msgstr "Muestra las carátulas de los juegos en la lista de juegos."
 
 #: core/ui/settings_general.cpp:374
 msgid "Fetch Box Art"
-msgstr "Obtener carátula"
+msgstr "Obtener carátulas"
 
 #: core/ui/settings_general.cpp:375
 msgid "Fetch cover images from TheGamesDB.net."
-msgstr "Obtener imágenes de portada de TheGamesDB.net."
+msgstr "Obtener carátulas de TheGamesDB.net."
 
 #: core/ui/settings_general.cpp:376
 msgid "UI Scaling"
-msgstr "Escala do de interfaz"
+msgstr "Escalado de la interfaz"
 
 #: core/ui/settings_general.cpp:376
 msgid "Adjust the size of UI elements and fonts."
-msgstr "Ajuste el tamaño de los elementos y fuentes de la interfaz."
+msgstr "Ajusta el tamaño de los elementos y fuentes de la interfaz."
 
 #: core/ui/settings_general.cpp:381
 msgid "Apply"
@@ -1257,7 +1257,7 @@ msgstr "Nintendo"
 
 #: core/ui/settings_general.cpp:387
 msgid "Aqua Chill"
-msgstr "Agua fría"
+msgstr "Agua en calma"
 
 #: core/ui/settings_general.cpp:389
 msgid "UI Theme"
@@ -1265,11 +1265,11 @@ msgstr "Tema de interfaz"
 
 #: core/ui/settings_general.cpp:390
 msgid "Select the UI color theme."
-msgstr "Seleccione el tema color de la interfaz."
+msgstr "Selecciona el tema color de la interfaz."
 
 #: core/ui/settings_general.cpp:396
 msgid "Hide Legacy Naomi Roms"
-msgstr "Ocultar Roms legacy de Naomi"
+msgstr "Ocultar formato antiguo de ROMs de NAOMI"
 
 #: core/ui/settings_general.cpp:397
 msgid "Hide .bin and .dat files from the content browser"
@@ -1285,7 +1285,7 @@ msgstr "Usa el selector de archivos Android Storage Access Framework para selecc
 
 #: core/ui/settings_general.cpp:404
 msgid "Automatic State:"
-msgstr "Guardado automático:"
+msgstr "Guardado de estado automático:"
 
 #: core/ui/settings_general.cpp:405 core/ui/gui_cheats.cpp:104
 msgid "Load"
@@ -1293,7 +1293,7 @@ msgstr "Cargar"
 
 #: core/ui/settings_general.cpp:406
 msgid "Load the last saved state of the game when starting"
-msgstr "Cargar el últisave state del juego al iniciar"
+msgstr "Cargar el último guardado de estado (savestate) del juego al iniciar"
 
 #: core/ui/settings_general.cpp:408 core/ui/vgamepad.cpp:73
 msgid "Save"
@@ -1305,15 +1305,15 @@ msgstr "Guardar el estado del juego cuando se detenga"
 
 #: core/ui/settings_general.cpp:410
 msgid "Naomi Free Play"
-msgstr "Juego libre de Naomi"
+msgstr "Juego gratuito de NAOMI"
 
 #: core/ui/settings_general.cpp:410
 msgid "Configure Naomi games in Free Play mode."
-msgstr "Configurar juegos Naomi en modo de Juego Libre."
+msgstr "Configura los juegos de NAOMI en modo de Juego Gratuito."
 
 #: core/ui/settings_general.cpp:412
 msgid "Discord Presence"
-msgstr "Presencia de Discord"
+msgstr "Presencia en Discord"
 
 #: core/ui/settings_general.cpp:412
 msgid "Show which game you are playing on Discord"
@@ -1345,7 +1345,7 @@ msgstr "Nombre de usuario"
 
 #: core/ui/settings_general.cpp:431
 msgid "Authentication successful"
-msgstr "Autenticación exitosa"
+msgstr "Autentificación exitosa"
 
 #: core/ui/settings_general.cpp:434
 msgid "Logout"
@@ -1357,7 +1357,7 @@ msgstr "Contraseña"
 
 #: core/ui/settings_general.cpp:444
 msgid "Authenticating..."
-msgstr "Autenticando..."
+msgstr "Autentificando..."
 
 #: core/ui/settings_general.cpp:457
 msgid "Login"
@@ -1365,11 +1365,11 @@ msgstr "Iniciar sesión"
 
 #: core/ui/settings_general.cpp:472
 msgid "Custom Paths"
-msgstr "Ruta personalizada"
+msgstr "Rutas personalizadas"
 
 #: core/ui/settings_general.cpp:474
 msgid "BIOS Folders"
-msgstr "Carpeta de BIOS"
+msgstr "Carpetas de las BIOS"
 
 #: core/ui/settings_general.cpp:474
 msgid "Select a BIOS folder"
@@ -1377,15 +1377,15 @@ msgstr "Selecciona una carpeta de BIOS"
 
 #: core/ui/settings_general.cpp:475
 msgid "Folders containing BIOS files (e.g. dc_boot.bin or dc_bios.bin) and arcade BIOS"
-msgstr "Carpetas que contienen archivos BIOS (por ejemplo, dc_boot.bin o dc_bios.bin) y arcade BIOS"
+msgstr "Carpetas que contienen archivos BIOS (por ejemplo, dc_boot.bin o dc_bios.bin) y BIOS de arcade"
 
 #: core/ui/settings_general.cpp:479
 msgid "VMU Folder"
-msgstr "Carpeta de VMU"
+msgstr "Carpeta de VMUs"
 
 #: core/ui/settings_general.cpp:479
 msgid "Select the VMU folder"
-msgstr "Seleccione la carpeta VMU"
+msgstr "Seleccione la carpeta para las VMUs"
 
 #: core/ui/settings_general.cpp:480
 msgid "Folder where VMU (.bin) saves are stored"
@@ -1393,35 +1393,35 @@ msgstr "Carpeta donde guardan los datos de guardado de VMU (.bin)"
 
 #: core/ui/settings_general.cpp:483
 msgid "Savestate Folders"
-msgstr "Carpeta de save states"
+msgstr "Carpeta de los estados de guardado (savestates)"
 
 #: core/ui/settings_general.cpp:483
 msgid "Select a savestate folder"
-msgstr "Selecciona una carpeta de save states"
+msgstr "Selecciona una carpeta para los estados de guardado (savestates)"
 
 #: core/ui/settings_general.cpp:484
 msgid "Folders for save states. First path is used for new states; all are searched when loading"
-msgstr "Carpetas para save states. La primera ruta se utiliza para nuevos estados; todas se buscan al cargar"
+msgstr "Carpetas para los estados de guardado (savestates). La primera ruta se utiliza para nuevos estados; todas se buscan al cargar"
 
 #: core/ui/settings_general.cpp:487
 msgid "Game Save Folder"
-msgstr "Carpeta de Guardado del Juego"
+msgstr "Carpeta de los archivos de guardado de los juegos"
 
 #: core/ui/settings_general.cpp:487
 msgid "Select the game save folder"
-msgstr "Seleccione la carpeta de guardado del juego"
+msgstr "Seleccione la carpeta de los archivos de guardado de los juegos"
 
 #: core/ui/settings_general.cpp:488
 msgid "Folder for game save data (e.g. arcade NVRAM)"
-msgstr "Carpeta para guardar datos del juego (ej. arcade NVRAM)"
+msgstr "Carpeta para guardar datos de salvado del juego (ej. arcade NVRAM)"
 
 #: core/ui/settings_general.cpp:492
 msgid "Texture Pack Folders"
-msgstr "Carpetas de Pack de Texturas"
+msgstr "Carpetas de Packs de Texturas"
 
 #: core/ui/settings_general.cpp:492
 msgid "Select a texture pack folder"
-msgstr "Seleccione una carpeta para el pack de texturas"
+msgstr "Selecciona una carpeta para los packs de texturas"
 
 #: core/ui/settings_general.cpp:493
 msgid "Folders containing textures/<gameId> or <gameId> under a textures subfolder"
@@ -1433,7 +1433,7 @@ msgstr "Carpeta de Volcado de Texturas"
 
 #: core/ui/settings_general.cpp:497
 msgid "Select the texture dump folder"
-msgstr "Selecciona la carpeta de volcado de textura"
+msgstr "Selecciona la carpeta para el volcado de texturas"
 
 #: core/ui/settings_general.cpp:498
 msgid "Folder where texture dumps are saved. Game-specific subfolders will be created automatically"
@@ -1445,11 +1445,11 @@ msgstr "Carpeta de carátulas"
 
 #: core/ui/settings_general.cpp:501
 msgid "Select the box art folder"
-msgstr "Seleciona una carpeta de carátulas"
+msgstr "Seleciona tu carpeta de carátulas"
 
 #: core/ui/settings_general.cpp:502
 msgid "Folder containing box art images (png/jpg). If empty, Flycast will use the default Home Folder/boxart for downloads and generated art"
-msgstr "Carpeta que contiene imágenes de la carátula (png/jpg). Si está vacía, Flycast utilizará la Carpeta/boxart por defecto para descargas y arte generado"
+msgstr "Carpeta que contiene imágenes de la carátula (png/jpg). Si está vacía, Flycast utilizará la Carpeta base o la de Carátulas por defecto para descargas y arte generado"
 
 #: core/ui/settings_general.cpp:505
 msgid "Controller Mapping Folders"
@@ -1457,24 +1457,24 @@ msgstr "Carpetas de mapeo de controles"
 
 #: core/ui/settings_general.cpp:505
 msgid "Select a controller mapping folder"
-msgstr "Selecciona una carpeta de mapeo de controles"
+msgstr "Selecciona una carpeta para los perfiles de mapeo de controles"
 
 #: core/ui/settings_general.cpp:506
 msgid "Folders containing controller mapping files (.cfg). The emulator also looks in Home Folder/mappings. Per-game mappings are suffixed with _<gameId>.cfg"
-msgstr "Carpetas que contienen archivos de\n"
-"mapeo (.cfg). El emulador también se ve en Carpeta/Mapeo de inicio. Los mapeos por juego tienen sufijo _<gameId>.cfg"
+msgstr "Carpetas que contienen los archivos de perfiles de\n"
+"mapeo (.cfg). El emulador también busca en la Carpeta base y la de Perfiles de Mapeos por defecto. Los perfiles de mapeo por juego tienen sufijo _<gameId>.cfg"
 
 #: core/ui/settings_general.cpp:509
 msgid "Cheat Folders"
-msgstr "Archivo de trucos"
+msgstr "Carpeta de trucos"
 
 #: core/ui/settings_general.cpp:509
 msgid "Select a cheat folder"
-msgstr "Selecciona un archivo de trucos"
+msgstr "Selecciona una carpeta de trucos"
 
 #: core/ui/settings_general.cpp:510
 msgid "Folders containing cheat files (.cht/.txt) named with the game ID. Flycast will auto-load matching files if present"
-msgstr "Carpetas que contienen archivos de truco (.cht/.txt) con el ID del juego. Flycast cargará automáticamente los archivos coincidentes si están presentes"
+msgstr "Carpetas que contienen archivos de trucos (.cht/.txt) con el ID del juego. Flycast cargará automáticamente los archivos coincidentes si están presentes"
 
 #: core/ui/gui_chat.h:49 core/ui/gui_chat.h:51
 msgid "P2"
@@ -1495,7 +1495,7 @@ msgstr "Nada"
 
 #: core/ui/settings_controls.cpp:44
 msgid "Sega Controller"
-msgstr "Control de Sega"
+msgstr "Mando oficial de Dreamcast"
 
 #: core/ui/settings_controls.cpp:45
 msgid "Light Gun"
@@ -1507,11 +1507,11 @@ msgstr "Teclado"
 
 #: core/ui/settings_controls.cpp:47 core/input/mouse.h:62
 msgid "Mouse"
-msgstr "Mouse"
+msgstr "Ratón"
 
 #: core/ui/settings_controls.cpp:48
 msgid "Twin Stick"
-msgstr "Doble stick"
+msgstr "Stick de vuelo doble"
 
 #: core/ui/settings_controls.cpp:49
 msgid "Arcade/Ascii Stick"
@@ -1519,11 +1519,11 @@ msgstr "Stick Arcade/Ascii"
 
 #: core/ui/settings_controls.cpp:50
 msgid "Maracas Controller"
-msgstr "Control de maracas"
+msgstr "Maracas"
 
 #: core/ui/settings_controls.cpp:51
 msgid "Fishing Controller"
-msgstr "Control de pesca"
+msgstr "Caña de pescar"
 
 #: core/ui/settings_controls.cpp:52
 msgid "Pop'n Music controller"
@@ -1765,7 +1765,7 @@ msgstr "Prueba"
 
 #: core/ui/settings_controls.cpp:279
 msgid "Insert Card"
-msgstr "Insertar carta"
+msgstr "Insertar tarjeta"
 
 #: core/ui/settings_controls.cpp:442 core/ui/settings_controls.cpp:847
 msgid "Map Control"
@@ -1796,7 +1796,7 @@ msgstr "Secuencial"
 #: core/ui/settings_controls.cpp:576
 msgid "When checked, this combo will only activate when all keys are pressed in the given sequence.\n"
 "When not checked, the combo will activate when all keys are pressed in any order."
-msgstr "Si se marca esta opción, la combinación solo se activará cuando se pulsen todas las teclas en la secuencia indicada. Si no se marca, la combinación se activará cuando se pulsen todas las teclas en cualquier orden."
+msgstr "Si está marcada esta opción, la combinación solo se activará cuando se pulsen todas las teclas en la secuencia indicada. Si no se marca, la combinación se activará cuando se pulsen todas las teclas en cualquier orden."
 
 #: core/ui/settings_controls.cpp:633 core/ui/settings_controls.cpp:1073
 msgid "Controller Mapping"
@@ -1813,7 +1813,7 @@ msgstr "Desmapeo"
 #: core/ui/settings_controls.cpp:652 core/ui/settings_controls.cpp:895
 #: core/ui/settings.cpp:217
 msgid "Done"
-msgstr "Listo"
+msgstr "Hecho"
 
 #: core/ui/settings_controls.cpp:672 core/ui/settings_controls.cpp:684
 #: core/ui/settings_controls.cpp:1013 core/ui/settings_controls.cpp:1027
@@ -1822,17 +1822,17 @@ msgstr "Puerto"
 
 #: core/ui/settings_controls.cpp:686 core/ui/settings_controls.cpp:750
 msgid "Dreamcast Controls"
-msgstr "Control de Dreamcast"
+msgstr "Mandos de Dreamcast"
 
 #: core/ui/settings_controls.cpp:689 core/ui/settings_controls.cpp:698
 #: core/ui/settings.cpp:259
 msgid "Delete Game Config"
-msgstr "Borrar ajuste del juego"
+msgstr "Borrar configuración del juego"
 
 #: core/ui/settings_controls.cpp:689 core/ui/settings_controls.cpp:707
 #: core/ui/settings.cpp:268
 msgid "Make Game Config"
-msgstr "Crear ajuste del juego"
+msgstr "Crear configuración del juego"
 
 #: core/ui/settings_controls.cpp:712
 msgid "Reset..."
@@ -1860,7 +1860,7 @@ msgstr "Arcade / Hit Box"
 
 #: core/ui/settings_controls.cpp:734 core/ui/settings_about.cpp:149
 msgid "Yes"
-msgstr "Si"
+msgstr "Sí"
 
 #: core/ui/settings_controls.cpp:741 core/ui/settings_about.cpp:155
 msgid "No"
@@ -1872,15 +1872,15 @@ msgstr "Controles arcade"
 
 #: core/ui/settings_controls.cpp:893 core/ui/settings_controls.cpp:1093
 msgid "Gamepad Settings"
-msgstr "Ajuste del mando"
+msgstr "Ajustes del mando"
 
 #: core/ui/settings_controls.cpp:937
 msgid "Haptic"
-msgstr "Hapticas"
+msgstr "Háptica"
 
 #: core/ui/settings_controls.cpp:938 core/ui/settings_controls.cpp:974
 msgid "Power"
-msgstr "Poder"
+msgstr "Encendido"
 
 #: core/ui/settings_controls.cpp:938
 msgid "Haptic feedback power"
@@ -1900,7 +1900,7 @@ msgstr "Transparencia de botones de mando virtual"
 
 #: core/ui/settings_controls.cpp:947
 msgid "Select a PNG file"
-msgstr "Selecciona un archivo PNG"
+msgstr "Seleccionar un archivo PNG"
 
 #: core/ui/settings_controls.cpp:948
 msgid "Choose Image..."
@@ -1916,11 +1916,11 @@ msgstr "Vibración"
 
 #: core/ui/settings_controls.cpp:977
 msgid "Rumble power"
-msgstr "Poder de vibración"
+msgstr "Potencia de vibración"
 
 #: core/ui/settings_controls.cpp:981
 msgid "Thumbsticks"
-msgstr "Joysticks"
+msgstr "Analógicos (Joysticks)"
 
 #: core/ui/settings_controls.cpp:984
 msgid "Dead zone"
@@ -1954,28 +1954,28 @@ msgstr "Nombre"
 #: core/ui/settings_controls.cpp:1045
 #, c-format
 msgid "DreamLink: %s"
-msgstr "Dreamlink: %s"
+msgstr "DreamLink: %s"
 
 #: core/ui/settings_controls.cpp:1081
 msgid "Edit Layout"
-msgstr "Editar posición"
+msgstr "Editar disposición"
 
 #: core/ui/settings_controls.cpp:1092 core/ui/gui.cpp:645 core/ui/gui.cpp:903
 #: core/ui/settings.cpp:213
 msgid "Settings"
-msgstr "Ajuste"
+msgstr "Ajustes"
 
 #: core/ui/settings_controls.cpp:1102
 msgid "Mouse sensitivity"
-msgstr "Sensibilidad del mouse"
+msgstr "Sensibilidad del ratón"
 
 #: core/ui/settings_controls.cpp:1104
 msgid "Use Raw Input"
-msgstr "Usar Entrada Raw"
+msgstr "Usar Entrada Bruta (Raw Input)"
 
 #: core/ui/settings_controls.cpp:1104
 msgid "Supports multiple pointing devices (mice, light guns) and keyboards"
-msgstr "Soporta múltiples dispositivos de apuntar (ratones, armas ligeras) y teclados"
+msgstr "Soporta múltiples dispositivos de apuntado (ratones, light guns / pistolas de luz) y teclados"
 
 #: core/ui/settings_controls.cpp:1108
 msgid "Dreamcast Devices"
@@ -2000,7 +2000,7 @@ msgstr "VMU A1 Por juego"
 
 #: core/ui/settings_controls.cpp:1217
 msgid "When enabled, each game has its own VMU on port 1 of controller A."
-msgstr "Cuando se activa, cada juego tiene su propia VMU en el puerto 1 del controlador A."
+msgstr "Cuando esté activada, cada juego tiene su propia VMU en el puerto 1 del mando A."
 
 #: core/ui/settings_controls.cpp:1220
 msgid "Use Physical VMU Storage"
@@ -2008,7 +2008,7 @@ msgstr "Usar almacenamiento físico de VMU"
 
 #: core/ui/settings_controls.cpp:1221
 msgid "Enables read and write access to physical VMU storage via DreamPicoPort or DreamPotato. This is not compatible with load state events."
-msgstr "Permite el acceso de lectura y escritura al almacenamiento físico VMU a través de DreamPicoPort o DreamPotato. Esto no es compatible con los eventos del estado de carga."
+msgstr "Permite el acceso de lectura y escritura al almacenamiento físico VMU a través de DreamPicoPort o DreamPotato. Esto no es compatible con los el cargado de estados de guardado."
 
 #: core/ui/settings_controls.cpp:1226
 msgid "Crosshair Size"
@@ -2033,7 +2033,7 @@ msgstr "Activar retos"
 
 #: core/ui/gui_achievements.cpp:332
 msgid "Almost There"
-msgstr "Casi ahí"
+msgstr "Casi"
 
 #: core/ui/gui_achievements.cpp:334
 msgid "Unlocked"
@@ -2041,7 +2041,7 @@ msgstr "Desbloqueado"
 
 #: core/ui/gui_achievements.cpp:334
 msgid "Recently Unlocked"
-msgstr "Recientemente bloqueado"
+msgstr "Recientemente desbloqueado"
 
 #: core/ui/mainui.cpp:67
 msgid "Renderer error:"
@@ -2055,7 +2055,7 @@ msgstr "El juego ha sido pausado pero se recomienda reiniciar Flycast"
 msgid "Renderer initialization failed.\n"
 "Please select a different graphics API"
 msgstr "La inicialización del renderizador falló.\n"
-"Por favor seleccione una API gráfica diferente"
+"Por favor selecciona una API gráfica diferente"
 
 #: core/ui/gui.cpp:491
 msgid "Flycast has stopped."
@@ -2140,7 +2140,7 @@ msgstr "Cargando..."
 
 #: core/ui/gui.cpp:1032
 msgid "Your game list is empty"
-msgstr "Tu lista de juegos esta vacío"
+msgstr "Tu lista de juegos esta vacía"
 
 #: core/ui/gui.cpp:1042
 msgid "Add Game Folder"
@@ -2152,7 +2152,7 @@ msgstr "Selección inválida:"
 
 #: core/ui/gui.cpp:1074 core/ui/gui.cpp:1085
 msgid "Flycast cannot write to this folder."
-msgstr "Flycast no puedo escribir este archivo."
+msgstr "Flycast no pudo escribir en esta carpeta."
 
 #: core/ui/gui.cpp:1113
 msgid "Select Flycast Home Folder"
@@ -2189,19 +2189,19 @@ msgstr "Preparando..."
 #: core/ui/gui.cpp:1641
 #, c-format
 msgid "Save state slot %d"
-msgstr "Guardar espacio de estado %d"
+msgstr "Guardar estado en ranura %d"
 
 #: core/ui/gui.cpp:1709
 msgid "No screenshot available"
-msgstr "No hay capturas de pantalla disponibles"
+msgstr "No hay pantallazos disponibles"
 
 #: core/ui/gui.cpp:1715
 msgid "Screenshot saved"
-msgstr "Captura de pantalla guardada"
+msgstr "Pantallazo guardado"
 
 #: core/ui/gui.cpp:1717
 msgid "Error saving screenshot"
-msgstr "Error guardando captura de pantalla"
+msgstr "Error guardando pantallazo"
 
 #: core/ui/settings_audio.cpp:25
 msgid "Enable DSP"
@@ -2209,7 +2209,7 @@ msgstr "Activar DSP"
 
 #: core/ui/settings_audio.cpp:26
 msgid "Enable the Dreamcast Digital Sound Processor. Only recommended on fast platforms"
-msgstr "Activar el Procesador de Sonido Digital de Dreamcast. Solo se recomienda en plataformas rápidas"
+msgstr "Activar el Procesador de Sonido Digital de Dreamcast. Sólo se recomienda en plataformas rápidas"
 
 #: core/ui/settings_audio.cpp:27
 msgid "Enable VMU Sounds"
@@ -2217,7 +2217,7 @@ msgstr "Activar sonidos de VMU"
 
 #: core/ui/settings_audio.cpp:27
 msgid "Play VMU beeps when enabled."
-msgstr "La VMU reproduce pitidos cuando está activa."
+msgstr "La VMU reproduce pitidos cuando esté activa."
 
 #: core/ui/settings_audio.cpp:29
 msgid "Volume Level"
@@ -2257,7 +2257,7 @@ msgstr "El driver de audio a usar"
 
 #: core/ui/gui_cheats.cpp:45
 msgid "ADD CHEAT"
-msgstr "Añadir Truco"
+msgstr "AGREGAR TRUCO"
 
 #: core/ui/gui_cheats.cpp:72 core/ui/settings_network.cpp:171
 msgid "Code"
@@ -2269,7 +2269,7 @@ msgstr "Selecciona un archivo de trucos"
 
 #: core/ui/gui_cheats.cpp:100
 msgid "CHEATS"
-msgstr "Trucos"
+msgstr "TRUCOS"
 
 #: core/ui/gui_cheats.cpp:137
 msgid "(No cheat loaded)"
@@ -2277,7 +2277,7 @@ msgstr "(Trucos no cargados)"
 
 #: core/ui/settings.cpp:35
 msgid "CPU Mode"
-msgstr "Modo de CPU"
+msgstr "Modo CPU"
 
 #: core/ui/settings.cpp:38
 msgid "Dynarec"
@@ -2285,7 +2285,7 @@ msgstr "Recopilador dinámico"
 
 #: core/ui/settings.cpp:39
 msgid "Use the dynamic recompiler. Recommended in most cases"
-msgstr "Utilice el recopilador dinámico. Recomendado en la mayoría de los casos"
+msgstr "Utiliza el recopilador dinámico. Recomendado en la mayoría de los casos"
 
 #: core/ui/settings.cpp:41
 msgid "Interpreter"
@@ -2293,7 +2293,7 @@ msgstr "Intérprete"
 
 #: core/ui/settings.cpp:42
 msgid "Use the interpreter. Very slow but may help in case of a dynarec problem"
-msgstr "Usar el intérprete muy lento, pero puede ayudar en caso de un problema del recompilado dinámico"
+msgstr "Usar el intérprete. Muy lento, pero puede ayudar en caso de un problema del recompilador dinámico"
 
 #: core/ui/settings.cpp:45
 msgid "SH4 Clock"
@@ -2301,7 +2301,7 @@ msgstr "Reloj del SH4"
 
 #: core/ui/settings.cpp:46
 msgid "Over/Underclock the main SH4 CPU. Default is 200 MHz. Other values may crash, freeze or trigger unexpected nuclear reactions."
-msgstr "Supervisar/Enderclock La CPU SH4 principal. Por defecto es de 200 MHz. Otros valores pueden bloquear, congelar o desencadenar reacciones inesperadas."
+msgstr "Modificar la velocidad de reloj de la CPU SH4 principal. Por defecto es de 200 MHz. Otros valores pueden bloquear, congelar o desencadenar reacciones inesperadas."
 
 #: core/ui/settings.cpp:94
 msgid "Other"
@@ -2309,11 +2309,11 @@ msgstr "Otro"
 
 #: core/ui/settings.cpp:96
 msgid "HLE BIOS"
-msgstr "BIOS HLE"
+msgstr "BIOS emulada de alto nivel"
 
 #: core/ui/settings.cpp:96
 msgid "Force high-level BIOS emulation"
-msgstr "Forzar emulación BIOS de alto nivel"
+msgstr "Forzar emulación BIOS emulada de alto nivel"
 
 #: core/ui/settings.cpp:97
 msgid "Multi-threaded emulation"
@@ -2321,27 +2321,27 @@ msgstr "Emulación multi-hilo"
 
 #: core/ui/settings.cpp:98
 msgid "Run the emulated CPU and GPU on different threads"
-msgstr "Ejecuta la CPU y GPU emulados en diferentes hilos"
+msgstr "Ejecuta la CPU y GPU emuladas en diferentes hilos"
 
 #: core/ui/settings.cpp:100
 msgid "Serial Console"
-msgstr "Consola Serial"
+msgstr "Puerto Serie de la Consola"
 
 #: core/ui/settings.cpp:101
 msgid "Dump the Dreamcast serial console to stdout"
-msgstr "Vuelca la consola serial de Dreamcast a stdout"
+msgstr "Vuelca los datos del puerto serie de la Dreamcast a stdout"
 
 #: core/ui/settings.cpp:105
 msgid "Dreamcast 32MB RAM Mod"
-msgstr "Mod de 32 MB de RAM para Dreamcast"
+msgstr "Modificación de 32 MB de RAM para Dreamcast"
 
 #: core/ui/settings.cpp:106
 msgid "Enables 32MB RAM Mod for Dreamcast. May affect compatibility"
-msgstr "Activa el mod de 32 MB de RAM para Dreamcast. Podría afectar a la compatibilidad"
+msgstr "Activa la modificación de 32 MB de RAM para Dreamcast. Podría afectar a la compatibilidad"
 
 #: core/ui/settings.cpp:108
 msgid "Dump Textures"
-msgstr "Texturas volcadas"
+msgstr "Volcar Texturas"
 
 #: core/ui/settings.cpp:109
 msgid "Dump all textures into data/texdump/<game id>"
@@ -2373,7 +2373,7 @@ msgstr "Registra información de depuración en flycast.log"
 
 #: core/ui/settings.cpp:125
 msgid "Automatically Report Crashes"
-msgstr "Reporte de crasheos automatico"
+msgstr "Reporte de crasheos automático"
 
 #: core/ui/settings.cpp:126
 msgid "Automatically upload crash reports to sentry.io to help in troubleshooting. No personal information is included."
@@ -2401,7 +2401,7 @@ msgstr "Controles"
 
 #: core/ui/settings.cpp:293
 msgid "Video"
-msgstr "Video"
+msgstr "Vídeo"
 
 #: core/ui/settings.cpp:299
 msgid "Audio"
@@ -2421,7 +2421,7 @@ msgstr "Almacenamiento"
 
 #: core/ui/gui_util.cpp:134
 msgid ".. Up to Parent Folder"
-msgstr ".. Hasta la carpeta superior"
+msgstr ".. Hacia la carpeta superior"
 
 #: core/ui/gui_util.cpp:172
 msgid "Select Current Folder"
@@ -2449,11 +2449,11 @@ msgstr "Habilitar red usando GGPO"
 
 #: core/ui/settings_network.cpp:50
 msgid "Enable networking for supported Naomi and Atomiswave games"
-msgstr "Habilitar red para juegos Naomi y Atomiswave compatibles"
+msgstr "Habilitar red para juegos NAOMI y Atomiswave compatibles"
 
 #: core/ui/settings_network.cpp:52
 msgid "Battle Cable"
-msgstr "Cable de batalla"
+msgstr "Cable Battle"
 
 #: core/ui/settings_network.cpp:54
 msgid "Emulate the Taisen (Battle) null modem cable for games that support it"
@@ -2461,7 +2461,7 @@ msgstr "Emular el cable de módem nulo de Taisen (Battle) para juegos que lo sop
 
 #: core/ui/settings_network.cpp:74
 msgid "Configuration"
-msgstr "Ajuste"
+msgstr "Ajustes"
 
 #: core/ui/settings_network.cpp:80
 msgid "Play as Player 1"
@@ -2481,7 +2481,7 @@ msgstr "Su dirección IP y puerto opcional"
 
 #: core/ui/settings_network.cpp:85
 msgid "Frame Delay"
-msgstr "Retraso de Fotograma"
+msgstr "Retardo de Fotograma"
 
 #: core/ui/settings_network.cpp:86
 msgid "Sets Frame Delay, advisable for sessions with ping >100 ms"
@@ -2489,11 +2489,11 @@ msgstr "Establece un retardo de fotograma, recomendable para sesiones con ping >
 
 #: core/ui/settings_network.cpp:88
 msgid "Left Thumbstick:"
-msgstr "Joystick izquierdo:"
+msgstr "Analógico izquierdo:"
 
 #: core/ui/settings_network.cpp:89
 msgid "Left thumbstick not used"
-msgstr "Joystick izquierdo no usado"
+msgstr "Analógico izquierdo no usado"
 
 #: core/ui/settings_network.cpp:91
 msgid "Horizontal"
@@ -2501,7 +2501,7 @@ msgstr "Horizontal"
 
 #: core/ui/settings_network.cpp:91
 msgid "Use the left thumbstick horizontal axis only"
-msgstr "Usar solo el eje horizontal del Joystick izquierdo"
+msgstr "Usar solo el eje horizontal del analógico izquierdo"
 
 #: core/ui/settings_network.cpp:93
 msgid "Full"
@@ -2509,7 +2509,7 @@ msgstr "Todo"
 
 #: core/ui/settings_network.cpp:93
 msgid "Use the left thumbstick horizontal and vertical axes"
-msgstr "Usar los ejes horizontales y verticales del Joystick izquierdo"
+msgstr "Usar los ejes horizontales y verticales del analógico izquierdo"
 
 #: core/ui/settings_network.cpp:95
 msgid "Enable Chat"
@@ -2553,7 +2553,7 @@ msgstr "Maestro"
 
 #: core/ui/settings_network.cpp:122
 msgid "Create a local server for Naomi network games"
-msgstr "Crear un servidor local para juegos de red Naomi"
+msgstr "Crear un servidor local para juegos de red NAOMI"
 
 #: core/ui/settings_network.cpp:124
 msgid "Slave"
@@ -2622,7 +2622,7 @@ msgstr "Manual"
 
 #: core/ui/settings_network.cpp:210
 msgid "The peer to connect to. Leave blank to find a player automatically on the default port"
-msgstr "El par a conectar. Dejar en blanco para encontrar un jugador automáticamente en el puerto por defecto"
+msgstr "El puerto a conectar. Dejar en blanco para encontrar un jugador automáticamente en el puerto por defecto"
 
 #: core/ui/settings_network.cpp:223
 msgid "Act as Master"
@@ -2642,7 +2642,7 @@ msgstr "Activar UPnP"
 
 #: core/ui/settings_network.cpp:230
 msgid "Automatically configure your network router for netplay"
-msgstr "Configurar automáticamente el router de red para la red"
+msgstr "Configurar automáticamente el router de red para el juego en línea"
 
 #: core/ui/settings_network.cpp:231
 msgid "Broadcast Digital Outputs"
@@ -2650,7 +2650,7 @@ msgstr "Transmitir salidas digitales"
 
 #: core/ui/settings_network.cpp:231
 msgid "Broadcast digital outputs and force-feedback state on TCP port 8000. Compatible with the \"-output network\" MAME option. Arcade games only."
-msgstr "Salidas digitales de Broadcast y estado de retroalimentación forzada en el puerto TCP 8000. Compatible con la opción \"red de salida\" MAME. Arcade juegos solamente."
+msgstr "Transmite las salidas digitales y estado de retroalimentación forzada en el puerto TCP 8000. Compatible con la opción \"-output network\" MAME. Sólamente juegos arcade."
 
 #: core/ui/settings_network.cpp:236
 msgid "Broadband Adapter Emulation"
@@ -2658,7 +2658,7 @@ msgstr "Emulación del Broadband Adapter (BBA)"
 
 #: core/ui/settings_network.cpp:237
 msgid "Emulate the Ethernet Broadband Adapter (BBA) instead of the Modem"
-msgstr "Emular el adaptador de banda de Ethernet (BBA) en lugar del módem"
+msgstr "Emular el Broadband Adapter de Ethernet (BBA) en lugar del módem"
 
 #: core/ui/settings_network.cpp:239
 msgid "Use DCNet"
@@ -2674,7 +2674,7 @@ msgstr "Nombre de usuario ISP"
 
 #: core/ui/settings_network.cpp:248
 msgid "The ISP user name stored in the console Flash RAM. Used by some online games as the player name. Leave blank to keep the current Flash RAM value."
-msgstr "El nombre de usuario de ISP almacenado en la consola Flash RAM. Utilizado por algunos juegos online como nombre del jugador. Deje en blanco para mantener el valor actual de Flash RAM."
+msgstr "El nombre de usuario de ISP almacenado en la RAM Flash de la consola. Utilizado por algunos juegos online como nombre del jugador. Deje en blanco para mantener el valor actual de RAM Flash."
 
 #: core/ui/settings_network.cpp:254
 msgid "DNS server name or IP address"
@@ -2690,7 +2690,7 @@ msgstr "1 (Twin, Satellite)"
 
 #: core/ui/settings_network.cpp:262
 msgid "One screen configuration (F355 Twin, Derby Owners Club satellite)"
-msgstr "Una configuración de pantalla (F355 Twin, Derby Owners Club satellite)"
+msgstr "Configuración de una pantalla (F355 Twin, Derby Owners Club satellite)"
 
 #: core/ui/settings_network.cpp:264
 msgid "2+ (Deluxe, Main screen)"
@@ -2851,12 +2851,12 @@ msgstr "Conexión interrumpida"
 
 #: core/network/ggpo.cpp:252
 msgid "Connection resumed"
-msgstr "Se reanudó la conexión"
+msgstr "Conexión retomada"
 
 #: core/network/ggpo.cpp:610
 #, c-format
 msgid "GGPO: unknown peer address %s"
-msgstr "GGPO: dirección de peer desconocida %s"
+msgstr "GGPO: dirección de puerto desconocida %s"
 
 #: core/network/null_modem.h:173
 msgid "Network connected"
@@ -2872,7 +2872,7 @@ msgstr "Red desconectada"
 
 #: core/network/rawmodem.cpp:172
 msgid "Can't connect to game server"
-msgstr "No se puede conectar con el servidor del juego."
+msgstr "No se puede conectar con el servidor del juego"
 
 #: core/network/ice.cpp:169
 msgid "Game not supported"
@@ -2928,7 +2928,7 @@ msgstr "Conectando al servidor"
 #: core/network/naomi_network.cpp:269
 #, c-format
 msgid "Connected as slot %d"
-msgstr "Conectado como slot %d"
+msgstr "Conectado como ranura %d"
 
 #: core/network/capcom.cpp:440
 msgid "Connected to battle server"
@@ -2940,7 +2940,7 @@ msgstr "No se pudo conectar al servidor de batalla"
 
 #: core/rend/dx9/d3d_renderer.cpp:328
 msgid "DirectX 9 doesn't support Naomi 2 games. Select a different graphics API"
-msgstr "DirectX 9 no soporta juegos Naomi 2. Seleccione una API gráfica diferente"
+msgstr "DirectX 9 no soporta juegos NAOMI 2. Seleccione una API gráfica diferente"
 
 #: core/rend/vulkan/adreno.cpp:154
 msgid "Can't open zip file"
@@ -2952,11 +2952,11 @@ msgstr "Archivo zip no válido"
 
 #: core/rend/vulkan/adreno.cpp:185 core/rend/vulkan/adreno.cpp:203
 msgid "Can't save files"
-msgstr "No se pueden guardar el archivo"
+msgstr "No se pudieron guardar los archivos"
 
 #: core/rend/vulkan/adreno.cpp:195
 msgid "Can't read zip"
-msgstr "No se puede leer el zip"
+msgstr "No se pudo leer el archivo zip"
 
 #: core/rend/gles/gles.cpp:826
 msgid "OpenGL shader compilation failed"
@@ -2964,11 +2964,11 @@ msgstr "La compilación de shaders de OpenGL ha fallado"
 
 #: core/rend/gles/gles.cpp:1201
 msgid "OpenGL ES 3.0+ required for Naomi 2"
-msgstr "Se requiere OpenGL ES 3.0+ para Naomi 2"
+msgstr "Se requiere OpenGL ES 3.0+ para NAOMI 2"
 
 #: core/rend/CustomTexture.cpp:1027
 msgid "Custom texture file could not be read"
-msgstr "No se pudo leer el archivo de textura personalizado"
+msgstr "No se pudo leer el archivo de texturas personalizado"
 
 #: core/rend/CustomTexture.cpp:1030
 msgid "PNG/JPEG custom texture could not be decoded"
@@ -2978,7 +2978,7 @@ msgstr "No se pudo descodificar la textura personalizada PNG/JPEG"
 msgid "Compressed custom texture could not be loaded.\n"
 "Supported formats: KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, and DDS/BC7"
 msgstr "No se pudo cargar la textura personalizada comprimida.\n"
-"formatos soportados: KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, y DDS/BC7"
+"Formatos soportados: KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, y DDS/BC7"
 
 #: core/rend/CustomTexture.cpp:1036
 msgid "Custom texture exceeds the renderer's maximum texture dimensions"
@@ -2986,7 +2986,7 @@ msgstr "La textura personalizada excede las dimensiones máximas de textura del 
 
 #: core/rend/CustomTexture.cpp:1039
 msgid "Custom texture could not be uploaded to the GPU"
-msgstr "La textura personalizada no se pudo cargar al GPU"
+msgstr "La textura personalizada no se pudo cargar a la GPU"
 
 #: core/rend/CustomTexture.cpp:1042
 msgid "Custom texture memory allocation failed"
@@ -3023,15 +3023,15 @@ msgstr "Botón Derecho"
 
 #: core/input/mouse.h:87
 msgid "Middle Button"
-msgstr "Botón medio"
+msgstr "Botón Medio"
 
 #: core/input/mouse.h:130
 msgid "Touch Mouse"
-msgstr "Mouse táctil"
+msgstr "Ratón táctil"
 
 #: core/wsi/switcher.cpp:98
 msgid "Cannot initialize the graphics API"
-msgstr "No se puede iniciar la API gráfica"
+msgstr "No se puede inicializar la API gráfica"
 
 #: shell/libretro/libretro.cpp:2237
 msgid "Cannot run without JIT"
@@ -3039,7 +3039,7 @@ msgstr "No se puede ejecutar sin JIT"
 
 #: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:105
 msgid "DPad Center"
-msgstr "Centro del D-Pad"
+msgstr "Centro de la cruceta"
 
 #: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:133
 msgid "Select"
@@ -3051,11 +3051,11 @@ msgstr "Modo"
 
 #: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:163
 msgid "Hat X"
-msgstr "Eje X del D-Pad"
+msgstr "Eje X de la cruceta"
 
 #: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:165
 msgid "Hat Y"
-msgstr "Eje Y del D-Pad"
+msgstr "Eje Y de la cruceta"
 
 #: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:167
 msgid "Gas"
@@ -3071,24 +3071,24 @@ msgstr "Timón"
 
 #: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:173
 msgid "Wheel"
-msgstr "Rueda"
+msgstr "Volante"
 
 #: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:175
 msgid "Throttle"
-msgstr "Acelerador"
+msgstr "Cambio de Marchas"
 
 #: shell/android-studio/flycast/src/main/jni/src/Android.cpp:182
 msgid "Memory initialization failed"
-msgstr "Falló la inicialización de la memoria"
+msgstr "Inicialización de la memoria fallida"
 
 #: shell/android-studio/flycast/src/main/jni/src/android_storage.h:198
 #, c-format
 msgid "Storage access failed: %s"
-msgstr "Acceso de almacenamiento fallido: %s"
+msgstr "Acceso al almacenamiento fallido: %s"
 
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:147
 msgid "MFi Gamepad"
-msgstr "MFi Gamepad"
+msgstr "Mando MFi"
 
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:361
 msgid "Options"

@@ -7,7 +7,7 @@
     <string name="no_file_manager_android10">No se encontró ningún gestor de archivos apropiado en su dispositivo.\nPor favor, instale un gestor de archivos compatible con Storage Access Framework</string>
     <string name="no_file_manager_android9">No se encontró ningún gestor de archivos apropiado en tu dispositivo.\nPor favor instale un administrador de archivos o intente desactivar \'Usar SAF File Picker\' en la configuración general</string>
     <string name="select_an_export_folder">Selecciona o exporta un archivo</string>
-    <string name="exporting_home_folder">Exportando carpeta principal</string>
+    <string name="exporting_home_folder">Exportando carpeta base</string>
     <string name="select_an_import_folder">Selecciona una carpeta de importación</string>
     <string name="importing_home_folder">Importando carpeta base</string>
     <string name="flycast_error">Error de Flycast</string>
