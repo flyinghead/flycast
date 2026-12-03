@@ -180,6 +180,7 @@ jobs:
           zip -rm flycast-${FLYCAST_VERSION}.app.zip Flycast.app
           cp flycast-${FLYCAST_VERSION}.app.zip "../../${{ matrix.config.packagePath }}"
           if [ "$GITHUB_EVENT_NAME" = 'push' ]; then
+            cd ../..
             mkdir -p latest
             branchName=`echo ${GITHUB_REF_NAME} | tr / -`
             echo ${GITHUB_REF#refs/}-$GITHUB_SHA/flycast-${FLYCAST_VERSION}.app.zip > "latest/latest-${branchName}"
