@@ -21,6 +21,12 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
+      - name: Get git version
+        run: |
+          version=`git describe --tags --always | cut -d- -f1,2`
+          echo "FLYCAST_VERSION=$version" >> $GITHUB_ENV
+        shell: bash
+
       - name: CMake
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Release -G "Visual Studio 17 2022" -A ${{ matrix.arch }} -DCMAKE_SYSTEM_NAME=WindowsStore -DCMAKE_SYSTEM_VERSION=10.0.22000.0
@@ -54,6 +60,12 @@ jobs:
           rclone_config: ${{ secrets.RCLONE_CONFIG }}
 
       - name: Upload to S3
-        run: rclone copy build/artifact scaleway:flycast-builds/xbox/${GITHUB_REF#refs/}-$GITHUB_SHA
+        run: |
+          mv build/artifact/flycast.appx build/artifact/flycast-${FLYCAST_VERSION}.appx
+          rclone copy build/artifact scaleway:flycast-builds/xbox/${GITHUB_REF#refs/}-$GITHUB_SHA
+          mkdir -p latest
+          branchName=`echo ${GITHUB_REF_NAME} | tr / -`
+          echo ${GITHUB_REF#refs/}-$GITHUB_SHA/flycast-${FLYCAST_VERSION}.appx > "latest/latest-${branchName}"
+          rclone copy latest scaleway:flycast-builds/xbox
         shell: bash
         if: github.repository == 'flyinghead/flycast' && github.event_name == 'push' && matrix.arch == 'x64'

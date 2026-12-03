@@ -35,6 +35,12 @@ jobs:
       - name: Mark git repository as safe
         run: git config --global --add safe.directory $PWD
 
+      - name: Get git version
+        run: |
+          version=`git describe --tags --always | cut -d- -f1,2`
+          echo "FLYCAST_VERSION=$version" >> $GITHUB_ENV
+        shell: bash
+
       - uses: actions/cache@v6
         with:
           path: ${{ env.CCACHE_DIR }}
@@ -54,7 +60,7 @@ jobs:
             artifact/lib/libretro
 
       - name: Package app
-        run: zip -m artifact/bin/flycast.nro.zip artifact/bin/flycast.nro
+        run: zip -m artifact/bin/flycast-${FLYCAST_VERSION}.nro.zip artifact/bin/flycast.nro
         if: hashFiles('artifact/bin/flycast.nro') != ''
 
       - name: Setup Rclone
@@ -63,5 +69,10 @@ jobs:
           rclone_config: ${{ secrets.RCLONE_CONFIG }}
 
       - name: Upload to S3
-        run: rclone copy artifact/bin scaleway:flycast-builds/${{ matrix.config.destDir }}/${GITHUB_REF#refs/}-$GITHUB_SHA
+        run: |
+          rclone copy artifact/bin scaleway:flycast-builds/${{ matrix.config.destDir }}/${GITHUB_REF#refs/}-$GITHUB_SHA
+          mkdir -p latest
+          branchName=`echo ${GITHUB_REF_NAME} | tr / -`
+          echo ${GITHUB_REF#refs/}-$GITHUB_SHA/flycast-${FLYCAST_VERSION}.nro.zip > "latest/latest-${branchName}"
+          rclone copy latest scaleway:flycast-builds/${{ matrix.config.destDir }}
         if: github.repository == 'flyinghead/flycast' && github.event_name == 'push' && matrix.config.destDir != ''

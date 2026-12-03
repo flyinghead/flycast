@@ -37,6 +37,12 @@ jobs:
           key: ccache-android-${{ github.sha }}
           restore-keys: ccache-android-
 
+      - name: Get git version
+        run: |
+          version=`git describe --tags --always | cut -d- -f1,2`
+          echo "FLYCAST_VERSION=$version" >> $GITHUB_ENV
+        shell: bash
+
       - name: Disable release signing
         run: sed -i 's/signingConfigs.getByName("release")/signingConfigs.getByName("debug")/' shell/android-studio/flycast/build.gradle.kts
         if: github.repository != 'flyinghead/flycast' || github.event_name != 'push'
@@ -82,7 +88,16 @@ jobs:
       - name: Upload to S3
         run: |
           cp shell/android-studio/flycast/build/outputs/bundle/release/*.aab shell/android-studio/flycast/build/outputs/apk/release/
+          cd shell/android-studio/flycast/build/outputs/apk/release/
+          rm -rf baselineProfiles
+          mv flycast-release.apk flycast-${FLYCAST_VERSION}.apk
+          mv flycast-release.aab flycast-${FLYCAST_VERSION}.aab
+          cd ../../../../../../..
           rclone copy shell/android-studio/flycast/build/outputs/apk/release scaleway:flycast-builds/android/${GITHUB_REF#refs/}-$GITHUB_SHA --exclude '*.json'
+          mkdir -p latest
+          branchName=`echo ${GITHUB_REF_NAME} | tr / -`
+          echo ${GITHUB_REF#refs/}-$GITHUB_SHA/flycast-${FLYCAST_VERSION}.apk > "latest/latest-${branchName}"
+          rclone copy latest scaleway:flycast-builds/android
         if: github.repository == 'flyinghead/flycast' && github.event_name == 'push'
 
       - uses: getsentry/action-setup-cli@v1
