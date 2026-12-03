@@ -28,6 +28,8 @@
 #include <SDL_metal.h>
 #endif
 
+#include <IOKit/IOKitLib.h>
+
 #include <algorithm>
 #include <cmath>
 
@@ -657,7 +659,49 @@ MetalContext::~MetalContext() {
 	contextInstance = nullptr;
 }
 
+// Metal GPU families count up from 5000: 5001 is Metal 3, 5002 is Metal 4.
+// 5000 itself isn't a family, so Metal 2 is the floor. The raw numbers build
+// with any SDK, and macOS says NO to families it doesn't know.
+static int metalVersion(id<MTLDevice> device)
+{
+	int version = 2;
+	while (version < 10 && [device supportsFamily:(MTLGPUFamily)(5000 + version - 1)])
+		version++;
+	return version;
+}
+
+// The GPU's Metal driver bundle, e.g. AMDRadeonX6000MTLDriver. Read from the
+// GPU's IORegistry entry: not documented, so it may be missing.
+static NSString *metalDriverName(id<MTLDevice> device)
+{
+	// MACH_PORT_NULL is the default main port on every macOS version
+	io_registry_entry_t entry = IOServiceGetMatchingService(MACH_PORT_NULL,
+			IORegistryEntryIDMatching(device.registryID));
+	if (entry == IO_OBJECT_NULL)
+		return nil;
+	CFTypeRef value = IORegistryEntrySearchCFProperty(entry, kIOServicePlane, CFSTR("MetalPluginName"),
+			kCFAllocatorDefault, kIORegistryIterateRecursively | kIORegistryIterateParents);
+	IOObjectRelease(entry);
+	if (value == nullptr)
+		return nil;
+	if (CFGetTypeID(value) != CFStringGetTypeID()) {
+		CFRelease(value);
+		return nil;
+	}
+	return (__bridge_transfer NSString *)value;
+}
+
+// "Metal 3 - AGXMetalG14X 282.14", or just "Metal 3" if the driver isn't found
 std::string MetalContext::getDriverVersion()
 {
-	return NSProcessInfo.processInfo.operatingSystemVersionString.UTF8String;
+	std::string version = "Metal " + std::to_string(metalVersion(device));
+	NSString *name = metalDriverName(device);
+	if (name == nil)
+		return version;
+	version += " - " + std::string(name.UTF8String);
+	NSString *path = [NSString stringWithFormat:@"/System/Library/Extensions/%@.bundle", name];
+	NSString *driverVersion = [NSBundle bundleWithPath:path].infoDictionary[@"CFBundleShortVersionString"];
+	if (driverVersion != nil)
+		version += " " + std::string(driverVersion.UTF8String);
+	return version;
 }
