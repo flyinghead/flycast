@@ -28,23 +28,7 @@ MetalBufferData::MetalBufferData(u64 size) : bufferSize(size) {
 	opts |= MTLResourceCPUCacheModeWriteCombined;
 #endif
 	buffer = [device newBufferWithLength:size options:opts];
-	[buffer setLabel:@"Flycast Shared Ring Buffer"];
+	[buffer setLabel:@"Flycast Shared Buffer"];
 }
 
 MetalBufferPacker::MetalBufferPacker() {}
-
-MetalRingBuffer::MetalRingBuffer(u64 sliceSize, u32 sliceCount)
-{
-	// Round each slice up to the constant-buffer alignment so baseOffset()
-	// (= sliceSize * index) is always aligned — otherwise constant buffers bound
-	// at a slice boundary fail Metal validation on the Simulator (256-byte rule).
-	this->sliceSize = sliceSize + MetalBufferPacker::align(sliceSize, kConstantBufferAlign);
-	this->count = sliceCount;
-	auto device = MetalContext::Instance()->GetDevice();
-	MTLResourceOptions opts = MTLResourceStorageModeShared;
-#if TARGET_OS_IPHONE || TARGET_OS_TV
-	opts |= MTLResourceCPUCacheModeWriteCombined;
-#endif
-	buffer = [device newBufferWithLength:(sliceSize * sliceCount) options:opts];
-	[buffer setLabel:@"Flycast Ring Buffer"];
-}

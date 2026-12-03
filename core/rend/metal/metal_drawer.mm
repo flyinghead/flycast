@@ -946,34 +946,7 @@ void MetalScreenDrawer::Init(MetalSamplers *samplers, MetalShaders *shaders, con
 		DEBUG_LOG(RENDERER, "MetalScreenDrawer dimension change: %.0fx%.0f -> %.0fx%.0f",
 				 this->viewport.width, this->viewport.height, viewport.width, viewport.height);
 
-		if (!framebuffers.empty()) {
-			verify(commandPool != nullptr);
-			commandPool->addToFlight(new MetalDeleter(std::move(framebuffers)));
-		}
-		if (depthAttachment) {
-			class ResourceDeleter : public MetalDeletable
-			{
-			public:
-				ResourceDeleter(id<MTLTexture> texture)
-				{
-					std::swap(this->texture, texture);
-				}
-
-				~ResourceDeleter() override {
-					texture = nil;
-				}
-
-			private:
-				id<MTLTexture> texture = nil;
-			};
-
-			commandPool->addToFlight(new ResourceDeleter(depthAttachment));
-		}
-
-		depthAttachment = nil;
-		clearPassDescriptors.clear();
-		loadPassDescriptors.clear();
-		clearNeeded.clear();
+		releaseAttachments();
 	}
 	this->viewport = viewport;
 
@@ -993,57 +966,43 @@ void MetalScreenDrawer::Init(MetalSamplers *samplers, MetalShaders *shaders, con
 		[depthAttachment setLabel:@"Screen Depth Attachment"];
 	}
 
-	if (framebuffers.size() > 1)
+	if (colorAttachment == nil)
 	{
-		framebuffers.resize(1);
-		loadPassDescriptors.resize(1);
-		clearPassDescriptors.resize(1);
-		clearNeeded.resize(1);
-	}
-	else
-	{
-		while (framebuffers.size() < 1)
-		{
-			MTLTextureDescriptor *texDescriptor = [[MTLTextureDescriptor alloc] init];
-			texDescriptor.width = viewport.width;
-			texDescriptor.height = viewport.height;
-			texDescriptor.pixelFormat = MTLPixelFormatBGRA8Unorm;
-			texDescriptor.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+		MTLTextureDescriptor *texDescriptor = [[MTLTextureDescriptor alloc] init];
+		texDescriptor.width = viewport.width;
+		texDescriptor.height = viewport.height;
+		texDescriptor.pixelFormat = MTLPixelFormatBGRA8Unorm;
+		texDescriptor.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
 
-			id<MTLTexture> colorAttachment = [MetalContext::Instance()->GetDevice() newTextureWithDescriptor:texDescriptor];
-			framebuffers.push_back(colorAttachment);
+		colorAttachment = [MetalContext::Instance()->GetDevice() newTextureWithDescriptor:texDescriptor];
+		[colorAttachment setLabel:@"Screen Color Attachment"];
 
-			MTLRenderPassDescriptor *passDescriptor = [[MTLRenderPassDescriptor alloc] init];
-			auto depth = passDescriptor.depthAttachment;
-			[depth setTexture:depthAttachment];
-			[depth setLoadAction:MTLLoadActionClear];
-			[depth setStoreAction:MTLStoreActionDontCare];
-			// Reversed log depth: greater = closer, so "empty" must clear to
-			// 0.0 (farthest), matching Vulkan's ClearDepthStencilValue{0,0}
-			// (drawer.cpp:571) and the RTT descriptor above. Metal's default
-			// clearDepth is 1.0 = nearest, which fails every Greater/GEqual
-			// test on pixels the background plane doesn't cover.
-			[depth setClearDepth:0.0];
+		loadPassDescriptor = [[MTLRenderPassDescriptor alloc] init];
+		auto depth = loadPassDescriptor.depthAttachment;
+		[depth setTexture:depthAttachment];
+		[depth setLoadAction:MTLLoadActionClear];
+		[depth setStoreAction:MTLStoreActionDontCare];
+		// Reversed log depth: greater = closer, so "empty" must clear to
+		// 0.0 (farthest), matching Vulkan's ClearDepthStencilValue{0,0}
+		// (drawer.cpp:571) and the RTT descriptor above. Metal's default
+		// clearDepth is 1.0 = nearest, which fails every Greater/GEqual
+		// test on pixels the background plane doesn't cover.
+		[depth setClearDepth:0.0];
 
-			auto stencil = passDescriptor.stencilAttachment;
-			[stencil setTexture:depthAttachment];
-			[stencil setLoadAction:MTLLoadActionClear];
-			[stencil setStoreAction:MTLStoreActionDontCare];
-			[stencil setClearStencil:0];
+		auto stencil = loadPassDescriptor.stencilAttachment;
+		[stencil setTexture:depthAttachment];
+		[stencil setLoadAction:MTLLoadActionClear];
+		[stencil setStoreAction:MTLStoreActionDontCare];
+		[stencil setClearStencil:0];
 
-			auto color = passDescriptor.colorAttachments[0];
-			[color setTexture:colorAttachment];
-			[color setLoadAction:MTLLoadActionLoad];
-			[color setStoreAction:MTLStoreActionStore];
+		auto color = loadPassDescriptor.colorAttachments[0];
+		[color setTexture:colorAttachment];
+		[color setLoadAction:MTLLoadActionLoad];
+		[color setStoreAction:MTLStoreActionStore];
 
-			loadPassDescriptors.push_back(passDescriptor);
-
-			MTLRenderPassDescriptor *clearPassDescriptor = [passDescriptor copy];
-			[clearPassDescriptor.colorAttachments[0] setLoadAction:MTLLoadActionClear];
-
-			clearPassDescriptors.push_back(clearPassDescriptor);
-			clearNeeded.push_back(true);
-		}
+		clearPassDescriptor = [loadPassDescriptor copy];
+		[clearPassDescriptor.colorAttachments[0] setLoadAction:MTLLoadActionClear];
+		clearNeeded = true;
 	}
 	frameRendered = false;
 
@@ -1057,13 +1016,13 @@ id<MTLRenderCommandEncoder> MetalScreenDrawer::BeginRenderPass() {
 	{
 		frameRendered = false;
 		id<MTLCommandBuffer> commandBuffer = commandPool->Allocate();
-		MTLRenderPassDescriptor* passDescriptor = clearNeeded[GetCurrentImage()] || rendContext->clearFramebuffer ? clearPassDescriptors[GetCurrentImage()] : loadPassDescriptors[GetCurrentImage()];
-		clearNeeded[GetCurrentImage()] = false;
+		MTLRenderPassDescriptor* passDescriptor = clearNeeded || rendContext->clearFramebuffer ? clearPassDescriptor : loadPassDescriptor;
+		clearNeeded = false;
 		currentEncoder = [commandBuffer renderCommandEncoderWithDescriptor:passDescriptor];
 		currentScissor = MTLScissorRect {};
 		renderPassStarted = true;
 
-		DEBUG_LOG(RENDERER, "Screen render pass started, imageIndex=%d", GetCurrentImage());
+		DEBUG_LOG(RENDERER, "Screen render pass started");
 	}
 
 	[currentEncoder setViewport:viewport];
@@ -1216,7 +1175,7 @@ void MetalScreenDrawer::EndRenderPass() {
 	if (emulateFramebuffer)
 	{
 		// scaleAndWriteFramebuffer will handle EndFrameAndWait internally
-		scaleAndWriteFramebuffer(framebuffers[GetCurrentImage()]);
+		scaleAndWriteFramebuffer(colorAttachment);
 	}
 	else
 	{

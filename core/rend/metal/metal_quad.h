@@ -30,44 +30,6 @@ struct MetalQuadVertex
 	float u, v;
 };
 
-class MetalQuadBuffer
-{
-public:
-	MetalQuadBuffer()
-	{
-		buffer = std::make_unique<MetalBufferData>(sizeof(MetalQuadVertex) * 4);
-	}
-
-	void Bind(id<MTLRenderCommandEncoder> commandEncoder)
-	{
-		[commandEncoder setVertexBuffer:buffer->buffer offset:0 atIndex:0];
-	}
-
-	void Draw(id<MTLRenderCommandEncoder> commandEncoder)
-	{
-		[commandEncoder drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4];
-	}
-
-	void Update(MetalQuadVertex vertices[4] = nullptr)
-	{
-		if (vertices == nullptr)
-		{
-			static MetalQuadVertex defaultVtx[4]
-			{
-				{ -1.f, -1.f, 0.f, 0.f, 1.f },
-				{  1.f, -1.f, 0.f, 1.f, 1.f },
-				{ -1.f,  1.f, 0.f, 0.f, 0.f },
-				{  1.f,  1.f, 0.f, 1.f, 0.f },
-			};
-			vertices = defaultVtx;
-		};
-
-		memcpy([buffer->buffer contents], vertices, sizeof(MetalQuadVertex) * 4);
-	}
-private:
-	std::unique_ptr<MetalBufferData> buffer;
-};
-
 class MetalQuadPipeline
 {
 public:

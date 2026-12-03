@@ -344,8 +344,6 @@ protected:
 		this->pipelineManager = std::make_unique<MetalPipelineManager>(pipelineManager);
 	}
 
-	int GetCurrentImage() const { return imageIndex; }
-
 	id<MTLRenderCommandEncoder> currentEncoder = nil;
 	MetalSamplers *samplers = nullptr;
 	bool renderPassStarted = false;
@@ -413,7 +411,6 @@ private:
 	void DrawModVols(id<MTLRenderCommandEncoder> encoder, int first, int count);
 	void UploadMainBuffer(const MetalVertexShaderUniforms& vertexUniforms, const MetalFragmentShaderUniforms& fragmentUniforms);
 
-	int imageIndex = 0;
 	struct {
 		u64 indexOffset = 0;
 		u64 modVolOffset = 0;
@@ -458,7 +455,7 @@ public:
 		if (!frameRendered)
 			return false;
 		frameRendered = false;
-		MetalContext::Instance()->PresentFrame(framebuffers[GetCurrentImage()], viewport, aspectRatio);
+		MetalContext::Instance()->PresentFrame(colorAttachment, viewport, aspectRatio);
 
 		return true;
 	}
@@ -469,33 +466,25 @@ protected:
 private:
 	void cleanupFramebuffers() {
 		releaseReadbackTextures();
-		if (!framebuffers.empty() && commandPool) {
-			commandPool->addToFlight(new MetalDeleter(std::move(framebuffers)));
-		}
-		framebuffers.clear();
-		if (depthAttachment && commandPool) {
-			class ResourceDeleter : public MetalDeletable {
-			public:
-				ResourceDeleter(id<MTLTexture> texture) { std::swap(this->texture, texture); }
-				~ResourceDeleter() override {
-					texture = nil;
-				}
-			private:
-				id<MTLTexture> texture = nil;
-			};
-			commandPool->addToFlight(new ResourceDeleter(depthAttachment));
-		}
-		depthAttachment = nil;
-		loadPassDescriptors.clear();
-		clearPassDescriptors.clear();
-		clearNeeded.clear();
+		releaseAttachments();
 	}
-	std::vector<id<MTLTexture>> framebuffers;
-	std::vector<MTLRenderPassDescriptor*> loadPassDescriptors;
-	std::vector<MTLRenderPassDescriptor*> clearPassDescriptors;
-	id<MTLTexture> depthAttachment;
+	// Hands the attachments to the command pool so they outlive any command
+	// buffer still drawing into them.
+	void releaseAttachments() {
+		if (commandPool != nullptr && (colorAttachment != nil || depthAttachment != nil))
+			commandPool->addToFlight(new MetalDeleter(std::vector<id<MTLTexture>> { colorAttachment, depthAttachment }));
+		colorAttachment = nil;
+		depthAttachment = nil;
+		loadPassDescriptor = nil;
+		clearPassDescriptor = nil;
+		clearNeeded = true;
+	}
+	id<MTLTexture> colorAttachment = nil;
+	id<MTLTexture> depthAttachment = nil;
+	MTLRenderPassDescriptor *loadPassDescriptor = nil;
+	MTLRenderPassDescriptor *clearPassDescriptor = nil;
 	MTLViewport viewport {};
-	std::vector<bool> clearNeeded;
+	bool clearNeeded = true;
 	bool frameRendered = false;
 	float aspectRatio = 0.f;
 	bool emulateFramebuffer = false;
@@ -521,7 +510,6 @@ private:
 	PixelBuffer<u32> rttReadback;
 
 	MetalTexture *texture = nullptr;
-	std::vector<id<MTLTexture>> framebuffers;
 	MTLRenderPassDescriptor *rttPassDescriptor = nil;
 	id<MTLTexture> colorAttachment;
 	id<MTLTexture> depthAttachment;

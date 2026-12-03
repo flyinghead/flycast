@@ -115,20 +115,6 @@ public:
 			bufferData.upload(chunks.size(), &chunkSizes[0], &chunks[0], bufOffset);
 	}
 
-	void uploadToBuffer(id<MTLBuffer> buffer, u32 bufOffset = 0)
-	{
-		if (chunks.empty())
-			return;
-		u8 *dst = (u8 *)[buffer contents] + bufOffset;
-		for (size_t i = 0; i < chunks.size(); ++i)
-		{
-			const void *src = chunks[i];
-			if (src != nullptr)
-				memcpy(dst, src, chunkSizes[i]);
-			dst += chunkSizes[i];
-		}
-	}
-
 	u64 size() const {
 		return offset;
 	}
@@ -143,28 +129,4 @@ private:
 	std::vector<const void *> chunks;
 	std::vector<u32> chunkSizes;
 	u64 offset = 0;
-};
-
-// Simple ring buffer backed by a single Metal buffer split into N slices.
-// Each frame, advance to the next slice to avoid CPU/GPU hazards.
-class MetalRingBuffer
-{
-public:
-	MetalRingBuffer(u64 sliceSize, u32 sliceCount);
-	~MetalRingBuffer() = default;
-
-	void advance()
-	{
-		index = (index + 1) % count;
-	}
-
-	u64 baseOffset() const { return sliceSize * index; }
-	u64 getSliceSize() const { return sliceSize; }
-	id<MTLBuffer> getBuffer() const { return buffer; }
-
-private:
-	id<MTLBuffer> buffer = nil;
-	u64 sliceSize = 0;
-	u32 count = 0;
-	u32 index = 0;
 };
