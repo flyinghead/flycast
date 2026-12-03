@@ -22,6 +22,7 @@
 #include "cfg/option.h"
 #include "ui/gui.h"
 #include "ui/imgui_driver.h"
+#include "oslib/i18n.h"
 #ifdef USE_SDL
 #include "sdl/sdl.h"
 #include <SDL_metal.h>
@@ -79,7 +80,7 @@ bool MetalContext::init()
 	// MTLSharedEvent waitUntilSignaledValue:timeoutMS: (MetalCommandPool) requires macOS 12
 	if (@available(macOS 12.0, *)) {
 	} else {
-		gui_error("The Metal renderer requires macOS 12 or later. Falling back to OpenGL.");
+		gui_error(i18n::T("The Metal renderer requires macOS 12 or later. Falling back to OpenGL."));
 		return false;
 	}
 #ifdef USE_SDL
