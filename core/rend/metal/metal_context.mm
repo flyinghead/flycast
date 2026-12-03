@@ -110,6 +110,8 @@ bool MetalContext::init()
 
 	[layer setDevice:device];
 	queue = [device newCommandQueue];
+	presentQueue = [device newCommandQueue];
+	presentEvent = [device newSharedEvent];
 
 	shaderManager = std::make_unique<MetalShaders>();
 	quadPipeline = std::make_unique<MetalQuadPipeline>(true, false);
@@ -183,10 +185,28 @@ id<MTLCommandBuffer> MetalContext::currentCommandBuffer()
 		commandBuffers.resize(currentImage + 1);
 
 	if (!commandBuffers[currentImage]) {
-		commandBuffers[currentImage] = [queue commandBuffer];
-		[commandBuffers[currentImage] setLabel:@"Render Frame"];
+		commandBuffers[currentImage] = [presentQueue commandBuffer];
+		[commandBuffers[currentImage] setLabel:@"Present Frame"];
+		// Draw only what the render queue has finished
+		if (renderEvent != nil)
+			[commandBuffers[currentImage] encodeWaitForEvent:renderEvent value:1];
 	}
 	return commandBuffers[currentImage];
+}
+
+void MetalContext::WaitForPresent(id<MTLCommandBuffer> commandBuffer)
+{
+	// Don't overwrite a texture the last present still reads
+	if (presentCount > 0)
+		[commandBuffer encodeWaitForEvent:presentEvent value:presentCount];
+}
+
+void MetalContext::SignalOnError(id<MTLCommandBuffer> commandBuffer, id<MTLSharedEvent> event, uint64_t value)
+{
+	[commandBuffer addCompletedHandler:^(id<MTLCommandBuffer> cb) {
+		if (cb.status == MTLCommandBufferStatusError && event.signaledValue < value)
+			event.signaledValue = value;
+	}];
 }
 
 void MetalContext::NewFrame()
@@ -214,6 +234,14 @@ void MetalContext::EndFrame()
 		[commandBuffers[currentImage] presentDrawable:currentDrawable];
 	}
 
+	// nil when no drawable was available
+	if (commandBuffers[currentImage] != nil)
+	{
+		// Lets the next render wait until this present is done
+		const uint64_t value = ++presentCount;
+		[commandBuffers[currentImage] encodeSignalEvent:presentEvent value:value];
+		SignalOnError(commandBuffers[currentImage], presentEvent, value);
+	}
 	// Don't wait for completion. Triple buffering (currentImage % 3) keeps in-flight frames apart.
 	[commandBuffers[currentImage] commit];
 	commandBuffers[currentImage] = nil;
@@ -428,6 +456,10 @@ void MetalContext::term()
 	commandEncoder = nil;
 	renderPassDescriptor = nil;
 	queue = nil;
+	presentQueue = nil;
+	presentEvent = nil;
+	presentCount = 0;
+	renderEvent = nil;
 	device = nil;
 	layer = nil;
 #ifdef USE_SDL

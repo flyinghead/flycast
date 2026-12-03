@@ -63,7 +63,7 @@ void MetalCommandPool::Init(size_t chainSize)
 	this->chainSize = chainSize;
 	device = MetalContext::Instance()->GetDevice();
 
-	// Commit rendering and presentation on one queue, including after bounded waits.
+	// The render queue. Presents have their own, see MetalContext::GetQueue().
 	queue = MetalContext::Instance()->GetQueue();
 
 	DEBUG_LOG(RENDERER, "MetalCommandPool::Init chainSize=%zu", chainSize);
@@ -208,14 +208,19 @@ void MetalCommandPool::EndFrame()
 	}
 	events[index] = [device newSharedEvent];
 	[inFlightBuffers[index] encodeSignalEvent:events[index] value:1];
+	MetalContext::SignalOnError(inFlightBuffers[index], events[index], 1);
 	[inFlightBuffers[index] commit];
+	MetalContext::Instance()->RenderCommitted(events[index]);
 }
 
 id<MTLCommandBuffer> MetalCommandPool::Allocate()
 {
 	verify(frameStarted);
 	if (inFlightBuffers[index] == nil)
+	{
 		inFlightBuffers[index] = [queue commandBuffer];
+		MetalContext::Instance()->WaitForPresent(inFlightBuffers[index]);
+	}
 	return inFlightBuffers[index];
 }
 
