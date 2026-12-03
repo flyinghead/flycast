@@ -259,6 +259,7 @@ public:
 			  const MTLViewport &vp, MetalSamplers *samplers = nullptr)
 	{
 		emulateFramebuffer = config::EmulateFramebuffer;
+		this->shaderManager = shaderManager;
 		if (!screenPipelineManager) {
 			screenPipelineManager = std::make_unique<MetalOITPipelineManager>(shaderManager, oitBuffers);
 			screenPipelineManager->Init();

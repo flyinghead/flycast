@@ -285,7 +285,6 @@ protected:
 
 	void releaseReadbackTextures() {
 		scalePipeline.Term();
-		scaleShaders.term();
 		cachedScaledTexture = nil;
 		cachedScaledWidth = cachedScaledHeight = 0;
 		cachedReadableTexture = nil;
@@ -298,13 +297,15 @@ protected:
 	MetalCommandPool *commandPool = nullptr;
 	std::vector<std::unique_ptr<MetalBufferData>> mainBuffers;
 	rend_context *rendContext = nullptr;
+	// The renderer's shader manager, set by the screen drawers' Init().
+	// scaleAndWriteFramebuffer() takes its quad shaders from it.
+	MetalShaders *shaderManager = nullptr;
 
 private:
 	// Framebuffer-emulation readback scratch; a member for the same reason as
 	// MetalTextureDrawer::rttReadback -- scaleAndWriteFramebuffer() runs every
 	// frame under EmulateFramebuffer and was allocating ~1.2MB per call.
 	PixelBuffer<u32> fbReadback;
-	MetalShaders scaleShaders;
 	MetalQuadPipeline scalePipeline { false, false, false };
 	MetalQuadDrawer scaleDrawer;
 
@@ -494,7 +495,6 @@ private:
 	std::vector<MTLRenderPassDescriptor*> clearPassDescriptors;
 	id<MTLTexture> depthAttachment;
 	MTLViewport viewport {};
-	MetalShaders *shaderManager = nullptr;
 	std::vector<bool> clearNeeded;
 	bool frameRendered = false;
 	float aspectRatio = 0.f;

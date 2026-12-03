@@ -1121,7 +1121,7 @@ void MetalBaseDrawer::scaleAndWriteFramebuffer(id<MTLTexture> finalTexture)
 		pass.colorAttachments[0].loadAction = MTLLoadActionDontCare;
 		pass.colorAttachments[0].storeAction = MTLStoreActionStore;
 		id<MTLRenderCommandEncoder> encoder = [commandBuffer renderCommandEncoderWithDescriptor:pass];
-		scalePipeline.Init(&scaleShaders);
+		scalePipeline.Init(shaderManager);
 		scaleDrawer.Init(&scalePipeline);
 		const float u = std::min(width, (u32)finalTexture.width) / (float)finalTexture.width;
 		const float v = std::min(height, (u32)finalTexture.height) / (float)finalTexture.height;
