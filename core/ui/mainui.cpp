@@ -46,7 +46,9 @@ bool mainui_rend_frame()
 	os_DoEvents();
 	os_UpdateInputState();
 #ifdef USE_SDL
-	sdl_start_pending_game();
+	// Not when quitting: the load would race with shutdown
+	if (mainui_enabled)
+		sdl_start_pending_game();
 #endif
 
 	if (gui_is_open())
