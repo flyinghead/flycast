@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-22 11:57+0100\n"
-"PO-Revision-Date: 2026-11-22 15:42\n"
+"PO-Revision-Date: 2026-12-04 13:35\n"
 "Last-Translator: \n"
 "Language: ro_RO\n"
 "MIME-Version: 1.0\n"
@@ -321,7 +321,7 @@ msgstr "Fișier CUE: pista %s nu poate fi deschisă"
 
 #: core/imgread/cue.cpp:209
 msgid "Invalid PREGAP in CUE file"
-msgstr ""
+msgstr "PREGAP invalid în fișierul CUE"
 
 #: core/imgread/cue.cpp:226
 #, c-format
@@ -362,7 +362,7 @@ msgstr "Număr de pistă neașteptat"
 
 #: core/imgread/chd.cpp:203
 msgid "Invalid CHD: pregap is longer than the track"
-msgstr ""
+msgstr "CHD invalid: pregap-ul este mai lung decât pista"
 
 #: core/imgread/chd.cpp:230
 msgid "Invalid CHD: less than 3 tracks"
@@ -705,39 +705,39 @@ msgstr "Afișează ecranele LCD ale VMU în timpul jocului"
 
 #: core/ui/settings_video.cpp:223
 msgid "Show VMU on Secondary Display"
-msgstr ""
+msgstr "Afișează VMU pe ecranul secundar"
 
 #: core/ui/settings_video.cpp:224
 msgid "Show the VMU LCD screen of controller A on the secondary display, if any"
-msgstr ""
+msgstr "Afișează ecranul LCD al VMU pentru controlerul A pe ecranul secundar, dacă există"
 
 #: core/ui/settings_video.cpp:228
 msgid "Secondary Display Scaling:"
-msgstr ""
+msgstr "Scalarea pe ecranul secundar:"
 
 #: core/ui/settings_video.cpp:230
 msgid "Fit"
-msgstr ""
+msgstr "Încadrare"
 
 #: core/ui/settings_video.cpp:230
 msgid "Scale the VMU screen to fill as much of the display as possible while keeping its aspect ratio"
-msgstr ""
+msgstr "Scalează ecranul VMU pentru a ocupa cât mai mult din ecran, păstrând raportul de aspect"
 
 #: core/ui/settings_video.cpp:232
 msgid "Integer"
-msgstr ""
+msgstr "Scalare întreagă"
 
 #: core/ui/settings_video.cpp:232
 msgid "Scale the VMU screen by the largest whole number that fits, for evenly sized pixels"
-msgstr ""
+msgstr "Scalează ecranul VMU cu cel mai mare factor întreg care încape, pentru pixeli de dimensiuni uniforme"
 
 #: core/ui/settings_video.cpp:234
 msgid "Stretch"
-msgstr ""
+msgstr "Întindere"
 
 #: core/ui/settings_video.cpp:234
 msgid "Stretch the VMU screen to fill the whole display, ignoring its aspect ratio"
-msgstr ""
+msgstr "Întinde ecranul VMU pentru a umple întregul ecran, ignorând raportul de aspect"
 
 #: core/ui/settings_video.cpp:239
 msgid "Full Framebuffer Emulation"
@@ -753,39 +753,39 @@ msgstr "Încarcă texturi personalizate"
 
 #: core/ui/settings_video.cpp:243
 msgid "Load custom/high-res textures from data/textures/<game id>. Supports KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, DDS/BC7, PNG, and JPEG."
-msgstr ""
+msgstr "Încarcă texturi personalizate sau de înaltă rezoluție din data/textures/<game id>. Acceptă KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, DDS/BC7, PNG și JPEG."
 
 #: core/ui/settings_video.cpp:252
 msgid "Custom Texture Preloading"
-msgstr ""
+msgstr "Preîncărcarea texturilor personalizate"
 
 #: core/ui/settings_video.cpp:254
 msgid "Off"
-msgstr ""
+msgstr "Dezactivat"
 
 #: core/ui/settings_video.cpp:257
 msgid "Load custom textures as needed."
-msgstr ""
+msgstr "Încarcă texturile personalizate la nevoie."
 
 #: core/ui/settings_video.cpp:259
 msgid "System Memory"
-msgstr ""
+msgstr "Memorie de sistem"
 
 #: core/ui/settings_video.cpp:262
 msgid "Preload custom textures at game start to prevent texture popping. Consumes system memory for the entire texture pack."
-msgstr ""
+msgstr "Preîncarcă texturile personalizate la pornirea jocului pentru a preveni apariția lor bruscă. Ocupă memorie de sistem pentru întregul pachet de texturi."
 
 #: core/ui/settings_video.cpp:266
 msgid "Video Memory"
-msgstr ""
+msgstr "Memorie video"
 
 #: core/ui/settings_video.cpp:271
 msgid "Preload custom textures at game start to prevent texture popping. Consumes video memory for the entire texture pack."
-msgstr ""
+msgstr "Preîncarcă texturile personalizate la pornirea jocului pentru a preveni apariția lor bruscă. Ocupă memorie video pentru întregul pachet de texturi."
 
 #: core/ui/settings_video.cpp:272
 msgid "Video-memory custom texture preloading is not supported by the current renderer."
-msgstr ""
+msgstr "Motorul de randare actual nu acceptă preîncărcarea texturilor personalizate în memoria video."
 
 #: core/ui/settings_video.cpp:281
 msgid "Aspect Ratio"
