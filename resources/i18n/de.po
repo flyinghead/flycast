@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-22 11:57+0100\n"
-"PO-Revision-Date: 2026-11-22 15:42\n"
+"PO-Revision-Date: 2026-12-04 13:35\n"
 "Last-Translator: \n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
@@ -321,7 +321,7 @@ msgstr "CUE-Datei: Spur %s kann nicht geöffnet werden"
 
 #: core/imgread/cue.cpp:209
 msgid "Invalid PREGAP in CUE file"
-msgstr ""
+msgstr "Ungültiger PREGAP-Wert in der CUE-Datei"
 
 #: core/imgread/cue.cpp:226
 #, c-format
@@ -362,7 +362,7 @@ msgstr "Unerwartete Spurnummer"
 
 #: core/imgread/chd.cpp:203
 msgid "Invalid CHD: pregap is longer than the track"
-msgstr ""
+msgstr "Ungültige CHD-Datei: Der Pregap ist länger als der Track"
 
 #: core/imgread/chd.cpp:230
 msgid "Invalid CHD: less than 3 tracks"
@@ -705,39 +705,39 @@ msgstr "LCD-Anzeigen der VMU während des Spiels anzeigen"
 
 #: core/ui/settings_video.cpp:223
 msgid "Show VMU on Secondary Display"
-msgstr ""
+msgstr "VMU auf dem zweiten Bildschirm anzeigen"
 
 #: core/ui/settings_video.cpp:224
 msgid "Show the VMU LCD screen of controller A on the secondary display, if any"
-msgstr ""
+msgstr "Die LCD-Anzeige der VMU von Controller A auf dem zweiten Bildschirm anzeigen, falls vorhanden"
 
 #: core/ui/settings_video.cpp:228
 msgid "Secondary Display Scaling:"
-msgstr ""
+msgstr "Skalierung auf dem zweiten Bildschirm:"
 
 #: core/ui/settings_video.cpp:230
 msgid "Fit"
-msgstr ""
+msgstr "Einpassen"
 
 #: core/ui/settings_video.cpp:230
 msgid "Scale the VMU screen to fill as much of the display as possible while keeping its aspect ratio"
-msgstr ""
+msgstr "VMU-Bildschirm unter Beibehaltung des Seitenverhältnisses so groß wie möglich anzeigen"
 
 #: core/ui/settings_video.cpp:232
 msgid "Integer"
-msgstr ""
+msgstr "Ganzzahlig"
 
 #: core/ui/settings_video.cpp:232
 msgid "Scale the VMU screen by the largest whole number that fits, for evenly sized pixels"
-msgstr ""
+msgstr "VMU-Bildschirm um den größten passenden ganzzahligen Faktor skalieren, damit die Pixel gleich groß bleiben"
 
 #: core/ui/settings_video.cpp:234
 msgid "Stretch"
-msgstr ""
+msgstr "Strecken"
 
 #: core/ui/settings_video.cpp:234
 msgid "Stretch the VMU screen to fill the whole display, ignoring its aspect ratio"
-msgstr ""
+msgstr "VMU-Bildschirm auf den gesamten Bildschirm strecken, ohne das Seitenverhältnis beizubehalten"
 
 #: core/ui/settings_video.cpp:239
 msgid "Full Framebuffer Emulation"
@@ -753,39 +753,39 @@ msgstr "Benutzerdefinierte Texturen laden"
 
 #: core/ui/settings_video.cpp:243
 msgid "Load custom/high-res textures from data/textures/<game id>. Supports KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, DDS/BC7, PNG, and JPEG."
-msgstr ""
+msgstr "Benutzerdefinierte und hochauflösende Texturen aus data/textures/<game id> laden. Unterstützt KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, DDS/BC7, PNG und JPEG."
 
 #: core/ui/settings_video.cpp:252
 msgid "Custom Texture Preloading"
-msgstr ""
+msgstr "Benutzerdefinierte Texturen vorladen"
 
 #: core/ui/settings_video.cpp:254
 msgid "Off"
-msgstr ""
+msgstr "Aus"
 
 #: core/ui/settings_video.cpp:257
 msgid "Load custom textures as needed."
-msgstr ""
+msgstr "Benutzerdefinierte Texturen bei Bedarf laden."
 
 #: core/ui/settings_video.cpp:259
 msgid "System Memory"
-msgstr ""
+msgstr "Arbeitsspeicher"
 
 #: core/ui/settings_video.cpp:262
 msgid "Preload custom textures at game start to prevent texture popping. Consumes system memory for the entire texture pack."
-msgstr ""
+msgstr "Benutzerdefinierte Texturen beim Spielstart vorladen, damit sie nicht plötzlich erscheinen. Belegt Arbeitsspeicher für das gesamte Texturpaket."
 
 #: core/ui/settings_video.cpp:266
 msgid "Video Memory"
-msgstr ""
+msgstr "Grafikspeicher"
 
 #: core/ui/settings_video.cpp:271
 msgid "Preload custom textures at game start to prevent texture popping. Consumes video memory for the entire texture pack."
-msgstr ""
+msgstr "Benutzerdefinierte Texturen beim Spielstart vorladen, damit sie nicht plötzlich erscheinen. Belegt Grafikspeicher für das gesamte Texturpaket."
 
 #: core/ui/settings_video.cpp:272
 msgid "Video-memory custom texture preloading is not supported by the current renderer."
-msgstr ""
+msgstr "Der aktuelle Renderer unterstützt das Vorladen benutzerdefinierter Texturen in den Grafikspeicher nicht."
 
 #: core/ui/settings_video.cpp:281
 msgid "Aspect Ratio"
@@ -821,11 +821,11 @@ msgstr "Ändert das Spiel für eine anamorphe 16:9-Ausgabe und streckt das Bild 
 
 #: core/ui/settings_video.cpp:297
 msgid "Stretch to Fill"
-msgstr ""
+msgstr "Auf die gesamte Fläche strecken"
 
 #: core/ui/settings_video.cpp:298
 msgid "Stretch the screen to fill the entire screen or window."
-msgstr ""
+msgstr "Bild auf die gesamte Bildschirm- oder Fensterfläche strecken."
 
 #: core/ui/settings_video.cpp:302
 msgid "Horizontal Stretching"
@@ -1328,11 +1328,11 @@ msgstr "Deine Spielerfolge über RetroAchievements.org verfolgen"
 
 #: core/ui/settings_general.cpp:419
 msgid "Show Achievement Popups"
-msgstr ""
+msgstr "Erfolgs-Pop-ups anzeigen"
 
 #: core/ui/settings_general.cpp:420
 msgid "Shows achievement popups in game."
-msgstr ""
+msgstr "Zeigt während des Spiels Pop-ups für Erfolge an."
 
 #: core/ui/settings_general.cpp:422
 msgid "Enable RetroAchievements hardcore mode. Using cheats and loading a state are not allowed in this mode."
@@ -2061,7 +2061,7 @@ msgstr "Flycast wurde beendet."
 #: core/ui/gui.cpp:578
 #, c-format
 msgid "UID: %s"
-msgstr ""
+msgstr "Benutzer-ID: %s"
 
 #: core/ui/gui.cpp:600
 msgid "Resume"
@@ -2853,7 +2853,7 @@ msgstr "Verbindung wiederhergestellt"
 #: core/network/ggpo.cpp:610
 #, c-format
 msgid "GGPO: unknown peer address %s"
-msgstr ""
+msgstr "GGPO: Unbekannte Peer-Adresse %s"
 
 #: core/network/null_modem.h:173
 msgid "Network connected"
@@ -2861,15 +2861,15 @@ msgstr "Netzwerkverbindung hergestellt"
 
 #: core/network/rawmodem.cpp:46
 msgid "Connected to game server"
-msgstr ""
+msgstr "Mit dem Spielserver verbunden"
 
 #: core/network/rawmodem.cpp:134
 msgid "Network disconnected"
-msgstr ""
+msgstr "Netzwerkverbindung getrennt"
 
 #: core/network/rawmodem.cpp:172
 msgid "Can't connect to game server"
-msgstr ""
+msgstr "Verbindung zum Spielserver nicht möglich"
 
 #: core/network/ice.cpp:169
 msgid "Game not supported"
@@ -2929,11 +2929,11 @@ msgstr "Als Slot %d verbunden"
 
 #: core/network/capcom.cpp:440
 msgid "Connected to battle server"
-msgstr ""
+msgstr "Mit dem Kampfserver verbunden"
 
 #: core/network/capcom.cpp:447
 msgid "Can't connect to battle server"
-msgstr ""
+msgstr "Verbindung zum Kampfserver nicht möglich"
 
 #: core/rend/dx9/d3d_renderer.cpp:328
 msgid "DirectX 9 doesn't support Naomi 2 games. Select a different graphics API"
@@ -2965,32 +2965,33 @@ msgstr "OpenGL ES 3.0+ für Naomi 2 erforderlich"
 
 #: core/rend/CustomTexture.cpp:1027
 msgid "Custom texture file could not be read"
-msgstr ""
+msgstr "Benutzerdefinierte Texturdatei konnte nicht gelesen werden"
 
 #: core/rend/CustomTexture.cpp:1030
 msgid "PNG/JPEG custom texture could not be decoded"
-msgstr ""
+msgstr "Benutzerdefinierte PNG-/JPEG-Textur konnte nicht dekodiert werden"
 
 #: core/rend/CustomTexture.cpp:1033
 msgid "Compressed custom texture could not be loaded.\n"
 "Supported formats: KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, and DDS/BC7"
-msgstr ""
+msgstr "Komprimierte benutzerdefinierte Textur konnte nicht geladen werden.\n"
+"Unterstützte Formate: KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S und DDS/BC7"
 
 #: core/rend/CustomTexture.cpp:1036
 msgid "Custom texture exceeds the renderer's maximum texture dimensions"
-msgstr ""
+msgstr "Benutzerdefinierte Textur überschreitet die maximalen Texturabmessungen des Renderers"
 
 #: core/rend/CustomTexture.cpp:1039
 msgid "Custom texture could not be uploaded to the GPU"
-msgstr ""
+msgstr "Benutzerdefinierte Textur konnte nicht auf die GPU hochgeladen werden"
 
 #: core/rend/CustomTexture.cpp:1042
 msgid "Custom texture memory allocation failed"
-msgstr ""
+msgstr "Speicherzuweisung für benutzerdefinierte Textur fehlgeschlagen"
 
 #: core/rend/CustomTexture.cpp:1045
 msgid "DirectX 9 supports PNG/JPEG custom textures only"
-msgstr ""
+msgstr "DirectX 9 unterstützt nur benutzerdefinierte PNG-/JPEG-Texturen"
 
 #: core/emulator.cpp:632
 #, c-format
