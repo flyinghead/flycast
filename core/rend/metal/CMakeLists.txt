@@ -38,4 +38,6 @@ set_source_files_properties(${METAL_SOURCES} TARGET_DIRECTORY ${PROJECT_NAME}
 
 find_library(METAL_FRAMEWORK Metal REQUIRED)
 find_library(QUARTZCORE_FRAMEWORK QuartzCore REQUIRED)
-target_link_libraries(${PROJECT_NAME} PRIVATE ${METAL_FRAMEWORK} ${QUARTZCORE_FRAMEWORK})
+# IOKit: the GPU's Metal driver name, shown in About
+find_library(IOKIT_FRAMEWORK IOKit REQUIRED)
+target_link_libraries(${PROJECT_NAME} PRIVATE ${METAL_FRAMEWORK} ${QUARTZCORE_FRAMEWORK} ${IOKIT_FRAMEWORK})
