@@ -337,7 +337,8 @@ void jit_set_exec(void* code, size_t size, bool enable) {
 
 // Some OSes restrict cache flushing, cause why not right? :D
 
-#if HOST_CPU == CPU_ARM64
+// Switch 2: flush_cache publishes JIT code, see shell/switch2/libounce_vmem.cpp
+#if HOST_CPU == CPU_ARM64 && !defined(__SWITCH2__)
 
 #if defined(__APPLE__)
 #include <libkern/OSCacheControl.h>

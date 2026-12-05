@@ -481,6 +481,12 @@ void RuntimeBlockInfo::Discard()
 
 void RuntimeBlockInfo::SetProtectedFlags()
 {
+#ifdef __SWITCH2__
+	// no page faults there, so no write-protected pages: every block checks its code
+	this->read_only = false;
+	unprotected_blocks++;
+	return;
+#endif
 	// Don't write protect rom and BIOS/IP.BIN (Grandia II)
 	if (!IsOnRam(addr) || (addr & 0x1FFF0000) == 0x0c000000)
 	{
