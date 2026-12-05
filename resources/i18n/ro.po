@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-22 11:57+0100\n"
-"PO-Revision-Date: 2026-11-22 15:42\n"
+"PO-Revision-Date: 2026-12-04 14:49\n"
 "Last-Translator: \n"
 "Language: ro_RO\n"
 "MIME-Version: 1.0\n"
@@ -321,7 +321,7 @@ msgstr "Fișier CUE: pista %s nu poate fi deschisă"
 
 #: core/imgread/cue.cpp:209
 msgid "Invalid PREGAP in CUE file"
-msgstr ""
+msgstr "PREGAP invalid în fișierul CUE"
 
 #: core/imgread/cue.cpp:226
 #, c-format
@@ -362,7 +362,7 @@ msgstr "Număr de pistă neașteptat"
 
 #: core/imgread/chd.cpp:203
 msgid "Invalid CHD: pregap is longer than the track"
-msgstr ""
+msgstr "CHD invalid: pregap-ul este mai lung decât pista"
 
 #: core/imgread/chd.cpp:230
 msgid "Invalid CHD: less than 3 tracks"
@@ -705,39 +705,39 @@ msgstr "Afișează ecranele LCD ale VMU în timpul jocului"
 
 #: core/ui/settings_video.cpp:223
 msgid "Show VMU on Secondary Display"
-msgstr ""
+msgstr "Afișează VMU pe ecranul secundar"
 
 #: core/ui/settings_video.cpp:224
 msgid "Show the VMU LCD screen of controller A on the secondary display, if any"
-msgstr ""
+msgstr "Afișează ecranul LCD al VMU pentru controlerul A pe ecranul secundar, dacă există"
 
 #: core/ui/settings_video.cpp:228
 msgid "Secondary Display Scaling:"
-msgstr ""
+msgstr "Scalarea pe ecranul secundar:"
 
 #: core/ui/settings_video.cpp:230
 msgid "Fit"
-msgstr ""
+msgstr "Încadrare"
 
 #: core/ui/settings_video.cpp:230
 msgid "Scale the VMU screen to fill as much of the display as possible while keeping its aspect ratio"
-msgstr ""
+msgstr "Scalează ecranul VMU pentru a ocupa cât mai mult din ecran, păstrând raportul de aspect"
 
 #: core/ui/settings_video.cpp:232
 msgid "Integer"
-msgstr ""
+msgstr "Scalare întreagă"
 
 #: core/ui/settings_video.cpp:232
 msgid "Scale the VMU screen by the largest whole number that fits, for evenly sized pixels"
-msgstr ""
+msgstr "Scalează ecranul VMU cu cel mai mare factor întreg care încape, pentru pixeli de dimensiuni uniforme"
 
 #: core/ui/settings_video.cpp:234
 msgid "Stretch"
-msgstr ""
+msgstr "Întindere"
 
 #: core/ui/settings_video.cpp:234
 msgid "Stretch the VMU screen to fill the whole display, ignoring its aspect ratio"
-msgstr ""
+msgstr "Întinde ecranul VMU pentru a umple întregul ecran, ignorând raportul de aspect"
 
 #: core/ui/settings_video.cpp:239
 msgid "Full Framebuffer Emulation"
@@ -753,39 +753,39 @@ msgstr "Încarcă texturi personalizate"
 
 #: core/ui/settings_video.cpp:243
 msgid "Load custom/high-res textures from data/textures/<game id>. Supports KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, DDS/BC7, PNG, and JPEG."
-msgstr ""
+msgstr "Încarcă texturi personalizate sau de înaltă rezoluție din data/textures/<game id>. Acceptă KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, DDS/BC7, PNG și JPEG."
 
 #: core/ui/settings_video.cpp:252
 msgid "Custom Texture Preloading"
-msgstr ""
+msgstr "Preîncărcarea texturilor personalizate"
 
 #: core/ui/settings_video.cpp:254
 msgid "Off"
-msgstr ""
+msgstr "Dezactivat"
 
 #: core/ui/settings_video.cpp:257
 msgid "Load custom textures as needed."
-msgstr ""
+msgstr "Încarcă texturile personalizate la nevoie."
 
 #: core/ui/settings_video.cpp:259
 msgid "System Memory"
-msgstr ""
+msgstr "Memorie de sistem"
 
 #: core/ui/settings_video.cpp:262
 msgid "Preload custom textures at game start to prevent texture popping. Consumes system memory for the entire texture pack."
-msgstr ""
+msgstr "Preîncarcă texturile personalizate la pornirea jocului pentru a preveni apariția lor bruscă. Ocupă memorie de sistem pentru întregul pachet de texturi."
 
 #: core/ui/settings_video.cpp:266
 msgid "Video Memory"
-msgstr ""
+msgstr "Memorie video"
 
 #: core/ui/settings_video.cpp:271
 msgid "Preload custom textures at game start to prevent texture popping. Consumes video memory for the entire texture pack."
-msgstr ""
+msgstr "Preîncarcă texturile personalizate la pornirea jocului pentru a preveni apariția lor bruscă. Ocupă memorie video pentru întregul pachet de texturi."
 
 #: core/ui/settings_video.cpp:272
 msgid "Video-memory custom texture preloading is not supported by the current renderer."
-msgstr ""
+msgstr "Motorul de randare actual nu acceptă preîncărcarea texturilor personalizate în memoria video."
 
 #: core/ui/settings_video.cpp:281
 msgid "Aspect Ratio"
@@ -819,11 +819,11 @@ msgstr "Modifică jocul pentru afișare anamorfică 16:9 și întinde imaginea p
 
 #: core/ui/settings_video.cpp:297
 msgid "Stretch to Fill"
-msgstr ""
+msgstr "Întinde pentru a umple"
 
 #: core/ui/settings_video.cpp:298
 msgid "Stretch the screen to fill the entire screen or window."
-msgstr ""
+msgstr "Întinde imaginea pentru a umple întregul ecran sau fereastra."
 
 #: core/ui/settings_video.cpp:302
 msgid "Horizontal Stretching"
@@ -1326,11 +1326,11 @@ msgstr "Urmărește-ți realizările din jocuri prin RetroAchievements.org"
 
 #: core/ui/settings_general.cpp:419
 msgid "Show Achievement Popups"
-msgstr ""
+msgstr "Afișează ferestre pop-up pentru realizări"
 
 #: core/ui/settings_general.cpp:420
 msgid "Shows achievement popups in game."
-msgstr ""
+msgstr "Afișează ferestre pop-up pentru realizări în timpul jocului."
 
 #: core/ui/settings_general.cpp:422
 msgid "Enable RetroAchievements hardcore mode. Using cheats and loading a state are not allowed in this mode."
@@ -2059,7 +2059,7 @@ msgstr "Flycast s-a oprit."
 #: core/ui/gui.cpp:578
 #, c-format
 msgid "UID: %s"
-msgstr ""
+msgstr "ID utilizator: %s"
 
 #: core/ui/gui.cpp:600
 msgid "Resume"
@@ -2851,7 +2851,7 @@ msgstr "Conexiune restabilită"
 #: core/network/ggpo.cpp:610
 #, c-format
 msgid "GGPO: unknown peer address %s"
-msgstr ""
+msgstr "GGPO: adresă necunoscută a partenerului %s"
 
 #: core/network/null_modem.h:173
 msgid "Network connected"
@@ -2859,15 +2859,15 @@ msgstr "Conexiune la rețea stabilită"
 
 #: core/network/rawmodem.cpp:46
 msgid "Connected to game server"
-msgstr ""
+msgstr "Conectat la serverul de joc"
 
 #: core/network/rawmodem.cpp:134
 msgid "Network disconnected"
-msgstr ""
+msgstr "Conexiunea la rețea a fost întreruptă"
 
 #: core/network/rawmodem.cpp:172
 msgid "Can't connect to game server"
-msgstr ""
+msgstr "Nu se poate stabili conexiunea la serverul de joc"
 
 #: core/network/ice.cpp:169
 msgid "Game not supported"
@@ -2928,11 +2928,11 @@ msgstr "Conectat pe slotul %d"
 
 #: core/network/capcom.cpp:440
 msgid "Connected to battle server"
-msgstr ""
+msgstr "Conectat la serverul de luptă"
 
 #: core/network/capcom.cpp:447
 msgid "Can't connect to battle server"
-msgstr ""
+msgstr "Nu se poate stabili conexiunea la serverul de luptă"
 
 #: core/rend/dx9/d3d_renderer.cpp:328
 msgid "DirectX 9 doesn't support Naomi 2 games. Select a different graphics API"
@@ -2964,32 +2964,33 @@ msgstr "OpenGL ES 3.0+ este necesar pentru Naomi 2"
 
 #: core/rend/CustomTexture.cpp:1027
 msgid "Custom texture file could not be read"
-msgstr ""
+msgstr "Fișierul texturii personalizate nu a putut fi citit"
 
 #: core/rend/CustomTexture.cpp:1030
 msgid "PNG/JPEG custom texture could not be decoded"
-msgstr ""
+msgstr "Textura personalizată PNG/JPEG nu a putut fi decodată"
 
 #: core/rend/CustomTexture.cpp:1033
 msgid "Compressed custom texture could not be loaded.\n"
 "Supported formats: KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, and DDS/BC7"
-msgstr ""
+msgstr "Textura personalizată comprimată nu a putut fi încărcată.\n"
+"Formate acceptate: KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S și DDS/BC7"
 
 #: core/rend/CustomTexture.cpp:1036
 msgid "Custom texture exceeds the renderer's maximum texture dimensions"
-msgstr ""
+msgstr "Textura personalizată depășește dimensiunile maxime acceptate de motorul de randare"
 
 #: core/rend/CustomTexture.cpp:1039
 msgid "Custom texture could not be uploaded to the GPU"
-msgstr ""
+msgstr "Textura personalizată nu a putut fi încărcată pe GPU"
 
 #: core/rend/CustomTexture.cpp:1042
 msgid "Custom texture memory allocation failed"
-msgstr ""
+msgstr "Alocarea memoriei pentru textura personalizată a eșuat"
 
 #: core/rend/CustomTexture.cpp:1045
 msgid "DirectX 9 supports PNG/JPEG custom textures only"
-msgstr ""
+msgstr "DirectX 9 acceptă numai texturi personalizate PNG/JPEG"
 
 #: core/emulator.cpp:632
 #, c-format
