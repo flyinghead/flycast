@@ -52,7 +52,17 @@ public:
 
 	id<MTLDevice> GetDevice() const { return device; }
 	CAMetalLayer* GetLayer() const { return layer; }
+	// The render queue. Presents have their own queue, so a render doesn't wait
+	// behind the previous present. Shared events keep the two in order on the GPU:
+	// render command buffers call WaitForPresent() before encoding anything, and
+	// RenderCommitted() after commit.
 	id<MTLCommandQueue> GetQueue() const { return queue; }
+	void WaitForPresent(id<MTLCommandBuffer> commandBuffer);
+	// event: signaled to 1 at the end of the committed command buffer
+	void RenderCommitted(id<MTLSharedEvent> event) { renderEvent = event; }
+	// A failed command buffer skips its signal: signal from the CPU instead,
+	// so nothing waits for it forever.
+	static void SignalOnError(id<MTLCommandBuffer> commandBuffer, id<MTLSharedEvent> event, uint64_t value);
 	MTLRenderPassDescriptor* GetDescriptor() const { return renderPassDescriptor; }
 	id<MTLRenderCommandEncoder> GetEncoder() const { return commandEncoder; }
 	id<MTLCommandBuffer> GetCommandBuffer() const { return commandBuffers[currentImage]; }
@@ -122,6 +132,12 @@ private:
 
 	id<MTLDevice> device = nil;
 	id<MTLCommandQueue> queue = nil;
+	id<MTLCommandQueue> presentQueue = nil;
+	// Each present signals presentEvent to ++presentCount
+	id<MTLSharedEvent> presentEvent = nil;
+	uint64_t presentCount = 0;
+	// Signaled to 1 by the last committed render command buffer
+	id<MTLSharedEvent> renderEvent = nil;
 	CAMetalLayer* layer = nil;
 	void *metalView = nullptr;
 
