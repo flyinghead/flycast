@@ -170,10 +170,28 @@ string(TIMESTAMP BUILD_TIMESTAMP UTC)
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/core/version.h.in" "${CMAKE_CURRENT_SOURCE_DIR}/core/version.h" @ONLY)
 
 if(NINTENDO_SWITCH)
-	set(USE_VULKAN OFF)
+	# Switch 2: RetroArch runs on Vulkan there (NVK), and a GL-only core is
+	# not loaded under it; libnx has no Vulkan
+	if(NOT NINTENDO_SWITCH2)
+		set(USE_VULKAN OFF)
+	endif()
 	enable_language(ASM)
 
-	if(LIBRETRO)
+	if(LIBRETRO AND NINTENDO_SWITCH2)
+		# Switch 2 (libounce): a shared object, made into an NRO by elf2nro.
+		# Its toolchain sets NINTENDO_SWITCH too, so the libnx paths apply
+		# except where __SWITCH2__ says otherwise; GL is GLES from the
+		# frontend, Vulkan the frontend's device (USE_VULKAN).
+		add_library(${PROJECT_NAME} SHARED core/emulator.cpp)
+		target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRETRO HAVE_LIBNX HAVE_OIT GLES GLES3 HAVE_OPENGLES HAVE_OPENGLES3)
+		# vulkan.hpp's loader tool knows no dlopen here; the frontend gives
+		# vkGetInstanceProcAddr
+		target_compile_definitions(${PROJECT_NAME} PRIVATE VULKAN_HPP_ENABLE_DYNAMIC_LOADER_TOOL=0)
+		set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "flycast_libretro${LIBRETRO_SUFFIX}" PREFIX "" SUFFIX ".elf" NO_SONAME TRUE)
+		# libounce loads a core only if its DT_SONAME is the NRO's file name
+		target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--version-script,${CMAKE_CURRENT_SOURCE_DIR}/shell/libretro/link.T" "-Wl,-Bsymbolic"
+			"-Wl,-soname,flycast_libretro${LIBRETRO_SUFFIX}.nro")
+	elseif(LIBRETRO)
 		add_library(${PROJECT_NAME} STATIC core/emulator.cpp)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRETRO HAVE_LIBNX HAVE_OPENGL HAVE_OIT)
 		find_path(GLEXT_H_INCLUDE_DIR NAMES GL/glext.h REQUIRED)
@@ -1497,7 +1515,7 @@ if(BUILD_TESTING)
 	add_subdirectory(tests)
 endif()
 
-if(NINTENDO_SWITCH)
+if(NINTENDO_SWITCH AND NOT NINTENDO_SWITCH2)
 	if(LIBRETRO)
 		# ar names a member after the basename of the object, so extracting every
 		# archive into one directory loses whatever two of them happen to share:
