@@ -31,9 +31,11 @@
 #include <IOKit/IOKitLib.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 
 MetalContext *MetalContext::contextInstance;
+static std::atomic<uint64_t> s_gpuErrors{0};
 
 void MetalContext::CreateSwapChain()
 {
@@ -206,8 +208,15 @@ void MetalContext::WaitForPresent(id<MTLCommandBuffer> commandBuffer)
 void MetalContext::SignalOnError(id<MTLCommandBuffer> commandBuffer, id<MTLSharedEvent> event, uint64_t value)
 {
 	[commandBuffer addCompletedHandler:^(id<MTLCommandBuffer> cb) {
-		if (cb.status == MTLCommandBufferStatusError && event.signaledValue < value)
+		if (cb.status != MTLCommandBufferStatusError)
+			return;
+		if (event.signaledValue < value)
 			event.signaledValue = value;
+		const uint64_t n = ++s_gpuErrors;
+		if (n == 1 || (n % 60) == 0)
+			WARN_LOG(RENDERER, "GPU failed a frame: %s (count=%llu)",
+				cb.error ? cb.error.localizedDescription.UTF8String : "no error text",
+				(unsigned long long)n);
 	}];
 }
 

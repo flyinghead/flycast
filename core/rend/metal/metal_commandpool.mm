@@ -27,17 +27,14 @@
 namespace {
 std::atomic<uint64_t> s_gpuWaitTimeouts{0};
 std::atomic<uint64_t> s_phantomEvents{0};
-// Frame slots parked in the quarantine (see QuarantinedFrame) because their
-// GPU work had not finished when the slot was recycled; and the objects that
-// had to be leaked at Term() because the GPU never finished with them.
-std::atomic<uint64_t> s_quarantinedFrames{0};
+// Objects leaked at Term() because the GPU never finished with them.
 std::atomic<uint64_t> s_leakedAtTerm{0};
 
 void logGpuWaitTimeout(const char *where)
 {
 	const uint64_t n = ++s_gpuWaitTimeouts;
 	if (n == 1 || (n % 60) == 0)
-		WARN_LOG(RENDERER, "GPU-completion wait timed out (200ms) at %s, count=%llu",
+		WARN_LOG(RENDERER, "GPU hasn't finished a frame after 200 ms (%s, count=%llu)",
 			where, (unsigned long long)n);
 }
 
@@ -103,19 +100,12 @@ bool MetalCommandPool::waitGpuDone(id<MTLCommandBuffer> buffer, uint32_t timeout
 	return true;
 }
 
-void MetalCommandPool::quarantineSlot(int slot, const char *where)
+void MetalCommandPool::quarantineSlot(int slot)
 {
-	if (inFlightBuffers[slot] == nil || inFlightObjects[slot].empty())
-	{
-		// Nothing on the GPU, or nothing whose destruction could hurt it.
-		inFlightObjects[slot].clear();
-		return;
-	}
-	const uint64_t n = ++s_quarantinedFrames;
-	if (n == 1 || (n % 60) == 0)
-		NOTICE_LOG(RENDERER, "GPU still busy at %s — %zu deletables quarantined until the command buffer completes (count=%llu, held=%zu)",
-			where, inFlightObjects[slot].size(), (unsigned long long)n, quarantine.size() + 1);
-	quarantine.push_back({inFlightBuffers[slot], std::move(inFlightObjects[slot])});
+	// The caller logs why. Nothing to keep if the slot has no command buffer
+	// or no objects.
+	if (inFlightBuffers[slot] != nil && !inFlightObjects[slot].empty())
+		quarantine.push_back({inFlightBuffers[slot], std::move(inFlightObjects[slot])});
 	inFlightObjects[slot].clear();
 }
 
@@ -145,7 +135,7 @@ void MetalCommandPool::Term()
 	for (size_t i = 0; i < inFlightBuffers.size(); i++)
 	{
 		if (!waitGpuDone(inFlightBuffers[i], kTermWaitMs))
-			quarantineSlot((int)i, "Term");
+			quarantineSlot((int)i);
 	}
 	inFlightObjects.clear();
 	inFlightBuffers.clear();
@@ -178,14 +168,16 @@ void MetalCommandPool::BeginFrame()
 	// complete in <17ms so the 200ms timeout never fires; worst case is a
 	// dropped frame, not a hang.
 	sweepQuarantine();
-	if (events[index] != nil)
-		if (!waitForEvent(events[index], 200))
-			logGpuWaitTimeout("BeginFrame");
-	// The timeout is only a stall if the buffer is genuinely still running;
-	// an errored buffer never signals but IS finished (gpuDone). Only a
-	// still-running buffer's deletables go to quarantine.
-	if (!gpuDone(inFlightBuffers[index]))
-		quarantineSlot(index, "BeginFrame");
+	// The event fires once the GPU has run the whole frame, so its objects
+	// can go. The command buffer's status turns Completed a little later,
+	// so only check it if the wait timed out. A failed frame also fires the
+	// event (see MetalContext::SignalOnError).
+	if (events[index] != nil && !waitForEvent(events[index], 200)
+			&& !gpuDone(inFlightBuffers[index]))
+	{
+		logGpuWaitTimeout("BeginFrame");
+		quarantineSlot(index);
+	}
 	inFlightBuffers[index] = nil;
 	inFlightObjects[index].clear();
 }
@@ -251,7 +243,7 @@ void MetalCommandPool::EndFrameAndWait()
 	// before it, so a signaled slot is safe to free even though the command
 	// buffer status only switches to Completed a little later.
 	if (!signaled && !gpuDone(inFlightBuffers[index]))
-		quarantineSlot(index, "EndFrameAndWait");
+		quarantineSlot(index);
 	else
 		inFlightObjects[index].clear();
 }

@@ -57,7 +57,7 @@ private:
 		std::vector<std::unique_ptr<MetalDeletable>> objects;
 	};
 	static bool gpuDone(id<MTLCommandBuffer> buffer);
-	void quarantineSlot(int slot, const char *where);
+	void quarantineSlot(int slot);
 	void sweepQuarantine();
 	// Poll `buffer` until gpuDone() or timeoutMs elapsed; true if done.
 	static bool waitGpuDone(id<MTLCommandBuffer> buffer, uint32_t timeoutMs);
