@@ -280,25 +280,9 @@ public:
 		// that loads the color attachment. Present() is unaffected: its
 		// EndRenderPass() is then a no-op and frameRendered stays set.
 		drawer->EndRenderPass();
-		if (!config::EmulateFramebuffer && !rendContext->isRTT && config::ThreadedRendering)
-		{
-			// GPU-completion-before-RENDER_DONE invariant.
-			//
-			// In threaded mode the SH4 thread blocks in rend_end_render() on
-			// renderEnd until PvrMessageQueue::render() calls renderEnd.Set()
-			// immediately after this Render() returns. EndRenderPass() above
-			// only commits the screen command buffer, so without this the SH4
-			// thread would be released (and games like Sonic Adventure,
-			// Resident Evil 2 and Unreal Tournament read VRAM/framebuffer on
-			// the holly_RENDER_DONE interrupt) while the GPU is still drawing,
-			// yielding garbage or boot failures.
-			//
-			// Block on the just-committed buffer's MTLSharedEvent until the
-			// GPU finishes, mirroring the EndFrameAndWait() the RTT and
-			// framebuffer-emulation paths already do. With
-			// ThreadedRendering=false the SH4 thread never waits on renderEnd.
-			texCommandPool.WaitForLastFrame();
-		}
+		// No CPU wait for the GPU here, like Vulkan: the present waits for this
+		// render on the GPU. Framebuffer emulation and render-to-texture read
+		// the frame back, and they wait in EndFrameAndWait().
 
 		return !rendContext->isRTT;
 	}
@@ -413,22 +397,13 @@ public:
 		oitScreenDrawer.setRendContext(rendContext);
 		oitScreenDrawer.NewFrame();
 		oitScreenDrawer.Draw(fogTexture.get(), paletteTexture.get());
-		// EndFrame/PresentFrame happen in Present() below — matches the
-		// non-OIT lifecycle where Render only fills the command buffer.
-		//
-		// Same GPU-completion-before-RENDER_DONE invariant as
-		// MetalRenderer::Render() above, and the cross-queue present fix
-		// described at the top of this file. Unconditional: the OIT screen
-		// drawer shares texCommandPool, so end the frame now (commits via
-		// commandPool->EndFrame()) and block on the committed buffer's
-		// MTLSharedEvent before returning. That both keeps renderEnd.Set() in
-		// PvrMessageQueue::render() from releasing the SH4 thread early and
-		// stops MetalContext's present queue sampling the attachment mid-write.
+		// End the frame now (commits via commandPool->EndFrame()).
 		// Present()->PresentFrame() is re-entrant here: its EndFrame() is a
 		// no-op (frameStarted now false) and frameRendered stays set, so the
 		// frame still presents.
+		// No CPU wait for the GPU here: the present waits for this frame on
+		// the GPU, and resize() waits before replacing the a-buffer.
 		oitScreenDrawer.EndFrame();
-		texCommandPool.WaitForLastFrame();
 		return true;
 	}
 
@@ -447,10 +422,10 @@ protected:
 	// computes into framebufferWidth/Height. Without this the OIT viewport
 	// stayed at BaseMetalRenderer's 640x480 default.
 	//
-	// No GPU wait needed here (BaseMetalRenderer::WaitIdle is a stub): every
-	// screen Render() ends with EndFrame() + WaitForLastFrame() and every RTT
-	// frame with EndFrameAndWait(), so nothing is still writing the old
-	// a-buffer or attachments, and command buffers retain what they reference.
+	// Render() doesn't wait for the GPU, so wait for every committed frame
+	// here, before the a-buffer and attachments are replaced. This only
+	// happens when the size changes. Command buffers retain what they
+	// reference.
 	//
 	// Skips MetalRenderer::resize on purpose: that re-inits the regular
 	// screen drawer, which this renderer never draws with.
@@ -458,6 +433,7 @@ protected:
 	{
 		if ((u32)w == viewport.width && (u32)h == viewport.height)
 			return;
+		texCommandPool.WaitAllFrames();
 		BaseMetalRenderer::resize(w, h);
 		// The a-buffer head-pointer array is one u32 per pixel.
 		oitBuffers.Init(w, h);
