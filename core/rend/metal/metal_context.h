@@ -61,7 +61,7 @@ public:
 	// event: signaled to 1 at the end of the committed command buffer
 	void RenderCommitted(id<MTLSharedEvent> event) { renderEvent = event; }
 	// A failed command buffer skips its signal: signal from the CPU instead,
-	// so nothing waits for it forever.
+	// so nothing waits for it forever. Also logs the error.
 	static void SignalOnError(id<MTLCommandBuffer> commandBuffer, id<MTLSharedEvent> event, uint64_t value);
 	MTLRenderPassDescriptor* GetDescriptor() const { return renderPassDescriptor; }
 	id<MTLRenderCommandEncoder> GetEncoder() const { return commandEncoder; }
