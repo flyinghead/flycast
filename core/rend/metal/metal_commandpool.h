@@ -31,12 +31,9 @@ public:
 	void BeginFrame();
 	void EndFrame();
 	void EndFrameAndWait();
-	// Block until the GPU has finished the command buffer committed by the
-	// most recent EndFrame() (i.e. the one signalled into events[index]).
-	// Unlike EndFrameAndWait() this does NOT call EndFrame() itself — the
-	// caller must have already ended the frame. Used by the threaded-render
-	// screen path to guarantee GPU completion before signalling RENDER_DONE.
-	void WaitForLastFrame();
+	// Block until every committed frame has finished on the GPU (bounded).
+	// Works at any point in a frame.
+	void WaitAllFrames();
 	id<MTLCommandBuffer> Allocate();
 
 	int GetIndex() const {

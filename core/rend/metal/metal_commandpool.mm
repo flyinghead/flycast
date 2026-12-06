@@ -173,10 +173,10 @@ void MetalCommandPool::BeginFrame()
 		return;
 	frameStarted = true;
 	index = (index + 1) % chainSize;
-	// Bounded wait (same latent deadlock class as WaitForLastFrame): a missed
-	// GPU-completion signal on the buffer we're about to recycle must not hang
-	// the render+SH4 threads forever. Healthy frames complete in <17ms so the
-	// 200ms timeout never fires; worst case is a dropped frame, not a hang.
+	// Bounded wait: a missed GPU-completion signal on the buffer we're about
+	// to recycle must not hang the render+SH4 threads forever. Healthy frames
+	// complete in <17ms so the 200ms timeout never fires; worst case is a
+	// dropped frame, not a hang.
 	sweepQuarantine();
 	if (events[index] != nil)
 		if (!waitForEvent(events[index], 200))
@@ -196,8 +196,8 @@ void MetalCommandPool::EndFrame()
 		return;
 	frameStarted = false;
 	// No command buffer allocated this frame: nothing could ever signal the
-	// event we'd create below, so the next WaitForLastFrame/BeginFrame on this
-	// index would sit out the full 200ms bound. There is also nothing for a
+	// event we'd create below, so the next wait on this index would sit out
+	// the full 200ms bound. There is also nothing for a
 	// later wait to depend on: no GPU work was submitted for this slot.
 	// Leave the slot's event nil so the bounded waits skip it.
 	if (inFlightBuffers[index] == nil)
@@ -227,8 +227,8 @@ id<MTLCommandBuffer> MetalCommandPool::Allocate()
 void MetalCommandPool::EndFrameAndWait()
 {
 	EndFrame();
-	// Same bound as WaitForLastFrame/BeginFrame. This was the last UINT64_MAX
-	// wait on the frame path (render-to-texture, metal_drawer EndFrameAndWait
+	// Same bound as BeginFrame. This was the last UINT64_MAX wait on the
+	// frame path (render-to-texture, metal_drawer EndFrameAndWait
 	// callers): a missed signal here hung the render thread — and through
 	// renderEnd.Wait(), the SH4 thread — permanently, with no log. Healthy
 	// frames signal in <17ms; on a miss we log, drop the wait and continue.
@@ -256,26 +256,11 @@ void MetalCommandPool::EndFrameAndWait()
 		inFlightObjects[index].clear();
 }
 
-void MetalCommandPool::WaitForLastFrame()
+void MetalCommandPool::WaitAllFrames()
 {
-	// EndFrame() assigns events[index] and encodeSignalEvent:value:1 on the
-	// just-committed command buffer, then BeginFrame() bumps index on the
-	// next frame. So between EndFrame() and the next BeginFrame(),
-	// events[index] is exactly the event the most recent frame's GPU work
-	// signals on completion. Wait on that single event only.
-	//
-	// Deadlock-free: the signal is encoded by the GPU on a committed command
-	// buffer (no CPU-thread dependency), the event is non-nil here because
-	// EndFrame() just created it.
-	//
-	// Bounded wait: a never-arriving GPU-completion signal must not wedge the
-	// render thread (and through renderEnd.Wait(), the SH4 thread) forever.
-	// Healthy frames complete in <17ms, so the 200ms timeout never fires in
-	// normal operation; worst case on a missed signal is a dropped frame
-	// instead of a permanent hang.
-	if (events[index] != nil)
-	{
-		if (!waitForEvent(events[index], 200))
-			logGpuWaitTimeout("WaitForLastFrame");
-	}
+	// A slot's event is nil until its first commit, or after a frame with no
+	// command buffer. An event already signaled returns at once.
+	for (id<MTLSharedEvent> event : events)
+		if (event != nil && !waitForEvent(event, 200))
+			logGpuWaitTimeout("WaitAllFrames");
 }
