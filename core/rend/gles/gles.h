@@ -406,6 +406,7 @@ GLuint gl_CompileShader(const char* shader, GLuint type);
 GLuint gl_CompileAndLink(const char *vertexShader, const char *fragmentShader);
 bool CompilePipelineShader(PipelineShader* s);
 extern const char* GouraudSource;
+void glCreateModVolShaders();
 
 extern struct ShaderUniforms_t
 {

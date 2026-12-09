@@ -640,7 +640,7 @@ static void gl4_term()
 	glBindSampler(0, 0);
 }
 
-static void create_modvol_shader()
+void gl4CreateModVolShader()
 {
 	if (gl4.modvol_shader.program != 0)
 		return;
@@ -806,7 +806,7 @@ bool OpenGL4Renderer::renderFrame(int rendering_width, int rendering_height)
 	
 	if (config::ModifierVolumes)
 	{
-		create_modvol_shader();
+		gl4CreateModVolShader();
 		glcache.UseProgram(gl4.modvol_shader.program);
 		glUniformMatrix4fv(gl4.modvol_shader.ndcMat, 1, GL_FALSE, &gl4ShaderUniforms.ndcMat[0][0]);
 

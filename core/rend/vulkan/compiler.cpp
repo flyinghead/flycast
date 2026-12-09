@@ -108,8 +108,14 @@ vk::UniqueShaderModule ShaderCompiler::Compile(vk::ShaderStageFlagBits shaderSta
 {
 	std::vector<unsigned int> shaderSPV;
 	bool ok = GLSLtoSPV(shaderStage, shaderText, shaderSPV);
+#ifdef TEST_BUILD
+	if (!ok)
+		throw std::runtime_error(shaderText.c_str());
+	return {};
+#else
 	verify(ok);
 
 	return VulkanContext::Instance()->GetDevice().createShaderModuleUnique
 			(vk::ShaderModuleCreateInfo(vk::ShaderModuleCreateFlags(), shaderSPV));
+#endif
 }

@@ -339,3 +339,9 @@ private:
 	void setGPState(const PolyParam *gp);
 	void drawTranslucentModVols(int first, int count, bool useOpaqueGeom);
 };
+
+gl4PipelineShader *gl4GetProgram(bool cp_AlphaTest, bool pp_InsideClipping,
+							bool pp_Texture, bool pp_UseAlpha, bool pp_IgnoreTexA, u32 pp_ShadInstr, bool pp_Offset,
+							u32 pp_FogCtrl, bool pp_TwoVolumes, bool pp_Gouraud, bool pp_BumpMap, bool fog_clamping,
+							int palette, bool naomi2, Pass pass, bool secAccum);
+void gl4CreateModVolShader();

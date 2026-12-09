@@ -826,12 +826,14 @@ bool testBlitFramebuffer()
 	GLenum error = glCheckFramebufferStatus(GL_READ_FRAMEBUFFER);
 	if (error != GL_FRAMEBUFFER_COMPLETE) {
 		WARN_LOG(RENDERER, "testBlitFramebuffer: Source framebuffer error %x", error);
+		glBindFramebuffer(GL_FRAMEBUFFER, ofbo);
 		return false;
 	}
 	dest.bind(GL_DRAW_FRAMEBUFFER);
 	error = glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER);
 	if (error != GL_FRAMEBUFFER_COMPLETE) {
 		WARN_LOG(RENDERER, "testBlitFramebuffer: Destination framebuffer error %x", error);
+		glBindFramebuffer(GL_FRAMEBUFFER, ofbo);
 		return false;
 	}
 

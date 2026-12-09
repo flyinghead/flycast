@@ -46,6 +46,10 @@ target_sources(${PROJECT_NAME} PRIVATE
         src/input/SDLControllerMappingTest.cpp
         src/oslib/I18nTest.cpp
         src/rend/FramebufferWriteTest.cpp
+        src/rend/opengl/GlShaderTest.cpp
+        src/rend/opengl/GlOITShaderTest.cpp
+        src/rend/vulkan/VkShaderTest.cpp
+        src/rend/vulkan/VkOITShaderTest.cpp
         src/util/Md5SumTest.cpp
         src/util/PeriodicThreadTest.cpp
         src/util/TsQueueTest.cpp

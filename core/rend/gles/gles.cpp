@@ -1002,7 +1002,7 @@ bool CompilePipelineShader(PipelineShader* s)
 	return true;
 }
 
-static void create_modvol_shader()
+void glCreateModVolShaders()
 {
 	if (gl.modvol_shader.program != 0)
 		return;
@@ -1268,7 +1268,7 @@ bool OpenGLRenderer::renderFrame(int width, int height)
 	
 	if (config::ModifierVolumes)
 	{
-		create_modvol_shader();
+		glCreateModVolShaders();
 		glcache.UseProgram(gl.modvol_shader.program);
 		if (gl.modvol_shader.depth_scale != -1)
 			glUniform4fv(gl.modvol_shader.depth_scale, 1, ShaderUniforms.depth_coefs);
