@@ -191,7 +191,7 @@ private:
 			| (pp->tsp.DstInstr << 17);
 		hash |= (pp->isp.ZWriteDis << 20) | (pp->isp.CullMode << 21) | (pp->isp.DepthMode << 23);
 		hash |= ((u64)sortTriangles << 26) | ((u64)gpuPalette << 27) | ((u64)pp->isNaomi2() << 29);
-		hash |= (u64)(!settings.platform.isNaomi2() && config::NativeDepthInterpolation) << 30;
+		hash |= (u64)(!settings.platform.isNaomi2() && config::ScaleVertexPos) << 30;
 		hash |= (u64)(pp->tcw.PixelFmt == PixelBumpMap) << 31;
 		hash |= (u64)dithering << 32;
 		hash |= (u64)area1 << 34;
@@ -209,7 +209,7 @@ private:
 			| (pp->tsp.DstInstr << 17);
 		hash |= (pp->isp.ZWriteDis << 20) | (pp->isp.CullMode << 21) | (pp->isp.DepthMode << 23);
 		hash |= ((u64)sortTriangles << 26) | ((u64)pp->isNaomi2() << 29);
-		hash |= (u64)(!settings.platform.isNaomi2() && config::NativeDepthInterpolation) << 30;
+		hash |= (u64)(!settings.platform.isNaomi2() && config::ScaleVertexPos) << 30;
 		hash |= (u64)(pp->tcw.PixelFmt == PixelBumpMap) << 31;
 		hash |= (u64)(stencilArea & 3) << 32;
 
@@ -217,11 +217,11 @@ private:
 	}
 	u32 hash(ModVolMode mode, bool naomi2) const
 	{
-		return ((int)mode << 2) | ((int)naomi2 << 5) | ((int)(!settings.platform.isNaomi2() && config::NativeDepthInterpolation) << 6);
+		return ((int)mode << 2) | ((int)naomi2 << 5) | ((int)(!settings.platform.isNaomi2() && config::ScaleVertexPos) << 6);
 	}
 	u32 hash(bool naomi2) const
 	{
-		return ((int)naomi2 << 2) | ((int)(!settings.platform.isNaomi2() && config::NativeDepthInterpolation) << 3);
+		return ((int)naomi2 << 2) | ((int)(!settings.platform.isNaomi2() && config::ScaleVertexPos) << 3);
 	}
 
 	MTLVertexDescriptor* GetMainVertexInputDescriptor(bool full = true, bool naomi2 = false) const

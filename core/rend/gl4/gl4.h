@@ -132,7 +132,7 @@ struct gl4PipelineShader
 	bool fog_clamping;
 	int palette;
 	bool naomi2;
-	bool divPosZ;
+	bool scalePos;
 	bool secAccum;
 };
 

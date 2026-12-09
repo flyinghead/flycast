@@ -45,20 +45,24 @@ VertexOut main(in VertexIn vin)
 {
 	VertexOut vo;
 	vo.pos = mul(transMatrix, float4(vin.pos.xyz, 1.f));
-#if DIV_POS_Z == 1
-	vo.pos /= vo.pos.z;
-	vo.pos.z = vo.pos.w;
-#endif
 	vo.col = vin.col;
 	vo.spec = vin.spec;
-#if pp_Gouraud == 1 && DIV_POS_Z != 1
+#if pp_Gouraud == 1
 	vo.col *= vo.pos.z;
 	vo.spec *= vo.pos.z;
 #endif
-	vo.uv = float4(vin.uv, 0.f, vo.pos.z);
-
-#if DIV_POS_Z != 1
-	vo.uv.xy *= vo.pos.z;
+	vo.uv = float4(vin.uv * vo.pos.z, 0.f, vo.pos.z);
+#if SCALE_POS == 1
+	float s = 1.f / max(1.f, max(abs(vo.pos.x), abs(vo.pos.y)));
+	vo.pos = float4(vo.pos.xy * s, 0.f, s);
+	vo.uv *= s;
+	// passing s in uv.z
+	vo.uv.z = s;
+	#if pp_Gouraud == 1
+		vo.col *= s;
+		vo.spec *= s;
+	#endif
+#else
 	vo.pos.w = 1.f;
 	vo.pos.z = 0.f;
 #endif
@@ -104,13 +108,7 @@ float4 textureSize : register(c9);
 
 float fog_mode2(float w)
 {
-	float z = clamp(
-#if DIV_POS_Z == 1
-					FOG_DENSITY_SCALE.x / w
-#else
-					FOG_DENSITY_SCALE.x * w
-#endif
-											, 1.0f, 255.9999f);
+	float z = clamp(FOG_DENSITY_SCALE.x * w, 1.0f, 255.9999f);
 	float exp = floor(log2(z));
 	float m = z * 16.0f / pow(2.0, exp) - 16.0f;
 	float idx = floor(m) + exp * 16.0f + 0.5f;
@@ -142,20 +140,14 @@ float4 getPaletteEntry(float colIdx)
 
 float4 palettePixel(float4 coords)
 {
-#if DIV_POS_Z == 1
-	return getPaletteEntry(tex2D(samplr, coords.xy).a);
-#else
 	return getPaletteEntry(tex2Dproj(samplr, coords).a);
-#endif
 }
 
 #elif pp_Palette == 2
 
 float4 palettePixelBilinear(float4 coords)
 {
-#if DIV_POS_Z == 0
 	coords.xy /= coords.w;
-#endif
 	float2 pixCoord = coords.xy * textureSize.xy - 0.5f;			// coordinates of top left pixel
 	float2 originPixCoord = floor(pixCoord);
 
@@ -194,13 +186,17 @@ PSO main(in pixel inpix)
 			&& inpix.pos.y >= clipTest.y && inpix.pos.y <= clipTest.w)
 		discard;
 #endif
-
+#if SCALE_POS == 1
+	float scale = 1.f / inpix.uv.z;
+#else
+	float scale = 1.f;
+#endif
 #if SECACCUM == 0
 	float4 color = inpix.col;
 	#if pp_BumpMap == 1 || pp_Offset == 1
 		float4 specular = inpix.spec;
 	#endif
-	#if pp_Gouraud == 1 && DIV_POS_Z != 1
+	#if pp_Gouraud == 1
 		color /= inpix.uv.w;
 		#if pp_BumpMap == 1 || pp_Offset == 1
 			specular /= inpix.uv.w;
@@ -210,16 +206,12 @@ PSO main(in pixel inpix)
 		color.a = 1.0f;
 	#endif
 	#if pp_FogCtrl == 3
-		color = float4(FOG_COL_RAM.rgb, fog_mode2(inpix.uv.w));
+		color = float4(FOG_COL_RAM.rgb, fog_mode2(inpix.uv.w * scale));
 	#endif
 	#if pp_Texture == 1
 	{
 		#if pp_Palette == 0
-			#if DIV_POS_Z == 1
-				float4 texcol = tex2D(samplr, inpix.uv.xy);
-			#else
-				float4 texcol = tex2Dproj(samplr, inpix.uv);
-			#endif
+			float4 texcol = tex2Dproj(samplr, inpix.uv);
 		#elif pp_Palette == 1
 			float4 texcol = palettePixel(inpix.uv);
 		#else
@@ -259,7 +251,7 @@ PSO main(in pixel inpix)
 	color = clampColor(color);
 	
 	#if pp_FogCtrl == 0
-		color.rgb = lerp(color.rgb, FOG_COL_RAM.rgb, fog_mode2(inpix.uv.w)); 
+		color.rgb = lerp(color.rgb, FOG_COL_RAM.rgb, fog_mode2(inpix.uv.w * scale)); 
 	#endif
 	#if pp_FogCtrl == 1 && pp_Offset == 1 && pp_BumpMap == 0
 		color.rgb = lerp(color.rgb, FOG_COL_VERT.rgb, specular.a);
@@ -286,11 +278,7 @@ PSO main(in pixel inpix)
 
 #endif
 	PSO pso;
-#if DIV_POS_Z == 1
-	float w = 100000.0f / inpix.uv.w;
-#else
-	float w = 100000.0f * inpix.uv.w;
-#endif
+	float w = 100000.0f * inpix.uv.w * scale;
 	pso.z = log2(1.0f + max(w, -0.999999f)) / 34.0f;
 	pso.col = color;
 
@@ -300,8 +288,8 @@ PSO main(in pixel inpix)
 PSO modifierVolume(float4 uv : TEXCOORD0)
 {
 	PSO pso;
-#if DIV_POS_Z == 1
-	float w = 100000.0f / uv.w;
+#if SCALE_POS == 1
+	float w = 100000.0f * uv.w / uv.z;
 #else
 	float w = 100000.0f * uv.w;
 #endif
@@ -317,13 +305,13 @@ const char * const MacroValues[] { "0", "1", "2", "3" };
 static D3DXMACRO VertexMacros[]
 {
 	{ "pp_Gouraud", "1" },
-	{ "DIV_POS_Z", "0" },
+	{ "SCALE_POS", "0" },
 	{ 0, 0 }
 };
 
 enum ShaderMacros {
 	MacroGouraud,
-	MacroDivPosZ,
+	MacroScalePos,
 	MacroTexture,
 	MacroOffset,
 	MacroShadInstr,
@@ -342,7 +330,7 @@ enum ShaderMacros {
 static D3DXMACRO PixelMacros[]
 {
 	{ "pp_Gouraud", "1" },
-	{ "DIV_POS_Z", "0" },
+	{ "SCALE_POS", "0" },
 	{ "pp_Texture", "0" },
 	{ "pp_Offset", "0" },
 	{ "pp_ShadInstr", "0" },
@@ -375,7 +363,7 @@ const ComPtr<IDirect3DPixelShader9>& D3DShaders::getShader(bool pp_Texture, bool
 			| (palette << 11)
 			| (gouraud << 13)
 			| (clipInside << 14)
-			| ((int)config::NativeDepthInterpolation << 15)
+			| ((int)config::ScaleVertexPos << 15)
 			| (dithering << 16)
 			| (secAccum << 17);
 	auto it = shaders.find(hash);
@@ -395,7 +383,7 @@ const ComPtr<IDirect3DPixelShader9>& D3DShaders::getShader(bool pp_Texture, bool
 		PixelMacros[MacroPalette].Definition = MacroValues[palette];
 		PixelMacros[MacroGouraud].Definition = MacroValues[gouraud];
 		PixelMacros[MacroClipInside].Definition = MacroValues[clipInside];
-		PixelMacros[MacroDivPosZ].Definition = MacroValues[config::NativeDepthInterpolation];
+		PixelMacros[MacroScalePos].Definition = MacroValues[config::ScaleVertexPos];
 		PixelMacros[MacroDithering].Definition = MacroValues[dithering];
 		PixelMacros[MacroSecAccum].Definition = MacroValues[secAccum];
 		ComPtr<IDirect3DPixelShader9> shader = compilePS(PixelShader, "main", PixelMacros);
@@ -407,11 +395,11 @@ const ComPtr<IDirect3DPixelShader9>& D3DShaders::getShader(bool pp_Texture, bool
 
 const ComPtr<IDirect3DVertexShader9>& D3DShaders::getVertexShader(bool gouraud)
 {
-	ComPtr<IDirect3DVertexShader9>& vertexShader = vertexShaders[(int)gouraud | ((int)config::NativeDepthInterpolation << 1)];
+	ComPtr<IDirect3DVertexShader9>& vertexShader = vertexShaders[(int)gouraud | ((int)config::ScaleVertexPos << 1)];
 	if (!vertexShader)
 	{
 		VertexMacros[MacroGouraud].Definition = MacroValues[gouraud];
-		VertexMacros[MacroDivPosZ].Definition = MacroValues[config::NativeDepthInterpolation];
+		VertexMacros[MacroScalePos].Definition = MacroValues[config::ScaleVertexPos];
 		vertexShader = compileVS(VertexShader, "main", VertexMacros);
 	}
 
@@ -420,10 +408,10 @@ const ComPtr<IDirect3DVertexShader9>& D3DShaders::getVertexShader(bool gouraud)
 
 const ComPtr<IDirect3DPixelShader9>& D3DShaders::getModVolShader()
 {
-	ComPtr<IDirect3DPixelShader9>& modVolShader = modVolShaders[config::NativeDepthInterpolation];
+	ComPtr<IDirect3DPixelShader9>& modVolShader = modVolShaders[config::ScaleVertexPos];
 	if (!modVolShader)
 	{
-		PixelMacros[MacroDivPosZ].Definition = MacroValues[config::NativeDepthInterpolation];
+		PixelMacros[MacroScalePos].Definition = MacroValues[config::ScaleVertexPos];
 		modVolShader = compilePS(PixelShader, "modifierVolume", PixelMacros);
 	}
 

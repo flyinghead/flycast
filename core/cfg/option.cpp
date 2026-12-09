@@ -118,11 +118,39 @@ Option<bool> ThreadedRendering("rend.ThreadedRendering", true);
 Option<bool> VblankPacing("");
 Option<bool> DupeFrames("rend.DupeFrames", false);
 Option<int> PerPixelLayers("rend.PerPixelLayers", 32);
+
+void ScalePosOption::load()
+{
+	if (settings.hasPerGameConfig())
+	{
+		std::string perGameName = section + "." + name;
+		if (hasEntry(settings.gameId, perGameName))
+			set(doLoad(settings.gameId, perGameName));
+		else
+			set(doLoad(settings.gameId, section + ".rend.NativeDepthInterpolation"));
+	}
+	else
+	{
+		if (hasEntry(section, name))
+		{
+			set(doLoad(section, name));
+			if (isTransient(section, name))
+				override(value);
+		}
+		else
+		{
+			set(doLoad(section, "rend.NativeDepthInterpolation"));
+			if (isTransient(section, "rend.NativeDepthInterpolation"))
+				override(value);
+		}
+	}
+}
 #ifdef TARGET_UWP
-Option<bool> NativeDepthInterpolation("rend.NativeDepthInterpolation", true);
+ScalePosOption ScaleVertexPos(true);
 #else
-Option<bool> NativeDepthInterpolation("rend.NativeDepthInterpolation", false);
+ScalePosOption ScaleVertexPos(false);
 #endif
+
 Option<bool> EmulateFramebuffer("rend.EmulateFramebuffer", false);
 Option<bool> FixUpscaleBleedingEdge("rend.FixUpscaleBleedingEdge", true);
 Option<bool> CustomGpuDriver("rend.CustomGpuDriver", false);

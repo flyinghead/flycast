@@ -27,13 +27,13 @@ TEST_F(VulkanShaderTest, VertexShader)
 	VertexShaderParams params {};
 	mgr.GetVertexShader(params);
 
-	params.divPosZ = true;
+	params.scalePos = true;
 	mgr.GetVertexShader(params);
 
 	params.gouraud = true;
 	mgr.GetVertexShader(params);
 
-	params.divPosZ = false;
+	params.scalePos = false;
 	mgr.GetVertexShader(params);
 
 	params.naomi2 = true;
@@ -53,7 +53,7 @@ TEST_F(VulkanShaderTest, FragmentShader)
 	params.dithering = true;
 	mgr.GetFragmentShader(params);
 
-	params.divPosZ = true;
+	params.scalePos = true;
 	mgr.GetFragmentShader(params);
 
 	params.fog = 1;
@@ -83,10 +83,10 @@ TEST_F(VulkanShaderTest, ModVolVertexShader)
 	ModVolShaderParams params{};
 	mgr.GetModVolVertexShader(params);
 
-	params.divPosZ = true;
+	params.scalePos = true;
 	mgr.GetModVolVertexShader(params);
 
-	params.divPosZ = false;
+	params.scalePos = false;
 	params.naomi2 = true;
 	mgr.GetModVolVertexShader(params);
 }

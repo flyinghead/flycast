@@ -37,10 +37,10 @@ public:
 		bool lightOn;
 		bool twoVolume;
 		bool texture;
-		bool divPosZ;
+		bool scalePos;
 
 		u32 hash() { return (u32)gouraud | ((u32)naomi2 << 1) | ((u32)lightOn << 2)
-				| ((u32)twoVolume << 3) | ((u32)texture << 4) | ((u32)divPosZ << 5); }
+				| ((u32)twoVolume << 3) | ((u32)texture << 4) | ((u32)scalePos << 5); }
 	};
 
 	// alpha test, clip test, use alpha, texture, ignore alpha, shader instr, offset, fog, gouraud, bump, clamp
@@ -59,7 +59,7 @@ public:
 		bool clamping;
 		bool twoVolume;
 		int palette;
-		bool divPosZ;
+		bool scalePos;
 		bool useBDA;
 		Pass pass;
 
@@ -69,7 +69,7 @@ public:
 				| ((u32)texture << 3) | ((u32)ignoreTexAlpha << 4) | (shaderInstr << 5)
 				| ((u32)offset << 7) | ((u32)fog << 8) | ((u32)gouraud << 10)
 				| ((u32)bumpmap << 11) | ((u32)clamping << 12) | ((u32)twoVolume << 13)
-				| ((u32)palette << 14) | ((int)pass << 16) | ((u32)divPosZ << 18)
+				| ((u32)palette << 14) | ((int)pass << 16) | ((u32)scalePos << 18)
 				| ((u32)useBDA << 19);
 		}
 	};
@@ -77,18 +77,18 @@ public:
 	struct ModVolShaderParams
 	{
 		bool naomi2;
-		bool divPosZ;
+		bool scalePos;
 
-		u32 hash() { return (u32)naomi2 | ((u32)divPosZ << 1); }
+		u32 hash() { return (u32)naomi2 | ((u32)scalePos << 1); }
 	};
 
 	struct TrModVolShaderParams
 	{
 		ModVolMode mode;
-		bool divPosZ;
+		bool scalePos;
 		bool useBDA;
 
-		u32 hash() { return (u32)mode | ((u32)divPosZ << 3) | ((u32)useBDA << 4); }
+		u32 hash() { return (u32)mode | ((u32)scalePos << 3) | ((u32)useBDA << 4); }
 	};
 
 	struct FinalShaderParams
@@ -103,11 +103,11 @@ public:
 	vk::ShaderModule GetFragmentShader(const FragmentShaderParams& params) { return getShader(fragmentShaders, params); }
 	vk::ShaderModule GetModVolVertexShader(const ModVolShaderParams& params) { return getShader(modVolVertexShaders, params); }
 
-	vk::ShaderModule GetModVolShader(bool divPosZ)
+	vk::ShaderModule GetModVolShader(bool scalePos)
 	{
-		auto& modVolShader = modVolShaders[divPosZ];
+		auto& modVolShader = modVolShaders[scalePos];
 		if (!modVolShader)
-			modVolShader = compileModVolFragmentShader(divPosZ);
+			modVolShader = compileModVolFragmentShader(scalePos);
 		return *modVolShader;
 	}
 
@@ -151,7 +151,7 @@ private:
 	vk::UniqueShaderModule compileShader(const VertexShaderParams& params);
 	vk::UniqueShaderModule compileShader(const FragmentShaderParams& params);
 	vk::UniqueShaderModule compileShader(const ModVolShaderParams& params);
-	vk::UniqueShaderModule compileModVolFragmentShader(bool divPosZ);
+	vk::UniqueShaderModule compileModVolFragmentShader(bool scalePos);
 	vk::UniqueShaderModule compileShader(const TrModVolShaderParams& params);
 	vk::UniqueShaderModule compileShader(const FinalShaderParams& params);
 	vk::UniqueShaderModule compileFinalVertexShader();

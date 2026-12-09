@@ -115,7 +115,7 @@ struct PipelineShader
 	bool trilinear;
 	int palette;	// 1 if nearest, 2 if bilinear
 	bool naomi2;
-	bool divPosZ;
+	bool scalePos;
 	bool dithering;
 	bool secAccum;
 };

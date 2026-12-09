@@ -374,12 +374,6 @@ static void loadSpecialSettings()
 			NOTICE_LOG(BOOT, "Forcing English Language");
 			config::Language.override(1);
 		}
-		if (prod_id == "T-9701N"			// Mortal Kombat (US)
-				|| prod_id == "T9701D")		// Mortal Kombat (EU)
-		{
-			NOTICE_LOG(BOOT, "Disabling Native Depth Interpolation");
-			config::NativeDepthInterpolation.override(false);
-		}
 		// The copy protection of these games relies on TLB misses raised by store queue writes.
 		settings.content.fullMmu = prod_id == "T65181N"		// Ghost Blade, Pier Solar and the Great Architects
 				|| prod_id == "GANRYU";

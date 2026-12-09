@@ -217,17 +217,23 @@ void main()
 	vpos.z = depth_scale.x + depth_scale.y * vpos.w;
 	vpos.xy *= vpos.w;
 #else
-	#if DIV_POS_Z == 1
-		vpos /= vpos.z;
-		vpos.z = vpos.w;
-	#endif
-	#if pp_Gouraud == 1 && DIV_POS_Z != 1
+	#if pp_Gouraud == 1
 		vtx_base *= vpos.z;
 		vtx_offs *= vpos.z;
 	#endif
-	vtx_uv = vec3(in_uv, vpos.z);
-	#if DIV_POS_Z != 1
-		vtx_uv.xy *= vpos.z;
+	vtx_uv = vec3(in_uv * vpos.z, vpos.z);
+	#if SCALE_POS == 1
+		// Same screen position, but keep clip coords small so the GPU clipper
+		// never sees huge values. Varyings are pre-multiplied by the clip w and
+		// recovered in the fragment shader with gl_FragCoord.w.
+		highp float s = 1.0 / max(1.0, max(abs(vpos.x), abs(vpos.y)));
+		vpos = vec4(vpos.xy * s, 0.0, s);
+		vtx_uv *= s;
+		#if pp_Gouraud == 1
+			vtx_base *= s;
+			vtx_offs *= s;
+		#endif
+	#else
 		vpos.w = 1.0;
 		vpos.z = 0.0;
 	#endif
@@ -276,8 +282,6 @@ lowp float fog_mode2(highp float w)
 	highp float z = clamp(
 #if TARGET_GL == GLES2
 						  vtx_uv.z
-#elif DIV_POS_Z == 1
-						  sp_FOG_DENSITY / w
 #else
 						  sp_FOG_DENSITY * w
 #endif
@@ -318,7 +322,7 @@ lowp vec4 getPaletteEntry(highp float colorIndex)
 
 lowp vec4 palettePixel(highp vec3 coords)
 {
-#if TARGET_GL == GLES2 || TARGET_GL == GL2 || DIV_POS_Z == 1
+#if TARGET_GL == GLES2 || TARGET_GL == GL2
 	return getPaletteEntry(texture(tex, coords.xy).FOG_CHANNEL);
 #else
 	return getPaletteEntry(textureProj(tex, coords).FOG_CHANNEL);
@@ -330,7 +334,7 @@ lowp vec4 palettePixel(highp vec3 coords)
 
 lowp vec4 palettePixelBilinear(highp vec3 coords)
 {
-#if TARGET_GL != GLES2 && TARGET_GL != GL2 && DIV_POS_Z != 1
+#if TARGET_GL != GLES2 && TARGET_GL != GL2
 	coords.xy /= coords.z;
 #endif
 #if TARGET_GL != GLES2 && TARGET_GL != GL2
@@ -368,6 +372,8 @@ lowp vec4 palettePixelBilinear(highp vec3 coords)
 
 #if TARGET_GL == GLES2
 #define depth gl_FragCoord.w
+#elif SCALE_POS == 1
+#define depth (vtx_uv.z * gl_FragCoord.w)
 #else
 #define depth vtx_uv.z
 #endif
@@ -384,7 +390,7 @@ void main()
 #if SECACCUM == 0
 	highp vec4 color = vtx_base;
 	highp vec4 offset = vtx_offs;
-	#if pp_Gouraud == 1 && TARGET_GL != GLES2 && DIV_POS_Z != 1
+	#if pp_Gouraud == 1 && TARGET_GL != GLES2
 		color /= vtx_uv.z;
 		offset /= vtx_uv.z;
 	#endif
@@ -397,7 +403,7 @@ void main()
 	#if pp_Texture==1
 	{
 		#if pp_Palette == 0
-		  #if TARGET_GL == GLES2 || TARGET_GL == GL2 || DIV_POS_Z == 1
+		  #if TARGET_GL == GLES2 || TARGET_GL == GL2
 			lowp vec4 texcol = texture(tex, vtx_uv.xy);
 		  #else
 			lowp vec4 texcol = textureProj(tex, vtx_uv);
@@ -475,8 +481,8 @@ void main()
 #endif
 
 #if TARGET_GL != GLES2
-#if DIV_POS_Z == 1
-	highp float w = 100000.0 / vtx_uv.z;
+#if SCALE_POS == 1
+	highp float w = 100000.0 * vtx_uv.z * gl_FragCoord.w;
 #else
 	highp float w = 100000.0 * vtx_uv.z;
 #endif
@@ -507,8 +513,8 @@ in highp vec3 vtx_uv;
 void main()
 {
 #if TARGET_GL != GLES2
-#if DIV_POS_Z == 1
-	highp float w = 100000.0 / vtx_uv.z;
+#if SCALE_POS == 1
+	highp float w = 100000.0 * vtx_uv.z * gl_FragCoord.w;
 #else
 	highp float w = 100000.0 * vtx_uv.z;
 #endif
@@ -853,7 +859,7 @@ PipelineShader *GetProgram(bool cp_AlphaTest, bool pp_InsideClipping,
 	rv <<= 1; rv |= trilinear;
 	rv <<= 2; rv |= palette;
 	rv <<= 1; rv |= naomi2;
-	rv <<= 1, rv |= !settings.platform.isNaomi2() && config::NativeDepthInterpolation;
+	rv <<= 1, rv |= !settings.platform.isNaomi2() && config::ScaleVertexPos;
 	rv <<= 1; rv |= dithering;
 	rv <<= 1; rv |= secAccum;
 
@@ -874,7 +880,7 @@ PipelineShader *GetProgram(bool cp_AlphaTest, bool pp_InsideClipping,
 		shader->trilinear = trilinear;
 		shader->palette = palette;
 		shader->naomi2 = naomi2;
-		shader->divPosZ = !settings.platform.isNaomi2() && config::NativeDepthInterpolation;
+		shader->scalePos = !settings.platform.isNaomi2() && config::ScaleVertexPos;
 		shader->dithering = dithering;
 		shader->secAccum = secAccum;
 		CompilePipelineShader(shader);
@@ -886,9 +892,9 @@ PipelineShader *GetProgram(bool cp_AlphaTest, bool pp_InsideClipping,
 class VertexSource : public OpenGlSource
 {
 public:
-	VertexSource(bool gouraud, bool divPosZ) : OpenGlSource() {
+	VertexSource(bool gouraud, bool scalePos) : OpenGlSource() {
 		addConstant("pp_Gouraud", gouraud);
-		addConstant("DIV_POS_Z", divPosZ);
+		addConstant("SCALE_POS", scalePos);
 
 		addSource(VertexCompatShader);
 		addSource(GouraudSource);
@@ -914,7 +920,7 @@ public:
 		addConstant("FogClamping", s->fog_clamping);
 		addConstant("pp_TriLinear", s->trilinear);
 		addConstant("pp_Palette", s->palette);
-		addConstant("DIV_POS_Z", s->divPosZ);
+		addConstant("SCALE_POS", s->scalePos);
 		addConstant("DITHERING", s->dithering);
 		addConstant("SECACCUM", s->secAccum);
 
@@ -930,7 +936,7 @@ bool CompilePipelineShader(PipelineShader* s)
 	if (s->naomi2)
 		vertexShader = N2VertexSource(s->pp_Gouraud, false, s->pp_Texture).generate();
 	else
-		vertexShader = VertexSource(s->pp_Gouraud, s->divPosZ).generate();
+		vertexShader = VertexSource(s->pp_Gouraud, s->scalePos).generate();
 	FragmentShaderSource fragmentSource(s);
 
 	s->program = gl_CompileAndLink(vertexShader.c_str(), fragmentSource.generate().c_str());
@@ -1006,11 +1012,11 @@ void glCreateModVolShaders()
 {
 	if (gl.modvol_shader.program != 0)
 		return;
-	VertexSource vertexShader(false, config::NativeDepthInterpolation);
+	VertexSource vertexShader(false, config::ScaleVertexPos);
 
 	OpenGlSource fragmentShader;
 	fragmentShader.addConstant("pp_Gouraud", 0)
-			.addConstant("DIV_POS_Z", config::NativeDepthInterpolation)
+			.addConstant("SCALE_POS", config::ScaleVertexPos)
 			.addSource(PixelCompatShader)
 			.addSource(GouraudSource)
 			.addSource(ModifierVolumeShader);
@@ -1023,7 +1029,7 @@ void glCreateModVolShaders()
 	if (gl.gl_major >= 3)
 	{
 		N2VertexSource n2vertexShader(false, true, false);
-		fragmentShader.setConstant("DIV_POS_Z", false);
+		fragmentShader.setConstant("SCALE_POS", false);
 		gl.n2ModVolShader.program = gl_CompileAndLink(n2vertexShader.generate().c_str(), fragmentShader.generate().c_str());
 		gl.n2ModVolShader.ndcMat = glGetUniformLocation(gl.n2ModVolShader.program, "ndcMat");
 		gl.n2ModVolShader.sp_ShaderColor = glGetUniformLocation(gl.n2ModVolShader.program, "sp_ShaderColor");

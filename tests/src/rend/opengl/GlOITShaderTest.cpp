@@ -51,11 +51,11 @@ TEST_F(OpenGLOITShaderTest, MainShader)
 		// secAccum
 		gl4GetProgram(true, true, true, true, false, 0, true,
 				0, false, true, false, true, 0, false, pass, true);
-		// div pos z
-		config::NativeDepthInterpolation = false;
+		// scale pos
+		config::ScaleVertexPos = false;
 		gl4GetProgram(true, true, true, true, false, 0, true,
 				0, false, true, false, true, 0, false, pass, false);
-		config::NativeDepthInterpolation = true;
+		config::ScaleVertexPos = true;
 		gl4GetProgram(true, true, true, true, false, 0, true,
 				0, false, true, false, true, 0, false, pass, false);
 		// 2 volumes
@@ -66,7 +66,7 @@ TEST_F(OpenGLOITShaderTest, MainShader)
 
 TEST_F(OpenGLOITShaderTest, ModVolShader)
 {
-	config::NativeDepthInterpolation = false;
+	config::ScaleVertexPos = false;
 	gl4CreateModVolShader();
 
 	glcache.DeleteProgram(gl4.modvol_shader.program);
@@ -74,7 +74,7 @@ TEST_F(OpenGLOITShaderTest, ModVolShader)
 	glcache.DeleteProgram(gl4.n2ModVolShader.program);
 	gl4.n2ModVolShader.program = 0;
 
-	config::NativeDepthInterpolation = true;
+	config::ScaleVertexPos = true;
 	gl4CreateModVolShader();
 
 	glcache.DeleteProgram(gl4.modvol_shader.program);

@@ -52,18 +52,18 @@ TEST_F(OpenGLShaderTest, MainShader)
 	// secAccum
 	GetProgram(true, true, true, true, false, 0, true,
 			0, true, false, true, false, 0, false, true, true);
-	// div pos z
-	config::NativeDepthInterpolation = false;
+	// scale pos
+	config::ScaleVertexPos = false;
 	GetProgram(true, true, true, true, false, 0, true,
 			0, true, false, true, false, 0, false, true, false);
-	config::NativeDepthInterpolation = true;
+	config::ScaleVertexPos = true;
 	GetProgram(true, true, true, true, false, 0, true,
 			0, true, false, true, false, 0, false, true, false);
 }
 
 TEST_F(OpenGLShaderTest, ModVolShader)
 {
-	config::NativeDepthInterpolation = false;
+	config::ScaleVertexPos = false;
 	glCreateModVolShaders();
 
 	glcache.DeleteProgram(gl.modvol_shader.program);
@@ -71,7 +71,7 @@ TEST_F(OpenGLShaderTest, ModVolShader)
 	glcache.DeleteProgram(gl.n2ModVolShader.program);
 	gl.n2ModVolShader.program = 0;
 
-	config::NativeDepthInterpolation = true;
+	config::ScaleVertexPos = true;
 	glCreateModVolShaders();
 
 	glcache.DeleteProgram(gl.modvol_shader.program);
