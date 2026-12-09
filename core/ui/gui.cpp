@@ -95,6 +95,7 @@ using LockGuard = std::lock_guard<std::recursive_mutex>;
 
 static Toast toast;
 static ThreadRunner uiThreadRunner;
+static void resetNotification();
 
 static void emuEventCallback(Event event, void *)
 {
@@ -465,6 +466,7 @@ void gui_open_settings()
 
 void gui_start_game(const std::string& path)
 {
+	resetNotification();
 	const LockGuard lock(guiMutex);
 	if (gui_state != GuiState::Main && gui_state != GuiState::Closed && gui_state != GuiState::Commands
 			&& gui_state != GuiState::Pause)
@@ -801,6 +803,13 @@ static std::string get_notification()
 	if (!osd_message.empty() && getTimeMs() >= osd_message_end)
 		osd_message.clear();
 	return osd_message;
+}
+
+static void resetNotification()
+{
+	toast.clear();
+	std::lock_guard<std::mutex> _(osd_message_mutex);
+	osd_message.clear();
 }
 
 static void drawPauseIcon()

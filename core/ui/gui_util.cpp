@@ -739,6 +739,10 @@ bool Toast::draw()
 	return true;
 }
 
+void Toast::clear() {
+	endTime = 0;
+}
+
 std::string middleEllipsis(const std::string& s, float width)
 {
 	float tw = ImGui::CalcTextSize(s.c_str()).x;

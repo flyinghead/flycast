@@ -317,6 +317,7 @@ class Toast
 public:
 	void show(const std::string& title, const std::string& message, u32 durationMs);
 	bool draw();
+	void clear();
 
 private:
 	static constexpr u64 START_ANIM_TIME = 500;
