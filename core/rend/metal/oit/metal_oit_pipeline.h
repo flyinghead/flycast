@@ -702,6 +702,7 @@ private:
 		h = (h << 1) | (sortTriangles ? 1 : 0);
 		h = (h << 4) | (gpuPalette & 0xF);
 		h = (h << 1) | (dithering ? 1 : 0);
+		h = (h << 1) | (u64)(!settings.platform.isNaomi2() && config::ScaleVertexPos);
 		if (pp != nullptr) {
 			h = (h << 1) | ((u64)pp->isNaomi2());
 			h = (h << 1) | ((u64)(pp->pcw.Gouraud == 1));
@@ -725,7 +726,8 @@ private:
 
 	u32 hashModVol(ModVolMode mode, int cullMode, bool naomi2) const
 	{
-		return ((u32)mode << 16) | ((u32)cullMode << 1) | (naomi2 ? 1 : 0);
+		return ((u32)mode << 16) | ((u32)cullMode << 1) | (naomi2 ? 1 : 0)
+				| ((u32)(!settings.platform.isNaomi2() && config::ScaleVertexPos) << 3);
 	}
 
 	MetalShaders   *shaderManager = nullptr;

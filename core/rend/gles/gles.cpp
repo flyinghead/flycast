@@ -1010,23 +1010,25 @@ bool CompilePipelineShader(PipelineShader* s)
 
 void glCreateModVolShaders()
 {
-	if (gl.modvol_shader.program != 0)
+	auto& shader = gl.modvol_shader;
+	glUpdateModVolScale(shader);
+	if (shader.program != 0)
 		return;
-	VertexSource vertexShader(false, config::ScaleVertexPos);
+	VertexSource vertexShader(false, shader.scalePos);
 
 	OpenGlSource fragmentShader;
 	fragmentShader.addConstant("pp_Gouraud", 0)
-			.addConstant("SCALE_POS", config::ScaleVertexPos)
+			.addConstant("SCALE_POS", shader.scalePos)
 			.addSource(PixelCompatShader)
 			.addSource(GouraudSource)
 			.addSource(ModifierVolumeShader);
 
-	gl.modvol_shader.program = gl_CompileAndLink(vertexShader.generate().c_str(), fragmentShader.generate().c_str());
-	gl.modvol_shader.ndcMat = glGetUniformLocation(gl.modvol_shader.program, "ndcMat");
-	gl.modvol_shader.sp_ShaderColor = glGetUniformLocation(gl.modvol_shader.program, "sp_ShaderColor");
-	gl.modvol_shader.depth_scale = glGetUniformLocation(gl.modvol_shader.program, "depth_scale");
+	shader.program = gl_CompileAndLink(vertexShader.generate().c_str(), fragmentShader.generate().c_str());
+	shader.ndcMat = glGetUniformLocation(shader.program, "ndcMat");
+	shader.sp_ShaderColor = glGetUniformLocation(shader.program, "sp_ShaderColor");
+	shader.depth_scale = glGetUniformLocation(shader.program, "depth_scale");
 
-	if (gl.gl_major >= 3)
+	if (gl.gl_major >= 3 && gl.n2ModVolShader.program == 0)
 	{
 		N2VertexSource n2vertexShader(false, true, false);
 		fragmentShader.setConstant("SCALE_POS", false);
@@ -1272,7 +1274,7 @@ bool OpenGLRenderer::renderFrame(int width, int height)
 	gl.rendContext->fog_clamp_min.getRGBAColor(ShaderUniforms.fog_clamp_min);
 	gl.rendContext->fog_clamp_max.getRGBAColor(ShaderUniforms.fog_clamp_max);
 	
-	if (config::ModifierVolumes)
+	if (config::ModifierVolumes || config::TranslucentPolygonDepthMask)
 	{
 		glCreateModVolShaders();
 		glcache.UseProgram(gl.modvol_shader.program);

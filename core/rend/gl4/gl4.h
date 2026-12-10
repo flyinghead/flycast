@@ -153,6 +153,7 @@ struct gl4_ctx
 	struct
 	{
 		GLuint program;
+		bool scalePos;
 
 		GLuint ndcMat;
 	} modvol_shader;

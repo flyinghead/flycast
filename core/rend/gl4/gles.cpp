@@ -639,17 +639,21 @@ static void gl4_term()
 
 void gl4CreateModVolShader()
 {
-	if (gl4.modvol_shader.program != 0)
+	auto& shader = gl4.modvol_shader;
+	glUpdateModVolScale(shader);
+	if (shader.program != 0)
 		return;
-	Vertex4Source vertexShader(false, config::ScaleVertexPos, false);
+	Vertex4Source vertexShader(false, shader.scalePos, false);
 	OpenGl4Source fragmentShader;
-	fragmentShader.addConstant("SCALE_POS", config::ScaleVertexPos)
+	fragmentShader.addConstant("SCALE_POS", shader.scalePos)
 		.addSource(ShaderHeader)
 		.addSource(ModifierVolumeShader);
 
-	gl4.modvol_shader.program = gl_CompileAndLink(vertexShader.generate().c_str(), fragmentShader.generate().c_str());
-	gl4.modvol_shader.ndcMat = glGetUniformLocation(gl4.modvol_shader.program, "ndcMat");
+	shader.program = gl_CompileAndLink(vertexShader.generate().c_str(), fragmentShader.generate().c_str());
+	shader.ndcMat = glGetUniformLocation(shader.program, "ndcMat");
 
+	if (gl4.n2ModVolShader.program != 0)
+		return;
 	N2Vertex4Source n2VertexShader;
 	n2VertexShader.setConstant("MODIFIER_VOLUME", true);
 	fragmentShader.setConstant("SCALE_POS", false);

@@ -313,19 +313,20 @@ static void compileFinalAndModVolShaders()
 			gl4CompilePipelineShader(&g_abuffer_final_shader[i], finalShader.generate().c_str(), vertexShader.generate().c_str());
 		}
 	}
-	if (g_abuffer_tr_modvol_shaders[0].program == 0)
+	for (int mode = 0; mode < ModeCount; mode++)
 	{
+		auto& shader = g_abuffer_tr_modvol_shaders[mode];
+		glUpdateModVolScale(shader);
+		if (shader.program != 0)
+			continue;
 		OpenGl4Source modVolShader;
 		modVolShader.addConstant("MAX_PIXELS_PER_FRAGMENT", maxLayers)
-			.addConstant("SCALE_POS", config::ScaleVertexPos)
+			.addConstant("SCALE_POS", shader.scalePos)
+			.addConstant("MV_MODE", mode)
 			.addSource(ShaderHeader)
 			.addSource(tr_modvol_shader_source);
-		for (int mode = 0; mode < ModeCount; mode++)
-		{
-			modVolShader.setConstant("MV_MODE", mode);
-			g_abuffer_tr_modvol_shaders[mode].pp_Gouraud = false;
-			gl4CompilePipelineShader(&g_abuffer_tr_modvol_shaders[mode], modVolShader.generate().c_str(), nullptr);
-		}
+		shader.pp_Gouraud = false;
+		gl4CompilePipelineShader(&shader, modVolShader.generate().c_str(), nullptr);
 	}
 }
 

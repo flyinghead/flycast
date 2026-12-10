@@ -617,8 +617,13 @@ const ComPtr<ID3D11VertexShader>& DX11Shaders::getMVVertexShader(bool naomi2)
 
 const ComPtr<ID3D11PixelShader>& DX11Shaders::getModVolShader()
 {
+	bool scalePos = !settings.platform.isNaomi2() && config::ScaleVertexPos;
+	auto& modVolShader = modVolShaders[scalePos];
 	if (!modVolShader)
+	{
+		PixelMacros[MacroScalePos].Definition = MacroValues[scalePos];
 		modVolShader = compilePS(PixelShader, "modifierVolume", PixelMacros);
+	}
 
 	return modVolShader;
 }
@@ -733,7 +738,8 @@ void DX11Shaders::term()
 	shaders.clear();
 	for (auto& shader : vertexShaders)
 		shader.reset();
-	modVolShader.reset();
+	for (auto& shader : modVolShaders)
+		shader.reset();
 	for (auto& shader : modVolVertexShaders)
 		shader.reset();
 	quadVertexShader.reset();
