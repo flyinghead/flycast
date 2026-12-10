@@ -305,35 +305,37 @@ static u16 bitswap16(u16 in, const u8* vec)
   return ret;
 }
 
-static u16 decrypt(u16 cipherText, u32 address, const u8 key)
+// The cipher is a bit permutation of the text, xor'ed with a bit permutation of the low 16 bits of the address,
+// followed by four s-boxes. Each step only depends on a 16-bit value.
+void AWCartridge::buildDecryptTables()
 {
-	u8 b0,b1,b2,b3;
-	u16 aux;
+	const u8 key = (u8)rombd_key;
 	const u8* pbox = permutation_table[key>>6];
 	const sbox_set* ss = &sboxes_table[(key>>4)&3];
-
 	const u8 text_swap_vec[] = {
 			pbox[15],pbox[14],pbox[13],pbox[12],pbox[11],pbox[10],pbox[9],pbox[8],
 			pbox[7],pbox[6],pbox[5],pbox[4],pbox[3],pbox[2],pbox[1],pbox[0] };
-	aux = bitswap16(cipherText, text_swap_vec);
 	const u8 addr_swap_vec[] = { 13,5,2, 14,10,9,4, 15,11,6,1, 12,8,7,3,0 };
-	aux = aux ^ bitswap16((u16)address, addr_swap_vec);
 
-	b0 = aux&0x1f;
-	b1 = (aux>>5)&0xf;
-	b2 = (aux>>9)&0xf;
-	b3 = aux>>13;
+	text_table.resize(0x10000);
+	address_table.resize(0x10000);
+	sbox_table.resize(0x10000);
+	for (u32 i = 0; i < 0x10000; i++)
+	{
+		text_table[i] = bitswap16(i, text_swap_vec);
+		address_table[i] = bitswap16(i, addr_swap_vec);
 
-	b0 = ss->S0[b0];
-	b1 = ss->S1[b1];
-	b2 = ss->S2[b2];
-	b3 = ss->S3[b3];
-
-	return ((b3<<13)|(b2<<9)|(b1<<5)|b0)^xor_table[key&0xf];
+		const u8 b0 = ss->S0[i & 0x1f];
+		const u8 b1 = ss->S1[(i >> 5) & 0xf];
+		const u8 b2 = ss->S2[(i >> 9) & 0xf];
+		const u8 b3 = ss->S3[i >> 13];
+		sbox_table[i] = ((b3<<13)|(b2<<9)|(b1<<5)|b0)^xor_table[key&0xf];
+	}
 }
 
 u16 AWCartridge::decrypt16(u32 address) {
-	return decrypt(((u16 *)RomPtr)[address % (RomSize / 2)], address, rombd_key);
+	const u16 cipherText = ((u16 *)RomPtr)[address % (RomSize / 2)];
+	return sbox_table[text_table[cipherText] ^ address_table[(u16)address]];
 }
 
 void AWCartridge::Init(LoadProgress *progress, std::vector<u8> *digest)
@@ -346,6 +348,7 @@ void AWCartridge::Init(LoadProgress *progress, std::vector<u8> *digest)
 void AWCartridge::SetKey(u32 key)
 {
 	rombd_key = key;
+	buildDecryptTables();
 }
 
 void AWCartridge::device_reset()

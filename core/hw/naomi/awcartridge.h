@@ -30,6 +30,7 @@ public:
 
 private:
 	void device_reset();
+	void buildDecryptTables();
 	u16 decrypt16(u32 address);
 	void recalc_dma_offset(int mode);
 
@@ -38,6 +39,9 @@ private:
 	u32 epr_offset, mpr_file_offset;
 	u16 mpr_record_index, mpr_first_file_index;
 	u16 decrypted_buf[16];
+	std::vector<u16> text_table;
+	std::vector<u16> address_table;
+	std::vector<u16> sbox_table;
 
 	u32 dma_offset, dma_limit;
 };
