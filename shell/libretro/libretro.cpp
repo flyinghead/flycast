@@ -1305,7 +1305,9 @@ void retro_run()
 
 	is_dupe = true;
 	try {
-		if (config::ThreadedRendering)
+		if (config::ThreadedRendering && config::VblankPacing)
+			is_dupe = !emu.render();
+		else if (config::ThreadedRendering)
 		{
 			// Render
 			for (int i = 0; i < 5 && is_dupe; i++)
