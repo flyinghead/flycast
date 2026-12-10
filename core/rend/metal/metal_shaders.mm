@@ -345,8 +345,8 @@ inline FragmentResult fs_impl(VertexOut in, constant FragmentShaderUniforms& uni
 {
 	float scale;
 	if (scale_pos) {
-		// position.w is equivalent to 1 / gl_FragCoord.w
-		scale = 1.0 / in.position.w;
+		// position.w is equivalent to gl_FragCoord.w
+		scale = in.position.w;
 	} else {
 		scale = 1.0;
 	}
@@ -691,7 +691,7 @@ fragment FragmentOut fs_main(VertexOut in [[stage_in]],
 
 	float w = 100000.0 * in.depth;
 	if (scale_pos) {
-		w /= in.position.w;
+		w *= in.position.w;
 	}
 
 	out.depth = log2(1.0 + max(w, -0.999999)) / 34.0;

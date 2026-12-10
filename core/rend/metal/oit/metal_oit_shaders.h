@@ -299,7 +299,7 @@ fragment void oit_tr_modvol_fragment(
 		&& in.position.y >= clip.clip_test.y && in.position.y <= clip.clip_test.w)
 		return;
 
-	const float frag_depth = modvolLogDepth(in.depth / (SCALE_POS ? in.position.w : 1.0));
+	const float frag_depth = modvolLogDepth(in.depth * (SCALE_POS ? in.position.w : 1.0));
 	const uint2 coords = uint2(in.position.xy);
 	uint idx = atomic_load_explicit(&abuffer_pointer[coords.x + coords.y * ub.viewportWidth],
 									memory_order_relaxed);
