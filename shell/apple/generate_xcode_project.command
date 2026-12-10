@@ -5,7 +5,7 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 cd "$script_dir/../../"
 
-MOLTENVK_TAG="v1.4.2-pre.973bb08"
+MOLTENVK_TAG="v1.4.2"
 MOLTENVK_ROOT="$PWD/build/deps/MoltenVK-${MOLTENVK_TAG}"
 
 moltenvk_root=""
@@ -79,7 +79,7 @@ find_molten_vk() {
 download_molten_vk() {
     local extract_tmp="$MOLTENVK_ROOT.tmp"
     local archive="$PWD/build/deps/MoltenVK-macos-${MOLTENVK_TAG}.tar"
-    local url="https://github.com/vkedwardli/MoltenVK/releases/download/${MOLTENVK_TAG}/MoltenVK-macos.tar"
+    local url="https://github.com/KhronosGroup/MoltenVK/releases/download/${MOLTENVK_TAG}/MoltenVK-macos.tar"
 
     mkdir -p "$(dirname "$archive")"
     curl -fL "$url" -o "$archive"
