@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-22 11:57+0100\n"
-"PO-Revision-Date: 2026-12-03 10:20\n"
+"PO-Revision-Date: 2026-12-11 15:00\n"
 "Last-Translator: \n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
@@ -1836,7 +1836,7 @@ msgstr "Crear configuración del juego"
 
 #: core/ui/settings_controls.cpp:712
 msgid "Reset..."
-msgstr "Reiniciando..."
+msgstr "Reestablecer..."
 
 #: core/ui/settings_controls.cpp:713 core/ui/settings_controls.cpp:717
 msgid "Confirm Reset"
