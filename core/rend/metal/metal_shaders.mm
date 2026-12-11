@@ -36,7 +36,7 @@ static const char VertexShaderSource[] = R"(
 using namespace metal;
 
 constant bool pp_gouraud [[function_constant(0)]];
-constant bool div_pos_z [[function_constant(1)]];
+constant bool scale_pos [[function_constant(1)]];
 constant bool pp_area1 [[function_constant(2)]];   // two-volume: use the second parameter set
 
 constant bool is_flat = pp_gouraud == 0;
@@ -86,11 +86,6 @@ vertex VertexOut vs_main(VertexIn in [[stage_in]], constant VertexShaderUniforms
 	const float4 v_offs = pp_area1 ? in.in_offs1 : in.in_offs;
 	const float2 v_uv = pp_area1 ? in.in_uv1 : in.in_uv;
 
-	if (div_pos_z) {
-		vpos /= vpos.z;
-		vpos.z = vpos.w;
-	}
-
 	VertexOut out = {};
 	if (is_flat) {
 		out.flat_vtx_base = v_base;
@@ -99,20 +94,23 @@ vertex VertexOut vs_main(VertexIn in [[stage_in]], constant VertexShaderUniforms
 		out.vtx_base = v_base;
 		out.vtx_offs = v_offs;
 	}
-	out.vtx_uv = float3(v_uv, vpos.z);
+	out.vtx_uv = float3(v_uv * vpos.z, vpos.z);
 
-	if (pp_gouraud && !div_pos_z) {
-		if (is_flat) {
-			out.flat_vtx_base *= vpos.z;
-			out.flat_vtx_offs *= vpos.z;
-		} else {
-			out.vtx_base *= vpos.z;
-			out.vtx_offs *= vpos.z;
-		}
+	if (pp_gouraud) {
+		out.vtx_base *= vpos.z;
+		out.vtx_offs *= vpos.z;
 	}
 
-	if (!div_pos_z) {
-		out.vtx_uv.xy *= vpos.z;
+	if (scale_pos) {
+		float s = 1.0 / max(1.0, max(abs(vpos.x), abs(vpos.y)));
+		vpos = float4(vpos.xy * s, 0.0, s);
+		out.vtx_uv *= s;
+		if (pp_gouraud) {
+			out.vtx_base *= s;
+			out.vtx_offs *= s;
+		}
+	}
+	else {
 		vpos.w = 1.0;
 		vpos.z = 0.0;
 	}
@@ -130,11 +128,6 @@ vertex VertexOutOIT vs_main_oit(VertexIn in [[stage_in]], constant VertexShaderU
 	const float4 v_offs = pp_area1 ? in.in_offs1 : in.in_offs;
 	const float2 v_uv = pp_area1 ? in.in_uv1 : in.in_uv;
 
-	if (div_pos_z) {
-		vpos /= vpos.z;
-		vpos.z = vpos.w;
-	}
-
 	VertexOutOIT out = {};
 	if (is_flat) {
 		out.flat_vtx_base = v_base;
@@ -143,20 +136,23 @@ vertex VertexOutOIT vs_main_oit(VertexIn in [[stage_in]], constant VertexShaderU
 		out.vtx_base = v_base;
 		out.vtx_offs = v_offs;
 	}
-	out.vtx_uv = float3(v_uv, vpos.z);
+	out.vtx_uv = float3(v_uv * vpos.z, vpos.z);
 
-	if (pp_gouraud && !div_pos_z) {
-		if (is_flat) {
-			out.flat_vtx_base *= vpos.z;
-			out.flat_vtx_offs *= vpos.z;
-		} else {
-			out.vtx_base *= vpos.z;
-			out.vtx_offs *= vpos.z;
-		}
+	if (pp_gouraud) {
+		out.vtx_base *= vpos.z;
+		out.vtx_offs *= vpos.z;
 	}
 
-	if (!div_pos_z) {
-		out.vtx_uv.xy *= vpos.z;
+	if (scale_pos) {
+		float s = 1.0 / max(1.0, max(abs(vpos.x), abs(vpos.y)));
+		vpos = float4(vpos.xy * s, 0.0, s);
+		out.vtx_uv *= s;
+		if (pp_gouraud) {
+			out.vtx_base *= s;
+			out.vtx_offs *= s;
+		}
+	}
+	else {
 		vpos.w = 1.0;
 		vpos.z = 0.0;
 	}
@@ -204,7 +200,7 @@ constant bool pp_bump_map [[function_constant(9)]];
 constant bool color_clamping [[function_constant(10)]];
 constant bool pp_trilinear [[function_constant(11)]];
 constant int pp_palette [[function_constant(12)]];
-constant bool div_pos_z [[function_constant(13)]];
+constant bool scale_pos [[function_constant(13)]];
 constant bool dithering [[function_constant(14)]];
 // When true, fs_main appends a fragment to the OIT per-pixel linked list
 // instead of writing the colour to the framebuffer.
@@ -279,13 +275,7 @@ struct FragmentResult
 float fog_mode2(float w, constant FragmentShaderUniforms& uniforms,
 				texture2d<float> fog_table, sampler fog_table_sampler)
 {
-	float z = 0.0;
-
-	if (div_pos_z) {
-		z = clamp(uniforms.sp_fog_density / w, 1.0, 255.9999);
-	} else {
-		z = clamp(uniforms.sp_fog_density * w, 1.0, 255.9999);
-	}
+	float z = clamp(uniforms.sp_fog_density * w, 1.0, 255.9999);
 
 	float exp = floor(log2(z));
 	float m = z * 16.0 / powr(2.0, exp) - 16.0;
@@ -315,20 +305,14 @@ float4 palette_pixel(texture2d<float> texture, sampler texture_sampler,
 					 texture2d<float> palette, sampler palette_sampler,
 					 float3 coords, constant PushBlock& push_constants)
 {
-	if (div_pos_z) {
-		return get_palette_entry(palette, palette_sampler, texture.sample(texture_sampler, coords.xy).r, push_constants);
-	} else {
 		return get_palette_entry(palette, palette_sampler, texture.sample(texture_sampler, float2(coords.xy / coords.z)).r, push_constants);
-	}
 }
 
 float4 palette_pixel_bilinear(texture2d<float> texture, sampler texture_sampler,
 							  texture2d<float> palette, sampler palette_sampler,
 							  float3 coords, constant PushBlock& push_constants)
 {
-	if (!div_pos_z) {
-		coords.xy /= coords.z;
-	}
+	coords.xy /= coords.z;
 
 	float2 tex_size = float2(texture.get_width(), texture.get_height());
 	float2 pix_coord = coords.xy * tex_size - 0.5; // Coordinates of top left pixel
@@ -359,13 +343,14 @@ inline FragmentResult fs_impl(VertexOut in, constant FragmentShaderUniforms& uni
 							  device atomic_uint* oit_head, constant OITViewportUniforms& oit_vp,
 							  float oit_opaque_depth)
 {
-	float w;
-
-	if (div_pos_z) {
-		w = 100000.0 / in.vtx_uv.z;
+	float scale;
+	if (scale_pos) {
+		// position.w is equivalent to gl_FragCoord.w
+		scale = in.position.w;
 	} else {
-		w = 100000.0 * in.vtx_uv.z;
+		scale = 1.0;
 	}
+	float w = 100000.0 * in.vtx_uv.z * scale;
 
 	float depth = log2(1.0 + max(w, -0.999999)) / 34.0;
 
@@ -402,7 +387,7 @@ inline FragmentResult fs_impl(VertexOut in, constant FragmentShaderUniforms& uni
 		offset = in.vtx_offs;
 	}
 
-	if (pp_gouraud && !div_pos_z) {
+	if (pp_gouraud) {
 		color /= in.vtx_uv.z;
 		offset /= in.vtx_uv.z;
 	}
@@ -412,18 +397,14 @@ inline FragmentResult fs_impl(VertexOut in, constant FragmentShaderUniforms& uni
 	}
 
 	if (pp_fog_ctrl == 3) {
-		color = float4(uniforms.sp_fog_col_ram.rgb, fog_mode2(in.vtx_uv.z, uniforms, fog_table, fog_table_sampler));
+		color = float4(uniforms.sp_fog_col_ram.rgb, fog_mode2(in.vtx_uv.z * scale, uniforms, fog_table, fog_table_sampler));
 	}
 
 	if (pp_texture) {
 		float4 tex_col;
 
 		if (pp_palette == 0) {
-			if (div_pos_z) {
-				tex_col = tex.sample(tex_sampler, in.vtx_uv.xy);
-			} else {
-				tex_col = tex.sample(tex_sampler, float2(in.vtx_uv.xy / in.vtx_uv.z));
-			}
+			tex_col = tex.sample(tex_sampler, float2(in.vtx_uv.xy / in.vtx_uv.z));
 		} else {
 			if (pp_palette == 1) {
 				tex_col = palette_pixel(tex, tex_sampler, palette, palette_sampler, in.vtx_uv, push_constants);
@@ -461,7 +442,7 @@ inline FragmentResult fs_impl(VertexOut in, constant FragmentShaderUniforms& uni
 	color = color_clamp(color, uniforms);
 
 	if (pp_fog_ctrl == 0) {
-		color.rgb = mix(color.rgb, uniforms.sp_fog_col_ram.rgb, fog_mode2(in.vtx_uv.z, uniforms, fog_table, fog_table_sampler));
+		color.rgb = mix(color.rgb, uniforms.sp_fog_col_ram.rgb, fog_mode2(in.vtx_uv.z * scale, uniforms, fog_table, fog_table_sampler));
 	}
 
 	if (pp_fog_ctrl == 1 && pp_offset && !pp_bump_map) {
@@ -644,7 +625,7 @@ static const char ModVolShaderSource[] = R"(
 
 using namespace metal;
 
-constant bool div_pos_z [[function_constant(0)]];
+constant bool scale_pos [[function_constant(0)]];
 
 struct VertexShaderUniforms
 {
@@ -682,12 +663,12 @@ vertex VertexOut vs_main(VertexIn in [[stage_in]], constant VertexShaderUniforms
 
 	VertexOut out = {};
 
-	if (div_pos_z) {
-		vpos /= vpos.z;
-		vpos.z = vpos.w;
-		out.depth = vpos.w;
+	out.depth = vpos.z;
+	if (scale_pos) {
+		float s = 1.0 / max(1.0, max(abs(vpos.x), abs(vpos.y)));
+		vpos = float4(vpos.xy * s, 0.0, s);
+		out.depth *= s;
 	} else {
-		out.depth = vpos.z;
 		vpos.w = 1.0;
 		vpos.z = 0.0;
 	}
@@ -708,12 +689,9 @@ fragment FragmentOut fs_main(VertexOut in [[stage_in]],
 		&& in.position.y >= push_constants.clip_test.y && in.position.y <= push_constants.clip_test.w)
 		discard_fragment();
 
-	float w;
-
-	if (div_pos_z) {
-		w = 100000.0 / in.depth;
-	} else {
-		w = 100000.0 * in.depth;
+	float w = 100000.0 * in.depth;
+	if (scale_pos) {
+		w *= in.position.w;
 	}
 
 	out.depth = log2(1.0 + max(w, -0.999999)) / 34.0;
@@ -894,13 +872,8 @@ void w_divide(thread float4& vpos, float4x4 ndc_mat, thread VertexOut& out)
 	vpos = float4(vpos.xy / vpos.w, 1.0 / vpos.w, 1.0);
 	vpos = ndc_mat * vpos;
 	if (pp_gouraud == 1) {
-		if (is_flat) {
-			out.flat_vtx_base *= vpos.z;
-			out.flat_vtx_offs *= vpos.z;
-		} else {
-			out.vtx_base *= vpos.z;
-			out.vtx_offs *= vpos.z;
-		}
+		out.vtx_base *= vpos.z;
+		out.vtx_offs *= vpos.z;
 	}
 	out.vtx_uv = float3(out.vtx_uv.xy * vpos.z, vpos.z);
 	vpos.w = 1.0;
@@ -912,13 +885,8 @@ void w_divide_oit(thread float4& vpos, float4x4 ndc_mat, thread VertexOutOIT& ou
 	vpos = float4(vpos.xy / vpos.w, 1.0 / vpos.w, 1.0);
 	vpos = ndc_mat * vpos;
 	if (pp_gouraud == 1) {
-		if (is_flat) {
-			out.flat_vtx_base *= vpos.z;
-			out.flat_vtx_offs *= vpos.z;
-		} else {
-			out.vtx_base *= vpos.z;
-			out.vtx_offs *= vpos.z;
-		}
+		out.vtx_base *= vpos.z;
+		out.vtx_offs *= vpos.z;
 	}
 	out.vtx_uv = float3(out.vtx_uv.xy * vpos.z, vpos.z);
 	vpos.w = 1.0;
@@ -1285,7 +1253,7 @@ id<MTLFunction> MetalShaders::compileShader(const MetalVertexShaderParams &param
 											   constantValues:constants
 														error:&error];
 	} else {
-		[constants setConstantValue:&params.divPosZ type:MTLDataTypeBool atIndex:1];
+		[constants setConstantValue:&params.scalePos type:MTLDataTypeBool atIndex:1];
 		[constants setConstantValue:&params.area1 type:MTLDataTypeBool atIndex:2];
 		function = [vertexShaderLibrary newFunctionWithName:[NSString stringWithUTF8String:entryPoint]
 											 constantValues:constants
@@ -1294,9 +1262,9 @@ id<MTLFunction> MetalShaders::compileShader(const MetalVertexShaderParams &param
 
 	if (!function) {
 		ERROR_LOG(RENDERER,
-				  "compileShader(vertex %s): %s (gouraud=%d naomi2=%d divPosZ=%d oitCollect=%d)",
+				  "compileShader(vertex %s): %s (gouraud=%d naomi2=%d scalePos=%d oitCollect=%d)",
 				  entryPoint, metalErrorString(error),
-				  params.gouraud, params.naomi2, params.divPosZ, params.oitCollect);
+				  params.gouraud, params.naomi2, params.scalePos, params.oitCollect);
 		return nil;
 	}
 
@@ -1317,7 +1285,7 @@ id<MTLFunction> MetalShaders::compileShader(const MetalFragmentShaderParams &par
 	[fragmentShaderConstants setConstantValue:&params.clamping type:MTLDataTypeBool atIndex:10];
 	[fragmentShaderConstants setConstantValue:&params.trilinear type:MTLDataTypeBool atIndex:11];
 	[fragmentShaderConstants setConstantValue:&params.palette type:MTLDataTypeInt atIndex:12];
-	[fragmentShaderConstants setConstantValue:&params.divPosZ type:MTLDataTypeBool atIndex:13];
+	[fragmentShaderConstants setConstantValue:&params.scalePos type:MTLDataTypeBool atIndex:13];
 	[fragmentShaderConstants setConstantValue:&params.dithering type:MTLDataTypeBool atIndex:14];
 	[fragmentShaderConstants setConstantValue:&params.oitMode type:MTLDataTypeBool atIndex:15];
 	[fragmentShaderConstants setConstantValue:&params.oitTileDepth type:MTLDataTypeBool atIndex:16];
@@ -1336,7 +1304,7 @@ id<MTLFunction> MetalShaders::compileShader(const MetalFragmentShaderParams &par
 }
 
 id<MTLFunction> MetalShaders::compileShader(const MetalModVolShaderParams &params) {
-	[modVolShaderConstants setConstantValue:&params.divPosZ type:MTLDataTypeBool atIndex:0];
+	[modVolShaderConstants setConstantValue:&params.scalePos type:MTLDataTypeBool atIndex:0];
 
 	NSError* error = nil;
 
@@ -1356,8 +1324,8 @@ id<MTLFunction> MetalShaders::compileShader(const MetalModVolShaderParams &param
 	return function;
 }
 
-id<MTLFunction> MetalShaders::compileShader(bool divPosZ) {
-	[modVolShaderConstants setConstantValue:&divPosZ type:MTLDataTypeBool atIndex:0];
+id<MTLFunction> MetalShaders::compileShader(bool scalePos) {
+	[modVolShaderConstants setConstantValue:&scalePos type:MTLDataTypeBool atIndex:0];
 
 	NSError* error = nil;
 

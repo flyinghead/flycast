@@ -27,13 +27,13 @@ TEST_F(VulkanOITShaderTest, VertexShader)
 	OITShaderManager::VertexShaderParams params {};
 	mgr.GetVertexShader(params);
 
-	params.divPosZ = true;
+	params.scalePos = true;
 	mgr.GetVertexShader(params);
 
 	params.gouraud = true;
 	mgr.GetVertexShader(params);
 
-	params.divPosZ = false;
+	params.scalePos = false;
 	mgr.GetVertexShader(params);
 
 	params.naomi2 = true;
@@ -59,7 +59,7 @@ TEST_F(VulkanOITShaderTest, FragmentShader)
 		params.insideClipTest = true;
 		mgr.GetFragmentShader(params);
 
-		params.divPosZ = true;
+		params.scalePos = true;
 		mgr.GetFragmentShader(params);
 
 		params.fog = 1;
@@ -93,10 +93,10 @@ TEST_F(VulkanOITShaderTest, ModVolVertexShader)
 	OITShaderManager::ModVolShaderParams params{};
 	mgr.GetModVolVertexShader(params);
 
-	params.divPosZ = true;
+	params.scalePos = true;
 	mgr.GetModVolVertexShader(params);
 
-	params.divPosZ = false;
+	params.scalePos = false;
 	params.naomi2 = true;
 	mgr.GetModVolVertexShader(params);
 }
@@ -115,7 +115,7 @@ TEST_F(VulkanOITShaderTest, TrModVolFragmentShader)
 	mgr.GetTrModVolShader(params);
 	params.mode = ModVolMode::Or;
 	mgr.GetTrModVolShader(params);
-	params.divPosZ = true;
+	params.scalePos = true;
 	mgr.GetTrModVolShader(params);
 	params.mode = ModVolMode::Inclusion;
 	mgr.GetTrModVolShader(params);

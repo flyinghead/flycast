@@ -206,7 +206,7 @@ private:
 		}
 		hash |= (pp->isp.ZWriteDis << 20) | (pp->isp.CullMode << 21) | ((autosort ? 6 : pp->isp.DepthMode) << 23);
 		hash |= ((u64)gpuPalette << 26) | ((u64)pass << 28) | ((u64)pp->isNaomi2() << 30);
-		hash |= (u64)(!settings.platform.isNaomi2() && config::NativeDepthInterpolation) << 31;
+		hash |= (u64)(!settings.platform.isNaomi2() && config::ScaleVertexPos) << 31;
 		hash |= (u64)(pp->tcw.PixelFmt == PixelBumpMap) << 32;
 		hash |= (u64)useBDA << 33;
 
@@ -214,7 +214,7 @@ private:
 	}
 	u32 hash(ModVolMode mode, int cullMode, bool naomi2, bool useBDA) const
 	{
-		return ((int)mode << 2) | cullMode | ((u32)naomi2 << 5) | ((u32)(!settings.platform.isNaomi2() && config::NativeDepthInterpolation) << 6) | ((u32)useBDA << 7);
+		return ((int)mode << 2) | cullMode | ((u32)naomi2 << 5) | ((u32)(!settings.platform.isNaomi2() && config::ScaleVertexPos) << 6) | ((u32)useBDA << 7);
 	}
 	u32 hash(bool dithering, bool useBDA) const
 	{

@@ -330,9 +330,9 @@ public:
 	}
 
 private:
-	id<MTLFunction> GetTrModVolFragmentFunction(ModVolMode mode, bool divPosZ)
+	id<MTLFunction> GetTrModVolFragmentFunction(ModVolMode mode, bool scalePos)
 	{
-		u32 key = ((u32)mode << 1) | (divPosZ ? 1u : 0u);
+		u32 key = ((u32)mode << 1) | (scalePos ? 1u : 0u);
 		const auto it = trModVolFragmentFns.find(key);
 		if (it != trModVolFragmentFns.end() && it->second != nil)
 			return it->second;
@@ -342,9 +342,9 @@ private:
 			return nil;
 		MTLFunctionConstantValues *constants = [[MTLFunctionConstantValues alloc] init];
 		int mvMode = (int)mode;
-		bool div   = divPosZ;
+		bool scale   = scalePos;
 		[constants setConstantValue:&mvMode type:MTLDataTypeInt atIndex:0];
-		[constants setConstantValue:&div type:MTLDataTypeBool atIndex:1];
+		[constants setConstantValue:&scale type:MTLDataTypeBool atIndex:1];
 		NSError *err = nil;
 		id<MTLFunction> fn = [oitLibrary newFunctionWithName:@"oit_tr_modvol_fragment"
 											  constantValues:constants
@@ -426,12 +426,12 @@ private:
 		[layout setStepFunction:MTLVertexStepFunctionPerVertex];
 		[desc setVertexDescriptor:vertexDesc];
 
-		bool divPosZ = !settings.platform.isNaomi2() && config::NativeDepthInterpolation;
+		bool scalePos = !settings.platform.isNaomi2() && config::ScaleVertexPos;
 
 		MetalVertexShaderParams vertParams = {};
 		vertParams.gouraud = pp.pcw.Gouraud == 1;
 		vertParams.naomi2  = pp.isNaomi2();
-		vertParams.divPosZ = divPosZ;
+		vertParams.scalePos = scalePos;
 		vertParams.oitCollect = true;
 		vertParams.area1 = area == 1;
 
@@ -451,7 +451,7 @@ private:
 								   && pp.tcw.MipMapped == 1;
 		fragParams.useAlpha       = pp.tsp.UseAlpha;
 		fragParams.palette        = gpuPalette;
-		fragParams.divPosZ        = divPosZ;
+		fragParams.scalePos       = scalePos;
 		fragParams.dithering      = dithering;
 		fragParams.oitMode        = true;
 		fragParams.oitTileDepth   = tileDepth;
@@ -546,12 +546,12 @@ private:
 		[layout setStepFunction:MTLVertexStepFunctionPerVertex];
 		[desc setVertexDescriptor:vertexDesc];
 
-		bool divPosZ = !settings.platform.isNaomi2() && config::NativeDepthInterpolation;
+		bool scalePos = !settings.platform.isNaomi2() && config::ScaleVertexPos;
 
 		MetalVertexShaderParams vertParams = {};
 		vertParams.gouraud = pp.pcw.Gouraud == 1;
 		vertParams.naomi2  = pp.isNaomi2();
-		vertParams.divPosZ = divPosZ;
+		vertParams.scalePos = scalePos;
 		vertParams.oitCollect = false;
 
 		MetalFragmentShaderParams fragParams = {};
@@ -570,7 +570,7 @@ private:
 								   && pp.tcw.MipMapped == 1;
 		fragParams.useAlpha       = pp.tsp.UseAlpha;
 		fragParams.palette        = gpuPalette;
-		fragParams.divPosZ        = divPosZ;
+		fragParams.scalePos       = scalePos;
 		fragParams.dithering      = dithering;
 		fragParams.oitMode        = false;
 
@@ -662,9 +662,9 @@ private:
 		[desc setDepthAttachmentPixelFormat:MTLPixelFormatDepth32Float_Stencil8];
 		[desc setStencilAttachmentPixelFormat:MTLPixelFormatDepth32Float_Stencil8];
 
-		bool divPosZ = !settings.platform.isNaomi2() && config::NativeDepthInterpolation;
-		MetalModVolShaderParams shaderParams { naomi2, divPosZ };
-		id<MTLFunction> fragmentFn = GetTrModVolFragmentFunction(mode, divPosZ);
+		bool scalePos = !settings.platform.isNaomi2() && config::ScaleVertexPos;
+		MetalModVolShaderParams shaderParams { naomi2, scalePos };
+		id<MTLFunction> fragmentFn = GetTrModVolFragmentFunction(mode, scalePos);
 		if (fragmentFn == nil)
 			return;
 		[desc setVertexFunction:shaderManager->GetModVolVertexShader(shaderParams)];
@@ -702,6 +702,7 @@ private:
 		h = (h << 1) | (sortTriangles ? 1 : 0);
 		h = (h << 4) | (gpuPalette & 0xF);
 		h = (h << 1) | (dithering ? 1 : 0);
+		h = (h << 1) | (u64)(!settings.platform.isNaomi2() && config::ScaleVertexPos);
 		if (pp != nullptr) {
 			h = (h << 1) | ((u64)pp->isNaomi2());
 			h = (h << 1) | ((u64)(pp->pcw.Gouraud == 1));
@@ -725,7 +726,8 @@ private:
 
 	u32 hashModVol(ModVolMode mode, int cullMode, bool naomi2) const
 	{
-		return ((u32)mode << 16) | ((u32)cullMode << 1) | (naomi2 ? 1 : 0);
+		return ((u32)mode << 16) | ((u32)cullMode << 1) | (naomi2 ? 1 : 0)
+				| ((u32)(!settings.platform.isNaomi2() && config::ScaleVertexPos) << 3);
 	}
 
 	MetalShaders   *shaderManager = nullptr;

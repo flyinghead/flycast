@@ -51,7 +51,7 @@ gl4PipelineShader *gl4GetProgram(bool cp_AlphaTest, bool pp_InsideClipping,
 	rv <<= 2; rv |= palette;
 	rv <<= 1; rv |= (int)naomi2;
 	rv <<= 2; rv |= (int)pass;
-	rv <<= 1; rv |= (int)(!settings.platform.isNaomi2() && config::NativeDepthInterpolation);
+	rv <<= 1; rv |= (int)(!settings.platform.isNaomi2() && config::ScaleVertexPos);
 	rv <<= 1; rv |= (int)secAccum;
 
 	gl4PipelineShader *shader = &gl4.shaders[rv];
@@ -72,7 +72,7 @@ gl4PipelineShader *gl4GetProgram(bool cp_AlphaTest, bool pp_InsideClipping,
 		shader->palette = palette;
 		shader->naomi2 = naomi2;
 		shader->pass = pass;
-		shader->divPosZ = !settings.platform.isNaomi2() && config::NativeDepthInterpolation;
+		shader->scalePos = !settings.platform.isNaomi2() && config::ScaleVertexPos;
 		shader->secAccum = secAccum;
 		gl4CompilePipelineShader(shader);
 	}

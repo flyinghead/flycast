@@ -263,7 +263,7 @@ fragment float4 oit_resolve_fragment(
 
 static const char kMetalOITTrModvolFragment[] = R"(
 constant int MV_MODE [[function_constant(0)]];
-constant bool DIV_POS_Z [[function_constant(1)]];
+constant bool SCALE_POS [[function_constant(1)]];
 
 struct ModVolVertexOut {
 	float depth;
@@ -272,7 +272,7 @@ struct ModVolVertexOut {
 
 inline float modvolLogDepth(float depth)
 {
-	float w = DIV_POS_Z ? (100000.0 / depth) : (100000.0 * depth);
+	float w = 100000.0 * depth;
 	return log2(1.0 + max(w, -0.999999)) / 34.0;
 }
 
@@ -299,7 +299,7 @@ fragment void oit_tr_modvol_fragment(
 		&& in.position.y >= clip.clip_test.y && in.position.y <= clip.clip_test.w)
 		return;
 
-	const float frag_depth = modvolLogDepth(in.depth);
+	const float frag_depth = modvolLogDepth(in.depth * (SCALE_POS ? in.position.w : 1.0));
 	const uint2 coords = uint2(in.position.xy);
 	uint idx = atomic_load_explicit(&abuffer_pointer[coords.x + coords.y * ub.viewportWidth],
 									memory_order_relaxed);

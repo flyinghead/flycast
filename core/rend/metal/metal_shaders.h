@@ -30,14 +30,14 @@ struct MetalVertexShaderParams
 {
 	bool gouraud;
 	bool naomi2;
-	bool divPosZ;
+	bool scalePos;
 	/// When true, vertex shader emits flat vtx_index for OIT collect (polyNumber + vertex_id).
 	bool oitCollect = false;
 	/// Two-volume polys: read the second parameter set (col1/spc1/uv1). The drawer
 	/// issues such a poly twice, once per set, gated by the modifier-volume stencil.
 	bool area1 = false;
 
-	u32 hash() { return (u32)gouraud | ((u32)naomi2 << 1) | ((u32)divPosZ << 2) | ((u32)oitCollect << 3) | ((u32)area1 << 4); }
+	u32 hash() { return (u32)gouraud | ((u32)naomi2 << 1) | ((u32)scalePos << 2) | ((u32)oitCollect << 3) | ((u32)area1 << 4); }
 };
 
 struct MetalFragmentShaderParams
@@ -55,7 +55,7 @@ struct MetalFragmentShaderParams
 	bool clamping;
 	bool trilinear;
 	int palette;
-	bool divPosZ;
+	bool scalePos;
 	bool dithering;
 	// When true, fs_main is specialised for the OIT collect pass (linked-list append).
 	bool oitMode = false;
@@ -73,7 +73,7 @@ struct MetalFragmentShaderParams
 			| ((u32)texture << 3) | ((u32)ignoreTexAlpha << 4) | (shaderInstr << 5)
 			| ((u32)offset << 7) | ((u32)fog << 8) | ((u32)gouraud << 10)
 			| ((u32)bumpmap << 11) | ((u32)clamping << 12) | ((u32)trilinear << 13)
-			| ((u32)palette << 14) | ((u32)divPosZ << 16) | ((u32)dithering << 17)
+			| ((u32)palette << 14) | ((u32)scalePos << 16) | ((u32)dithering << 17)
 			| ((u32)oitMode << 18) | ((u32)oitTileDepth << 19) | ((u32)earlyFragmentTests << 20);
 	}
 };
@@ -81,9 +81,9 @@ struct MetalFragmentShaderParams
 struct MetalModVolShaderParams
 {
 	bool naomi2;
-	bool divPosZ;
+	bool scalePos;
 
-	u32 hash() { return (u32)naomi2 | ((u32)divPosZ << 1); }
+	u32 hash() { return (u32)naomi2 | ((u32)scalePos << 1); }
 };
 
 // std140 alignment required
@@ -130,13 +130,13 @@ public:
 	id<MTLFunction> GetBlitFragmentShader() { return blitFragmentShader; }
 
 	id<MTLFunction> GetModVolVertexShader(const MetalModVolShaderParams& params) { return getShader(modVolVertexShaders, params); }
-	id<MTLFunction> GetModVolFragmentShader(bool divPosZ) {
-		auto modVolFragmentShader = modVolFragmentShaders.find(divPosZ);
+	id<MTLFunction> GetModVolFragmentShader(bool scalePos) {
+		auto modVolFragmentShader = modVolFragmentShaders.find(scalePos);
 		if (modVolFragmentShader != modVolFragmentShaders.end())
 			return modVolFragmentShader->second;
 
-		modVolFragmentShaders[divPosZ] = compileShader(divPosZ);
-		return modVolFragmentShaders[divPosZ];
+		modVolFragmentShaders[scalePos] = compileShader(scalePos);
+		return modVolFragmentShaders[scalePos];
 	}
 
 	id<MTLFunction> GetQuadVertexShader(bool rotate) {
@@ -206,7 +206,7 @@ private:
 	id<MTLFunction> compileShader(const MetalVertexShaderParams& params);
 	id<MTLFunction> compileShader(const MetalFragmentShaderParams& params);
 	id<MTLFunction> compileShader(const MetalModVolShaderParams& params);
-	id<MTLFunction> compileShader(bool divPosZ);
+	id<MTLFunction> compileShader(bool scalePos);
 	id<MTLFunction> compileQuadVertexShader(bool rotate);
 	id<MTLFunction> compileQuadFragmentShader(bool ignoreTexAlpha);
 

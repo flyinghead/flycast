@@ -55,26 +55,31 @@ layout (location = 6) flat out uint vtx_index;
 void main()
 {
 	vec4 vpos = uniformBuffer.ndcMat * in_pos;
-#if DIV_POS_Z == 1
-	vpos /= vpos.z;
-	vpos.z = vpos.w;
-#endif
 	vtx_base = in_base;
 	vtx_offs = in_offs;
-	vtx_uv = vec3(in_uv, vpos.z);
+	vtx_uv = vec3(in_uv * vpos.z, vpos.z);
 	vtx_base1 = in_base1;
 	vtx_offs1 = in_offs1;
-	vtx_uv1 = in_uv1;
-#if pp_Gouraud == 1 && DIV_POS_Z != 1
+	vtx_uv1 = in_uv1 * vpos.z;
+#if pp_Gouraud == 1
 	vtx_base *= vpos.z;
 	vtx_offs *= vpos.z;
 	vtx_base1 *= vpos.z;
 	vtx_offs1 *= vpos.z;
 #endif
 	vtx_index = uint(pushConstants.polyNumber) + uint(gl_VertexIndex);
-#if DIV_POS_Z != 1
-	vtx_uv.xy *= vpos.z;
-	vtx_uv1 *= vpos.z;
+#if SCALE_POS == 1
+	float s = 1.0 / max(1.0, max(abs(vpos.x), abs(vpos.y)));
+	vpos = vec4(vpos.xy * s, 0.0, s);
+	vtx_uv *= s;
+	vtx_uv1 *= s;
+	#if pp_Gouraud == 1
+		vtx_base *= s;
+		vtx_offs *= s;
+		vtx_base1 *= s;
+		vtx_offs1 *= s;
+	#endif
+#else
 	vpos.w = 1.0;
 	vpos.z = 0.0;
 #endif
@@ -215,7 +220,12 @@ layout (set = 0, binding = 2) uniform sampler2D fog_table;
 static const char OITFragmentShaderMain[] = R"(
 void main()
 {
-	setFragDepth(vtx_uv.z);
+	#if SCALE_POS == 1
+		#define fragDepth (vtx_uv.z * gl_FragCoord.w)
+	#else
+		#define fragDepth vtx_uv.z
+	#endif
+	setFragDepth(fragDepth);
 
 	#if PASS == PASS_OIT
 		// Manual depth testing
@@ -255,7 +265,7 @@ void main()
 			}
 		#endif
 	#endif
-	#if pp_Gouraud == 1 && DIV_POS_Z != 1
+	#if pp_Gouraud == 1
 		color /= vtx_uv.z;
 		offset /= vtx_uv.z;
 	#endif
@@ -266,26 +276,18 @@ void main()
 	#endif
 	#if pp_FogCtrl == 3 || pp_TwoVolumes == 1 // LUT Mode 2
 		IF (cur_fog_control == 3)
-			color = vec4(uniformBuffer.sp_FOG_COL_RAM.rgb, fog_mode2(vtx_uv.z));
+			color = vec4(uniformBuffer.sp_FOG_COL_RAM.rgb, fog_mode2(fragDepth));
 	#endif
 	#if pp_Texture==1
 	{
 		vec4 texcol;
 		#if pp_TwoVolumes == 1
 			if (area1)
-				#if DIV_POS_Z == 1
-					texcol = texture(tex1, vtx_uv1);
-				#else
-					texcol = textureProj(tex1, vec3(vtx_uv1, vtx_uv.z));
-				#endif
+				texcol = textureProj(tex1, vec3(vtx_uv1, vtx_uv.z));
 			else
 		#endif
 		#if pp_Palette == 0
-			#if DIV_POS_Z == 1
-				texcol = texture(tex0, vtx_uv.xy);
-			#else
-				texcol = textureProj(tex0, vtx_uv);
-			#endif
+			texcol = textureProj(tex0, vtx_uv);
 		#elif pp_Palette == 1
 				texcol = palettePixel(tex0, vtx_uv);
 		#else
@@ -346,7 +348,7 @@ void main()
 	#if pp_FogCtrl == 0 || pp_TwoVolumes == 1 // LUT
 		IF(cur_fog_control == 0)
 		{
-			color.rgb = mix(color.rgb, uniformBuffer.sp_FOG_COL_RAM.rgb, fog_mode2(vtx_uv.z)); 
+			color.rgb = mix(color.rgb, uniformBuffer.sp_FOG_COL_RAM.rgb, fog_mode2(fragDepth)); 
 		}
 	#endif
 	#if pp_Offset==1 && pp_BumpMap == 0 && (pp_FogCtrl == 1 || pp_TwoVolumes == 1)  // Per vertex
@@ -389,7 +391,11 @@ layout (location = 0) in highp float depth;
 
 void main()
 {
+#if SCALE_POS == 1
+	setFragDepth(depth * gl_FragCoord.w);
+#else
 	setFragDepth(depth);
+#endif
 }
 )";
 
@@ -583,7 +589,11 @@ layout (location = 0) in highp float depth;
 void main()
 {
 #if MV_MODE == MV_XOR || MV_MODE == MV_OR
-	setFragDepth(depth);
+	#if SCALE_POS == 1
+		setFragDepth(depth * gl_FragCoord.w);
+	#else
+		setFragDepth(depth);
+	#endif
 #endif
 	ivec2 coords = ivec2(gl_FragCoord.xy);
 	
@@ -740,7 +750,7 @@ vk::UniqueShaderModule OITShaderManager::compileShader(const VertexShaderParams&
 {
 	VulkanSource src;
 	src.addConstant("pp_Gouraud", (int)params.gouraud)
-		.addConstant("DIV_POS_Z", (int)params.divPosZ)
+		.addConstant("SCALE_POS", (int)params.scalePos)
 		.addSource(GouraudSource);
 	if (params.naomi2)
 		src.addConstant("pp_TwoVolumes", (int)params.twoVolume)
@@ -769,7 +779,7 @@ vk::UniqueShaderModule OITShaderManager::compileShader(const FragmentShaderParam
 		.addConstant("pp_BumpMap", (int)params.bumpmap)
 		.addConstant("ColorClamping", (int)params.clamping)
 		.addConstant("pp_Palette", params.palette)
-		.addConstant("DIV_POS_Z", (int)params.divPosZ)
+		.addConstant("SCALE_POS", (int)params.scalePos)
 		.addConstant("PASS", (int)params.pass)
 		.addConstant("USE_BDA", (int)params.useBDA)
 		.addSource(GouraudSource)
@@ -810,14 +820,14 @@ vk::UniqueShaderModule OITShaderManager::compileShader(const ModVolShaderParams&
 	if (params.naomi2)
 		src.addSource(N2ModVolVertexShaderSource);
 	else
-		src.addConstant("DIV_POS_Z", (int)params.divPosZ)
+		src.addConstant("SCALE_POS", (int)params.scalePos)
 			.addSource(ModVolVertexShaderSource);
 	return ShaderCompiler::Compile(vk::ShaderStageFlagBits::eVertex, src.generate());
 }
-vk::UniqueShaderModule OITShaderManager::compileModVolFragmentShader(bool divPosZ)
+vk::UniqueShaderModule OITShaderManager::compileModVolFragmentShader(bool scalePos)
 {
 	VulkanSource src;
-	src.addConstant("DIV_POS_Z", (int)divPosZ)
+	src.addConstant("SCALE_POS", (int)scalePos)
 		.addSource(OITShaderHeader)
 		.addSource(OITModifierVolumeShader);
 	return ShaderCompiler::Compile(vk::ShaderStageFlagBits::eFragment, src.generate());
@@ -827,7 +837,7 @@ vk::UniqueShaderModule OITShaderManager::compileShader(const TrModVolShaderParam
 	VulkanSource src;
 	src.addConstant("MAX_PIXELS_PER_FRAGMENT", maxLayers)
 		.addConstant("MV_MODE", (int)params.mode)
-		.addConstant("DIV_POS_Z", (int)params.divPosZ)
+		.addConstant("SCALE_POS", (int)params.scalePos)
 		.addConstant("USE_BDA", (int)params.useBDA)
 		.addSource(OITShaderHeader)
 		.addSource(OITTranslucentModvolShaderSource);

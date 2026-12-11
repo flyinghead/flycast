@@ -73,30 +73,32 @@ VertexOut main(in VertexIn vin)
 {
 	VertexOut vo;
 	vo.pos = mul(transMatrix, float4(vin.pos.xyz, 1.f));
-#if DIV_POS_Z == 1
-	vo.pos /= vo.pos.z;
-	vo.pos.z = vo.pos.w;
-#endif
 	vo.col = vin.col;
 	vo.spec = vin.spec;
 	vo.col1 = vin.col1;
 	vo.spec1 = vin.spec1;
-#if pp_Gouraud == 1 && DIV_POS_Z != 1
+#if pp_Gouraud == 1
 	vo.col *= vo.pos.z;
 	vo.spec *= vo.pos.z;
 	vo.col1 *= vo.pos.z;
 	vo.spec1 *= vo.pos.z;
 #endif
-	vo.uv.xyz = float3(vin.uv, 0.f);
-	vo.uv1 = vin.uv1;
+	vo.uv = float4(vin.uv * vo.pos.z, 0.f, vo.pos.z);
+	vo.uv1 = vin.uv1 * vo.pos.z;
 	vo.index = uint(polyNumber) + vin.vertexId;
 
-#if DIV_POS_Z == 1
-	vo.uv.w = vo.pos.w;
+#if SCALE_POS == 1
+	float s = 1.f / max(1.f, max(abs(vo.pos.x), abs(vo.pos.y)));
+	vo.pos = float4(vo.pos.xy * s, 0.f, s);
+	vo.uv *= s;
+	vo.uv1 *= s;
+	#if pp_Gouraud == 1
+		vo.col *= s;
+		vo.spec *= s;
+		vo.col1 *= s;
+		vo.spec1 *= s;
+	#endif
 #else
-	vo.uv.xy *= vo.pos.z;
-	vo.uv.w = vo.pos.z;
-	vo.uv1 *= vo.pos.z;
 	vo.pos.w = 1.f;
 	vo.pos.z = 0.f;
 #endif
@@ -143,11 +145,7 @@ struct Pixel {
 
 float getFragDepth(float z)
 {
-#if DIV_POS_Z == 1
-	float w = 100000.0 / z;
-#else
 	float w = 100000.0 * z;
-#endif
 	return log2(1.0 + max(w, -0.999999f)) / 34.0;
 }
 
@@ -344,8 +342,14 @@ PSO main(in VertexIn inpix)
 			&& inpix.pos.y >= clipTest.y && inpix.pos.y <= clipTest.w)
 		discard;
 #endif
+#if SCALE_POS == 1
+	// SV_POSITION.w and gl_FragCoord.w are reciprocals of each other
+	float scale = 1.f / inpix.pos.w;
+#else
+	float scale = 1.f;
+#endif
 	PSO pso;
-	pso.z = getFragDepth(inpix.uv.w);
+	pso.z = getFragDepth(inpix.uv.w * scale);
 	#if PASS == PASS_OIT
 		// Manual depth testing
 		float frontDepth = depthTexture[uint2(inpix.pos.xy)].r;
@@ -378,7 +382,7 @@ PSO main(in VertexIn inpix)
 			}
 		#endif
 	#endif
-	#if pp_Gouraud == 1 && DIV_POS_Z != 1
+	#if pp_Gouraud == 1
 		color /= inpix.uv.w;
 		specular /= inpix.uv.w;
 	#endif
@@ -388,7 +392,7 @@ PSO main(in VertexIn inpix)
 	#endif
 	#if pp_FogCtrl == 3 || pp_TwoVolumes == 1 // LUT Mode 2
 		IF (cur_fog_control == 3)
-			color = float4(FOG_COL_RAM.rgb, fog_mode2(inpix.uv.w));
+			color = float4(FOG_COL_RAM.rgb, fog_mode2(inpix.uv.w * scale));
 	#endif
 	#if pp_Texture==1
 	{
@@ -399,9 +403,7 @@ PSO main(in VertexIn inpix)
 			else
 		#endif
 				uv = inpix.uv.xy;
-		#if DIV_POS_Z != 1
-			uv /= inpix.uv.w;
-		#endif
+		uv /= inpix.uv.w;
 
 		float4 texcol;
 		#if pp_TwoVolumes == 1
@@ -460,7 +462,7 @@ PSO main(in VertexIn inpix)
 	
 	#if pp_FogCtrl == 0 || pp_TwoVolumes == 1 // LUT
 		IF(cur_fog_control == 0)
-			color.rgb = lerp(color.rgb, FOG_COL_RAM.rgb, fog_mode2(inpix.uv.w)); 
+			color.rgb = lerp(color.rgb, FOG_COL_RAM.rgb, fog_mode2(inpix.uv.w * scale)); 
 	#endif
 	#if pp_Offset == 1 && pp_BumpMap == 0 && (pp_FogCtrl == 1 || pp_TwoVolumes == 1)  // Per vertex
 		IF(cur_fog_control == 1)
@@ -507,7 +509,11 @@ struct MVPixel
 
 float modifierVolume(in MVPixel inpix) : SV_Depth
 {
+#if SCALE_POS == 1
+	return getFragDepth(inpix.uv.w / inpix.pos.w);
+#else
 	return getFragDepth(inpix.uv.w);
+#endif
 }
 )";
 
@@ -713,7 +719,11 @@ void main(in MVPixel inpix)
 {
 	uint2 coords = uint2(inpix.pos.xy);
 #if MV_MODE == MV_XOR || MV_MODE == MV_OR
+#if SCALE_POS == 1
+	float depth = getFragDepth(inpix.uv.w / inpix.pos.w);
+#else
 	float depth = getFragDepth(inpix.uv.w);
+#endif
 #endif
 	
 	uint idx = abufferPointers[coords];
@@ -775,7 +785,7 @@ const char * const MacroValues[] { "0", "1", "2", "3" };
 enum VertexMacroEnum {
 	MacroGouraud,
 	MacroTwoVolumes,
-	MacroDivPosZ,
+	MacroScalePos,
 	MacroPositionOnly,
 	MacroLightOn,
 	MacroModifierVolume,
@@ -785,7 +795,7 @@ static D3D_SHADER_MACRO VertexMacros[]
 {
 	{ "pp_Gouraud", "1" },
 	{ "pp_TwoVolumes", "0" },
-	{ "DIV_POS_Z", "0" },
+	{ "SCALE_POS", "0" },
 	{ "POSITION_ONLY", "0" },
 	{ "LIGHT_ON", "1" },
 	{ "MODIFIER_VOLUME", "0" },
@@ -812,7 +822,7 @@ static D3D_SHADER_MACRO PixelMacros[]
 {
 	{ "pp_Gouraud", "1" },
 	{ "pp_TwoVolumes", "0" },
-	{ "DIV_POS_Z", "0" },
+	{ "SCALE_POS", "0" },
 	{ "pp_Texture", "0" },
 	{ "pp_UseAlpha", "0" },
 	{ "pp_IgnoreTexA", "0" },
@@ -834,7 +844,7 @@ const ComPtr<ID3D11PixelShader>& DX11OITShaders::getShader(bool pp_Texture, bool
 		int palette, bool gouraud, bool alphaTest, bool clipInside, bool twoVolumes,
 		bool secAccum, Pass pass)
 {
-	bool divPosZ = !settings.platform.isNaomi2() && config::NativeDepthInterpolation;
+	bool scalePos = !settings.platform.isNaomi2() && config::ScaleVertexPos;
 	const u32 hash = (int)pp_Texture
 			| ((int)pp_UseAlpha << 1)
 			| ((int)pp_IgnoreTexA << 2)
@@ -849,7 +859,7 @@ const ComPtr<ID3D11PixelShader>& DX11OITShaders::getShader(bool pp_Texture, bool
 			| ((int)clipInside << 14)
 			| ((int)twoVolumes << 15)
 			| ((int)pass << 16)
-			| ((int)divPosZ << 18)
+			| ((int)scalePos << 18)
 			| ((int)secAccum << 19);
 	auto& shader = shaders[hash];
 	if (shader == nullptr)
@@ -870,7 +880,7 @@ const ComPtr<ID3D11PixelShader>& DX11OITShaders::getShader(bool pp_Texture, bool
 		PixelMacros[MacroAlphaTest].Definition = MacroValues[alphaTest];
 		PixelMacros[MacroClipInside].Definition = MacroValues[clipInside];
 		PixelMacros[MacroTwoVolumes].Definition = MacroValues[twoVolumes];
-		PixelMacros[MacroDivPosZ].Definition = MacroValues[divPosZ];
+		PixelMacros[MacroScalePos].Definition = MacroValues[scalePos];
 		PixelMacros[MacroPass].Definition = MacroValues[pass];
 		PixelMacros[MacroSecAccum].Definition = MacroValues[secAccum];
 
@@ -882,25 +892,25 @@ const ComPtr<ID3D11PixelShader>& DX11OITShaders::getShader(bool pp_Texture, bool
 
 const ComPtr<ID3D11VertexShader>& DX11OITShaders::getVertexShader(bool gouraud, bool naomi2, bool positionOnly, bool lightOn, bool twoVolumes)
 {
-	bool divPosZ = !settings.platform.isNaomi2() && config::NativeDepthInterpolation;
+	bool scalePos = !settings.platform.isNaomi2() && config::ScaleVertexPos;
 	const u32 hash = (int)gouraud
 			| ((int)naomi2 << 1)
 			| ((int)positionOnly << 2)
 			| ((int)lightOn << 3)
 			| ((int)twoVolumes << 4)
-			| ((int)divPosZ << 5);
+			| ((int)scalePos << 5);
 	auto& shader = vertexShaders[hash];
 	if (shader == nullptr)
 	{
 		VertexMacros[MacroGouraud].Definition = MacroValues[gouraud];
 		if (!naomi2)
 		{
-			VertexMacros[MacroDivPosZ].Definition = MacroValues[divPosZ];
+			VertexMacros[MacroScalePos].Definition = MacroValues[scalePos];
 			shader = compileVS(VertexShader, "main", VertexMacros);
 		}
 		else
 		{
-			VertexMacros[MacroDivPosZ].Definition = MacroValues[false];
+			VertexMacros[MacroScalePos].Definition = MacroValues[false];
 			VertexMacros[MacroPositionOnly].Definition = MacroValues[positionOnly];
 			VertexMacros[MacroTwoVolumes].Definition = MacroValues[twoVolumes];
 			VertexMacros[MacroLightOn].Definition = MacroValues[lightOn];
@@ -917,13 +927,13 @@ const ComPtr<ID3D11VertexShader>& DX11OITShaders::getVertexShader(bool gouraud, 
 
 const ComPtr<ID3D11VertexShader>& DX11OITShaders::getMVVertexShader(bool naomi2)
 {
-	bool divPosZ = !settings.platform.isNaomi2() && config::NativeDepthInterpolation;
-	auto& mvVertexShader = modVolVertexShaders[(int)naomi2 | ((int)divPosZ << 1)];
+	bool scalePos = !settings.platform.isNaomi2() && config::ScaleVertexPos;
+	auto& mvVertexShader = modVolVertexShaders[(int)naomi2 | ((int)scalePos << 1)];
 	if (!mvVertexShader)
 	{
 		if (!naomi2)
 		{
-			VertexMacros[MacroDivPosZ].Definition = MacroValues[divPosZ];
+			VertexMacros[MacroScalePos].Definition = MacroValues[scalePos];
 			mvVertexShader = compileVS(ModVolVertexShader, "main", VertexMacros);
 		}
 		else
@@ -942,11 +952,11 @@ const ComPtr<ID3D11VertexShader>& DX11OITShaders::getMVVertexShader(bool naomi2)
 
 const ComPtr<ID3D11PixelShader>& DX11OITShaders::getModVolShader()
 {
-	bool divPosZ = !settings.platform.isNaomi2() && config::NativeDepthInterpolation;
-	auto& modVolShader = modVolShaders[divPosZ];
+	bool scalePos = !settings.platform.isNaomi2() && config::ScaleVertexPos;
+	auto& modVolShader = modVolShaders[scalePos];
 	if (!modVolShader)
 	{
-		PixelMacros[MacroDivPosZ].Definition = MacroValues[divPosZ];
+		PixelMacros[MacroScalePos].Definition = MacroValues[scalePos];
 		modVolShader = compilePS(PixelShader, "modifierVolume", PixelMacros);
 	}
 
@@ -994,8 +1004,8 @@ const ComPtr<ID3D11VertexShader>& DX11OITShaders::getFinalVertexShader()
 const ComPtr<ID3D11PixelShader>& DX11OITShaders::getTrModVolShader(int type)
 {
 	checkMaxLayers();
-	bool divPosZ = !settings.platform.isNaomi2() && config::NativeDepthInterpolation;
-	ComPtr<ID3D11PixelShader>& shader = trModVolShaders[type | ((int)divPosZ << 3)];
+	bool scalePos = !settings.platform.isNaomi2() && config::ScaleVertexPos;
+	ComPtr<ID3D11PixelShader>& shader = trModVolShaders[type | ((int)scalePos << 3)];
 	if (!shader)
 	{
 		const std::string maxLayers{ std::to_string(this->maxLayers) };
@@ -1003,7 +1013,7 @@ const ComPtr<ID3D11PixelShader>& DX11OITShaders::getTrModVolShader(int type)
 		{
 			{ "MV_MODE", MacroValues[type] },
 			{ "MAX_PIXELS_PER_FRAGMENT", maxLayers.c_str() },
-			{ "DIV_POS_Z", MacroValues[divPosZ] },
+			{ "SCALE_POS", MacroValues[scalePos] },
 			{ }
 		};
 		shader = compilePS(OITTranslucentModvolShaderSource, "main", macros);

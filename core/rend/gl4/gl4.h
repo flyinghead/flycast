@@ -132,7 +132,7 @@ struct gl4PipelineShader
 	bool fog_clamping;
 	int palette;
 	bool naomi2;
-	bool divPosZ;
+	bool scalePos;
 	bool secAccum;
 };
 
@@ -153,6 +153,7 @@ struct gl4_ctx
 	struct
 	{
 		GLuint program;
+		bool scalePos;
 
 		GLuint ndcMat;
 	} modvol_shader;

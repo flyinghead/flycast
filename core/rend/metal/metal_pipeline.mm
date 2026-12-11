@@ -89,9 +89,9 @@ void MetalPipelineManager::CreateModVolPipeline(ModVolMode mode, bool naomi2) {
 	[descriptor setDepthAttachmentPixelFormat:MTLPixelFormatDepth32Float_Stencil8];
 	[descriptor setStencilAttachmentPixelFormat:MTLPixelFormatDepth32Float_Stencil8];
 
-	MetalModVolShaderParams shaderParams { naomi2, !settings.platform.isNaomi2() && config::NativeDepthInterpolation };
+	MetalModVolShaderParams shaderParams { naomi2, !settings.platform.isNaomi2() && config::ScaleVertexPos };
 	[descriptor setVertexFunction:shaderManager->GetModVolVertexShader(shaderParams)];
-	[descriptor setFragmentFunction:shaderManager->GetModVolFragmentShader(!settings.platform.isNaomi2() && config::NativeDepthInterpolation)];
+	[descriptor setFragmentFunction:shaderManager->GetModVolFragmentShader(!settings.platform.isNaomi2() && config::ScaleVertexPos)];
 	if (descriptor.vertexFunction == nil || descriptor.fragmentFunction == nil) {
 		ERROR_LOG(RENDERER, "CreateModVolPipeline: shader compile failed");
 		return;
@@ -138,9 +138,9 @@ void MetalPipelineManager::CreateDepthPassPipeline(bool naomi2)
 	[descriptor setDepthAttachmentPixelFormat:MTLPixelFormatDepth32Float_Stencil8];
 	[descriptor setStencilAttachmentPixelFormat:MTLPixelFormatDepth32Float_Stencil8];
 
-	MetalModVolShaderParams shaderParams { naomi2, !settings.platform.isNaomi2() && config::NativeDepthInterpolation };
+	MetalModVolShaderParams shaderParams { naomi2, !settings.platform.isNaomi2() && config::ScaleVertexPos };
 	[descriptor setVertexFunction:shaderManager->GetModVolVertexShader(shaderParams)];
-	[descriptor setFragmentFunction:shaderManager->GetModVolFragmentShader(!settings.platform.isNaomi2() && config::NativeDepthInterpolation)];;
+	[descriptor setFragmentFunction:shaderManager->GetModVolFragmentShader(!settings.platform.isNaomi2() && config::ScaleVertexPos)];;
 	if (descriptor.vertexFunction == nil || descriptor.fragmentFunction == nil) {
 		ERROR_LOG(RENDERER, "CreateDepthPassPipeline: shader compile failed");
 		return;
@@ -184,12 +184,12 @@ void MetalPipelineManager::CreatePipeline(u32 listType, bool sortTriangles, cons
 	[descriptor setDepthAttachmentPixelFormat:MTLPixelFormatDepth32Float_Stencil8];
 	[descriptor setStencilAttachmentPixelFormat:MTLPixelFormatDepth32Float_Stencil8];
 
-	bool divPosZ = !settings.platform.isNaomi2() && config::NativeDepthInterpolation;
+	bool scalePos = !settings.platform.isNaomi2() && config::ScaleVertexPos;
 
 	MetalVertexShaderParams vertParams = {};
 	vertParams.gouraud = pp.pcw.Gouraud == 1;
 	vertParams.naomi2 = pp.isNaomi2();
-	vertParams.divPosZ = divPosZ;
+	vertParams.scalePos = scalePos;
 	vertParams.area1 = area1;
 
 	MetalFragmentShaderParams fragParams = {};
@@ -206,7 +206,7 @@ void MetalPipelineManager::CreatePipeline(u32 listType, bool sortTriangles, cons
 	fragParams.trilinear = pp.pcw.Texture && pp.tsp.FilterMode > 1 && listType != ListType_Punch_Through && pp.tcw.MipMapped == 1;
 	fragParams.useAlpha = pp.tsp.UseAlpha;
 	fragParams.palette = gpuPalette;
-	fragParams.divPosZ = divPosZ;
+	fragParams.scalePos = scalePos;
 	fragParams.dithering = dithering;
 	fragParams.oitTileDepth = oitTileDepth && writesDepth;
 

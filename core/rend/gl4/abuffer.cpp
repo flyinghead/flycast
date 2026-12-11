@@ -54,7 +54,6 @@ out vec4 FragColor;
 
 uint pixel_list[MAX_PIXELS_PER_FRAGMENT];
 
-
 int fillAndSortFragmentArray(ivec2 coords)
 {
 	uint idx = imageLoad(abufferPointerImg, coords).x;
@@ -233,7 +232,11 @@ in vec3 vtx_uv;
 void main(void)
 {
 #if MV_MODE == MV_XOR || MV_MODE == MV_OR
+  #if SCALE_POS == 1
+	setFragDepth(vtx_uv.z * gl_FragCoord.w);
+  #else
 	setFragDepth(vtx_uv.z);
+  #endif
 #endif
 	ivec2 coords = ivec2(gl_FragCoord.xy);
 	
@@ -304,25 +307,26 @@ static void compileFinalAndModVolShaders()
 			OpenGl4Source finalShader;
 			finalShader.addConstant("MAX_PIXELS_PER_FRAGMENT", maxLayers)
 					.addConstant("DITHERING", i)
-					.addConstant("DIV_POS_Z", 0)
+					.addConstant("SCALE_POS", 0)
 					.addSource(ShaderHeader)
 					.addSource(final_shader_source);
 			gl4CompilePipelineShader(&g_abuffer_final_shader[i], finalShader.generate().c_str(), vertexShader.generate().c_str());
 		}
 	}
-	if (g_abuffer_tr_modvol_shaders[0].program == 0)
+	for (int mode = 0; mode < ModeCount; mode++)
 	{
+		auto& shader = g_abuffer_tr_modvol_shaders[mode];
+		glUpdateModVolScale(shader);
+		if (shader.program != 0)
+			continue;
 		OpenGl4Source modVolShader;
 		modVolShader.addConstant("MAX_PIXELS_PER_FRAGMENT", maxLayers)
-			.addConstant("DIV_POS_Z", config::NativeDepthInterpolation)
+			.addConstant("SCALE_POS", shader.scalePos)
+			.addConstant("MV_MODE", mode)
 			.addSource(ShaderHeader)
 			.addSource(tr_modvol_shader_source);
-		for (int mode = 0; mode < ModeCount; mode++)
-		{
-			modVolShader.setConstant("MV_MODE", mode);
-			g_abuffer_tr_modvol_shaders[mode].pp_Gouraud = false;
-			gl4CompilePipelineShader(&g_abuffer_tr_modvol_shaders[mode], modVolShader.generate().c_str(), nullptr);
-		}
+		shader.pp_Gouraud = false;
+		gl4CompilePipelineShader(&shader, modVolShader.generate().c_str(), nullptr);
 	}
 }
 
@@ -385,7 +389,7 @@ void initABuffer()
 		OpenGl4Source vertexShader;
 		vertexShader.addSource(VertexShaderSource);
 		OpenGl4Source clearShader;
-		clearShader.addConstant("DIV_POS_Z", 0)
+		clearShader.addConstant("SCALE_POS", 0)
 				.addSource(ShaderHeader)
 				.addSource(clear_shader_source);
 		gl4CompilePipelineShader(&g_abuffer_clear_shader, clearShader.generate().c_str(), vertexShader.generate().c_str());
