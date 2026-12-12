@@ -4,6 +4,7 @@
 
 #include <windows.h>
 #include "dynlink.h"
+#include <cassert>
 
 namespace virtmem
 {
@@ -18,7 +19,7 @@ bool region_lock(void *start, size_t len)
 	DWORD old;
 	if (!VirtualProtect(start, len, PAGE_READONLY, &old)) {
 		ERROR_LOG(VMEM, "VirtualProtect(%p, %x, RO) failed: %d", start, (u32)len, GetLastError());
-		die("VirtualProtect(ro) failed");
+		return false;
 	}
 	return true;
 }
@@ -28,7 +29,7 @@ bool region_unlock(void *start, size_t len)
 	DWORD old;
 	if (!VirtualProtect(start, len, PAGE_READWRITE, &old)) {
 		ERROR_LOG(VMEM, "VirtualProtect(%p, %x, RW) failed: %d", start, (u32)len, GetLastError());
-		die("VirtualProtect(rw) failed");
+		return false;
 	}
 	return true;
 }
@@ -89,14 +90,29 @@ bool init(void **vmem_base_addr, void **sh4rcb_addr, size_t ramSize)
 	VirtualFree(base_alloc, 0, MEM_RELEASE);
 	// Map the SH4CB block too
 	void *base_ptr = VirtualAlloc(base_alloc, sizeof(Sh4RCB), MEM_RESERVE, PAGE_NOACCESS);
-	verify(base_ptr == base_alloc);
+	if (base_ptr != base_alloc)
+	{
+		ERROR_LOG(VMEM, "VirtualAlloc for SH4RCB failed");
+		destroy();
+		return false;
+	}
 	// Map the rest of the context
 	void *cntx_ptr = VirtualAlloc((u8*)p_sh4rcb + sizeof(p_sh4rcb->fpcb), sizeof(Sh4RCB) - sizeof(p_sh4rcb->fpcb), MEM_COMMIT, PAGE_READWRITE);
-	verify(cntx_ptr == (u8*)p_sh4rcb + sizeof(p_sh4rcb->fpcb));
+	if (cntx_ptr != (u8*)p_sh4rcb + sizeof(p_sh4rcb->fpcb))
+	{
+		ERROR_LOG(VMEM, "VirtualAlloc for Sh4Context failed");
+		destroy();
+		return false;
+	}
 
 	// Reserve the rest of the memory but don't commit it
 	void *ptr = VirtualAlloc(*vmem_base_addr, memsize - sizeof(Sh4RCB), MEM_RESERVE, PAGE_NOACCESS);
-	verify(ptr == *vmem_base_addr);
+	if (ptr != *vmem_base_addr)
+	{
+		ERROR_LOG(VMEM, "VirtualAlloc for memory space failed");
+		destroy();
+		return false;
+	}
 	unmapped_regions.push_back(ptr);
 
 	return true;
@@ -116,7 +132,8 @@ void reset_mem(void *ptr, unsigned size_bytes) {
 // Allocates a bunch of memory (page aligned and page-sized)
 void ondemand_page(void *address, unsigned size_bytes) {
 	void *p = VirtualAlloc(address, size_bytes, MEM_COMMIT, PAGE_READWRITE);
-	verify(p != nullptr);
+	if (p == nullptr)
+		ERROR_LOG(VMEM, "ondemand_page: VirtualAlloc(%p, %x) failed: %d", address, size_bytes, GetLastError());
 }
 
 /// Creates mappings to the underlying file including mirroring sections
@@ -139,13 +156,16 @@ void create_mappings(const Mapping *vmem_maps, unsigned nummaps) {
 		if (!vmem_maps[i].memsize) {
 			// Unmapped stuff goes with a protected area or memory. Prevent anything from allocating here
 			void *ptr = VirtualAlloc(&addrspace::ram_base[vmem_maps[i].start_address], address_range_size, MEM_RESERVE, PAGE_NOACCESS);
-			verify(ptr == &addrspace::ram_base[vmem_maps[i].start_address]);
+			if (ptr != &addrspace::ram_base[vmem_maps[i].start_address]) {
+				ERROR_LOG(VMEM, "create_mappings: VirtualAlloc(%p, %x) failed: %d", &addrspace::ram_base[vmem_maps[i].start_address],
+						(int)address_range_size, GetLastError());
+			}
 			unmapped_regions.push_back(ptr);
 		}
 		else {
 			// Calculate the number of mirrors
 			unsigned num_mirrors = (unsigned)(address_range_size / vmem_maps[i].memsize);
-			verify((address_range_size % vmem_maps[i].memsize) == 0 && num_mirrors >= 1);
+			assert((address_range_size % vmem_maps[i].memsize) == 0 && num_mirrors >= 1);
 
 			// Remap the views one by one
 			for (unsigned j = 0; j < num_mirrors; j++) {
@@ -153,7 +173,8 @@ void create_mappings(const Mapping *vmem_maps, unsigned nummaps) {
 
 				void *ptr = MapViewOfFileEx(mem_handle, protection, 0, (DWORD)vmem_maps[i].memoffset,
 				                    vmem_maps[i].memsize, &addrspace::ram_base[offset]);
-				verify(ptr == &addrspace::ram_base[offset]);
+				if (ptr != &addrspace::ram_base[offset])
+					ERROR_LOG(VMEM, "create_mappings: MapViewOfFileEx failed: %d", GetLastError());
 				mapped_regions.push_back(ptr);
 			}
 		}
@@ -281,10 +302,8 @@ void jit_set_exec(void* code, size_t size, bool enable)
 {
 #ifdef TARGET_UWP
 	DWORD old;
-	if (!VirtualProtect(code, size, enable ? PAGE_EXECUTE_READ : PAGE_READWRITE, &old)) {
+	if (!VirtualProtect(code, size, enable ? PAGE_EXECUTE_READ : PAGE_READWRITE, &old))
 		ERROR_LOG(VMEM, "VirtualProtect(%p, %x, %s) failed: %d", code, (u32)size, enable ? "RX" : "RW", GetLastError());
-		die("VirtualProtect(rx/rw) failed");
-	}
 #endif
 }
 

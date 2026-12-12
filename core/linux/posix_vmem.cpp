@@ -11,6 +11,7 @@
 #include <fcntl.h>
 #include <cerrno>
 #include <unistd.h>
+#include <cassert>
 
 #include "hw/mem/addrspace.h"
 #include "hw/sh4/sh4_if.h"
@@ -57,17 +58,21 @@ namespace virtmem
 bool region_lock(void *start, size_t len)
 {
 	size_t inpage = (uintptr_t)start & PAGE_MASK;
-	if (mprotect((u8*)start - inpage, len + inpage, PROT_READ))
-		die("mprotect failed...");
+	if (mprotect((u8*)start - inpage, len + inpage, PROT_READ)) {
+		ERROR_LOG(VMEM, "region_lock(%p, %zx): mprotect failed. errno %d", start, len, errno);
+		return false;
+	}
 	return true;
 }
 
 bool region_unlock(void *start, size_t len)
 {
 	size_t inpage = (uintptr_t)start & PAGE_MASK;
-	if (mprotect((u8*)start - inpage, len + inpage, PROT_READ | PROT_WRITE))
+	if (mprotect((u8*)start - inpage, len + inpage, PROT_READ | PROT_WRITE)) {
 		// Add some way to see why it failed? gdb> info proc mappings
-		die("mprotect  failed...");
+		ERROR_LOG(VMEM, "region_unlock(%p, %zx): mprotect failed. errno %d", start, len, errno);
+		return false;
+	}
 	return true;
 }
 
@@ -80,7 +85,7 @@ bool region_set_exec(void *start, size_t len)
 #endif
 	if (mprotect((u8*)start - inpage, len + inpage, protFlags))
 	{
-		WARN_LOG(VMEM, "region_set_exec: mprotect failed. errno %d", errno);
+		ERROR_LOG(VMEM, "region_set_exec(%p, %zx): mprotect failed. errno %d", start, len, errno);
 		return false;
 	}
 	return true;
@@ -91,7 +96,7 @@ static void *mem_region_reserve(void *start, size_t len)
 	void *p = mmap(start, len, PROT_NONE, MAP_PRIVATE | MAP_ANON, -1, 0);
 	if (p == MAP_FAILED)
 	{
-		perror("mmap");
+		ERROR_LOG(VMEM, "mem_region_reserve(%p, %zx): mmap failed. errno %d", start, len, errno);
 		return NULL;
 	}
 	else
@@ -109,7 +114,7 @@ static void *mem_region_map_file(void *file_handle, void *dest, size_t len, size
 	void *p = mmap(dest, len, PROT_READ | (readwrite ? PROT_WRITE : 0), flags, (int)(uintptr_t)file_handle, offset);
 	if (p == MAP_FAILED)
 	{
-		perror("mmap");
+		ERROR_LOG(VMEM, "mem_region_map_file: mmap failed. errno %d", errno);
 		return NULL;
 	}
 	else
@@ -211,17 +216,16 @@ void reset_mem(void *ptr, unsigned size_bytes) {
 	mprotect(ptr, size_bytes, PROT_NONE);
 	// Tell the kernel to flush'em all (FIXME: perhaps unmap+mmap 'd be better?)
 	madvise(ptr, size_bytes, MADV_DONTNEED);
-	#if defined(MADV_REMOVE)
+#if defined(MADV_REMOVE)
 	madvise(ptr, size_bytes, MADV_REMOVE);
-	#elif defined(MADV_FREE)
+#elif defined(MADV_FREE)
 	madvise(ptr, size_bytes, MADV_FREE);
-	#endif
+#endif
 }
 
 // Allocates a bunch of memory (page aligned and page-sized)
 void ondemand_page(void *address, unsigned size_bytes) {
-	bool rc = region_unlock(address, size_bytes);
-	verify(rc);
+	region_unlock(address, size_bytes);
 }
 
 // Creates mappings to the underlying file including mirroring sections
@@ -233,14 +237,14 @@ void create_mappings(const Mapping *vmem_maps, unsigned nummaps) {
 
 		// Calculate the number of mirrors
 		u64 address_range_size = vmem_maps[i].end_address - vmem_maps[i].start_address;
-		unsigned num_mirrors = (address_range_size) / vmem_maps[i].memsize;
-		verify((address_range_size % vmem_maps[i].memsize) == 0 && num_mirrors >= 1);
+		unsigned num_mirrors = address_range_size / vmem_maps[i].memsize;
+		assert((address_range_size % vmem_maps[i].memsize) == 0);
+		assert(num_mirrors >= 1);
 
 		for (unsigned j = 0; j < num_mirrors; j++) {
 			u64 offset = vmem_maps[i].start_address + j * vmem_maps[i].memsize;
-			void *p = mem_region_map_file((void*)(uintptr_t)vmem_fd, &addrspace::ram_base[offset],
+			mem_region_map_file((void*)(uintptr_t)vmem_fd, &addrspace::ram_base[offset],
 					vmem_maps[i].memsize, vmem_maps[i].memoffset, vmem_maps[i].allow_writes);
-			verify(p != nullptr);
 		}
 	}
 }
