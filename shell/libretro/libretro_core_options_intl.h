@@ -4545,27 +4545,27 @@ struct retro_core_options_v2 options_ast = {
 #define OPTION_VAL_70_BE "70 %"
 #define OPTION_VAL_80_BE "80 %"
 #define OPTION_VAL_90_BE "90 %"
-#define OPTION_VAL_100_O50_BE NULL
-#define OPTION_VAL_110_O50_BE NULL
-#define OPTION_VAL_120_O50_BE NULL
-#define OPTION_VAL_130_O50_BE NULL
-#define OPTION_VAL_140_O50_BE NULL
-#define OPTION_VAL_150_O50_BE NULL
-#define OPTION_VAL_160_O50_BE NULL
-#define OPTION_VAL_170_O50_BE NULL
-#define OPTION_VAL_180_O50_BE NULL
-#define OPTION_VAL_190_O50_BE NULL
-#define OPTION_VAL_200_O50_BE NULL
-#define OPTION_VAL_210_O50_BE NULL
-#define OPTION_VAL_220_O50_BE NULL
-#define OPTION_VAL_230_O50_BE NULL
-#define OPTION_VAL_240_O50_BE NULL
-#define OPTION_VAL_250_O50_BE NULL
-#define OPTION_VAL_260_O50_BE NULL
-#define OPTION_VAL_270_O50_BE NULL
-#define OPTION_VAL_280_O50_BE NULL
-#define OPTION_VAL_290_O50_BE NULL
-#define OPTION_VAL_300_O50_BE NULL
+#define OPTION_VAL_100_O50_BE "100 %"
+#define OPTION_VAL_110_O50_BE "110 %"
+#define OPTION_VAL_120_O50_BE "120 %"
+#define OPTION_VAL_130_O50_BE "130 %"
+#define OPTION_VAL_140_O50_BE "140 %"
+#define OPTION_VAL_150_O50_BE "150 %"
+#define OPTION_VAL_160_O50_BE "160 %"
+#define OPTION_VAL_170_O50_BE "170 %"
+#define OPTION_VAL_180_O50_BE "180 %"
+#define OPTION_VAL_190_O50_BE "190 %"
+#define OPTION_VAL_200_O50_BE "200 %"
+#define OPTION_VAL_210_O50_BE "210 %"
+#define OPTION_VAL_220_O50_BE "220 %"
+#define OPTION_VAL_230_O50_BE "230 %"
+#define OPTION_VAL_240_O50_BE "240 %"
+#define OPTION_VAL_250_O50_BE "250 %"
+#define OPTION_VAL_260_O50_BE "260 %"
+#define OPTION_VAL_270_O50_BE "270 %"
+#define OPTION_VAL_280_O50_BE "280 %"
+#define OPTION_VAL_290_O50_BE "290 %"
+#define OPTION_VAL_300_O50_BE "300 %"
 #define CORE_OPTION_NAME_LIGHTGUN1_CROSSHAIR_LABEL_BE "Адлюстраванне прыцэла пісталета 1"
 #define OPTION_VAL_WHITE_BE "Белы"
 #define OPTION_VAL_RED_BE "Чырвоная"
@@ -21509,7 +21509,7 @@ struct retro_core_options_v2 options_da = {
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_DE "Hilft im Fall von Texture Bleeding beim Hochskalieren. Ein Deaktivieren kann helfen, wenn in 2D-Spielen Pixel beim Hochskalieren verformt werden (MVC2, CVS, KOF usw.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_DE NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_DE "Führt die GPU und CPU in verschiedenen Prozessen aus. Sehr empfohlen."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_DE NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_DE "Vblank-Taktung"
 #define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_DE NULL
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_DE "Automatisches Bilder überspringen"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_DE "Überspringt Bilder automatisch, wenn der Emulator langsam läuft. Hinweis: Diese Einstellung gilt nur, wenn 'Threaded Rendering' aktiviert ist."
@@ -21601,27 +21601,27 @@ struct retro_core_options_v2 options_da = {
 #define OPTION_VAL_70_DE "70 %"
 #define OPTION_VAL_80_DE "80 %"
 #define OPTION_VAL_90_DE "90 %"
-#define OPTION_VAL_100_O50_DE NULL
-#define OPTION_VAL_110_O50_DE NULL
-#define OPTION_VAL_120_O50_DE NULL
-#define OPTION_VAL_130_O50_DE NULL
-#define OPTION_VAL_140_O50_DE NULL
-#define OPTION_VAL_150_O50_DE NULL
-#define OPTION_VAL_160_O50_DE NULL
-#define OPTION_VAL_170_O50_DE NULL
-#define OPTION_VAL_180_O50_DE NULL
-#define OPTION_VAL_190_O50_DE NULL
-#define OPTION_VAL_200_O50_DE NULL
-#define OPTION_VAL_210_O50_DE NULL
-#define OPTION_VAL_220_O50_DE NULL
-#define OPTION_VAL_230_O50_DE NULL
-#define OPTION_VAL_240_O50_DE NULL
-#define OPTION_VAL_250_O50_DE NULL
-#define OPTION_VAL_260_O50_DE NULL
-#define OPTION_VAL_270_O50_DE NULL
-#define OPTION_VAL_280_O50_DE NULL
-#define OPTION_VAL_290_O50_DE NULL
-#define OPTION_VAL_300_O50_DE NULL
+#define OPTION_VAL_100_O50_DE "100 %"
+#define OPTION_VAL_110_O50_DE "110 %"
+#define OPTION_VAL_120_O50_DE "120 %"
+#define OPTION_VAL_130_O50_DE "130 %"
+#define OPTION_VAL_140_O50_DE "140 %"
+#define OPTION_VAL_150_O50_DE "150 %"
+#define OPTION_VAL_160_O50_DE "160 %"
+#define OPTION_VAL_170_O50_DE "170 %"
+#define OPTION_VAL_180_O50_DE "180 %"
+#define OPTION_VAL_190_O50_DE "190 %"
+#define OPTION_VAL_200_O50_DE "200 %"
+#define OPTION_VAL_210_O50_DE "210 %"
+#define OPTION_VAL_220_O50_DE "220 %"
+#define OPTION_VAL_230_O50_DE "230 %"
+#define OPTION_VAL_240_O50_DE "240 %"
+#define OPTION_VAL_250_O50_DE "250 %"
+#define OPTION_VAL_260_O50_DE "260 %"
+#define OPTION_VAL_270_O50_DE "270 %"
+#define OPTION_VAL_280_O50_DE "280 %"
+#define OPTION_VAL_290_O50_DE "290 %"
+#define OPTION_VAL_300_O50_DE "300 %"
 #define CORE_OPTION_NAME_LIGHTGUN1_CROSSHAIR_LABEL_DE "Anzeige Pistolen-Fadenkreuz 1"
 #define OPTION_VAL_WHITE_DE "Weiß"
 #define OPTION_VAL_RED_DE "Rot"
@@ -30129,27 +30129,27 @@ struct retro_core_options_v2 options_eo = {
 #define OPTION_VAL_70_ES "70 %"
 #define OPTION_VAL_80_ES "80 %"
 #define OPTION_VAL_90_ES "90 %"
-#define OPTION_VAL_100_O50_ES NULL
-#define OPTION_VAL_110_O50_ES NULL
-#define OPTION_VAL_120_O50_ES NULL
-#define OPTION_VAL_130_O50_ES NULL
-#define OPTION_VAL_140_O50_ES NULL
-#define OPTION_VAL_150_O50_ES NULL
-#define OPTION_VAL_160_O50_ES NULL
-#define OPTION_VAL_170_O50_ES NULL
-#define OPTION_VAL_180_O50_ES NULL
-#define OPTION_VAL_190_O50_ES NULL
-#define OPTION_VAL_200_O50_ES NULL
-#define OPTION_VAL_210_O50_ES NULL
-#define OPTION_VAL_220_O50_ES NULL
-#define OPTION_VAL_230_O50_ES NULL
-#define OPTION_VAL_240_O50_ES NULL
-#define OPTION_VAL_250_O50_ES NULL
-#define OPTION_VAL_260_O50_ES NULL
-#define OPTION_VAL_270_O50_ES NULL
-#define OPTION_VAL_280_O50_ES NULL
-#define OPTION_VAL_290_O50_ES NULL
-#define OPTION_VAL_300_O50_ES NULL
+#define OPTION_VAL_100_O50_ES "100 %"
+#define OPTION_VAL_110_O50_ES "110 %"
+#define OPTION_VAL_120_O50_ES "120 %"
+#define OPTION_VAL_130_O50_ES "130 %"
+#define OPTION_VAL_140_O50_ES "140 %"
+#define OPTION_VAL_150_O50_ES "150 %"
+#define OPTION_VAL_160_O50_ES "160 %"
+#define OPTION_VAL_170_O50_ES "170 %"
+#define OPTION_VAL_180_O50_ES "180 %"
+#define OPTION_VAL_190_O50_ES "190 %"
+#define OPTION_VAL_200_O50_ES "200 %"
+#define OPTION_VAL_210_O50_ES "210 %"
+#define OPTION_VAL_220_O50_ES "220 %"
+#define OPTION_VAL_230_O50_ES "230 %"
+#define OPTION_VAL_240_O50_ES "240 %"
+#define OPTION_VAL_250_O50_ES "250 %"
+#define OPTION_VAL_260_O50_ES "260 %"
+#define OPTION_VAL_270_O50_ES "270 %"
+#define OPTION_VAL_280_O50_ES "280 %"
+#define OPTION_VAL_290_O50_ES "290 %"
+#define OPTION_VAL_300_O50_ES "300 %"
 #define CORE_OPTION_NAME_LIGHTGUN1_CROSSHAIR_LABEL_ES "Mostrar punto de mira del arma 1"
 #define OPTION_VAL_WHITE_ES "Blanco"
 #define OPTION_VAL_RED_ES "Rojo"
@@ -34393,27 +34393,27 @@ struct retro_core_options_v2 options_fa = {
 #define OPTION_VAL_70_FI "70 %"
 #define OPTION_VAL_80_FI "80 %"
 #define OPTION_VAL_90_FI "90 %"
-#define OPTION_VAL_100_O50_FI NULL
-#define OPTION_VAL_110_O50_FI NULL
-#define OPTION_VAL_120_O50_FI NULL
-#define OPTION_VAL_130_O50_FI NULL
-#define OPTION_VAL_140_O50_FI NULL
-#define OPTION_VAL_150_O50_FI NULL
-#define OPTION_VAL_160_O50_FI NULL
-#define OPTION_VAL_170_O50_FI NULL
-#define OPTION_VAL_180_O50_FI NULL
-#define OPTION_VAL_190_O50_FI NULL
-#define OPTION_VAL_200_O50_FI NULL
-#define OPTION_VAL_210_O50_FI NULL
-#define OPTION_VAL_220_O50_FI NULL
-#define OPTION_VAL_230_O50_FI NULL
-#define OPTION_VAL_240_O50_FI NULL
-#define OPTION_VAL_250_O50_FI NULL
-#define OPTION_VAL_260_O50_FI NULL
-#define OPTION_VAL_270_O50_FI NULL
-#define OPTION_VAL_280_O50_FI NULL
-#define OPTION_VAL_290_O50_FI NULL
-#define OPTION_VAL_300_O50_FI NULL
+#define OPTION_VAL_100_O50_FI "100 %"
+#define OPTION_VAL_110_O50_FI "110 %"
+#define OPTION_VAL_120_O50_FI "120 %"
+#define OPTION_VAL_130_O50_FI "130 %"
+#define OPTION_VAL_140_O50_FI "140 %"
+#define OPTION_VAL_150_O50_FI "150 %"
+#define OPTION_VAL_160_O50_FI "160 %"
+#define OPTION_VAL_170_O50_FI "170 %"
+#define OPTION_VAL_180_O50_FI "180 %"
+#define OPTION_VAL_190_O50_FI "190 %"
+#define OPTION_VAL_200_O50_FI "200 %"
+#define OPTION_VAL_210_O50_FI "210 %"
+#define OPTION_VAL_220_O50_FI "220 %"
+#define OPTION_VAL_230_O50_FI "230 %"
+#define OPTION_VAL_240_O50_FI "240 %"
+#define OPTION_VAL_250_O50_FI "250 %"
+#define OPTION_VAL_260_O50_FI "260 %"
+#define OPTION_VAL_270_O50_FI "270 %"
+#define OPTION_VAL_280_O50_FI "280 %"
+#define OPTION_VAL_290_O50_FI "290 %"
+#define OPTION_VAL_300_O50_FI "300 %"
 #define CORE_OPTION_NAME_LIGHTGUN1_CROSSHAIR_LABEL_FI NULL
 #define OPTION_VAL_WHITE_FI "Valkoinen"
 #define OPTION_VAL_RED_FI "Punainen"
@@ -36525,27 +36525,27 @@ struct retro_core_options_v2 options_fi = {
 #define OPTION_VAL_70_FR "70 %"
 #define OPTION_VAL_80_FR "80 %"
 #define OPTION_VAL_90_FR "90 %"
-#define OPTION_VAL_100_O50_FR NULL
-#define OPTION_VAL_110_O50_FR NULL
-#define OPTION_VAL_120_O50_FR NULL
-#define OPTION_VAL_130_O50_FR NULL
-#define OPTION_VAL_140_O50_FR NULL
-#define OPTION_VAL_150_O50_FR NULL
-#define OPTION_VAL_160_O50_FR NULL
-#define OPTION_VAL_170_O50_FR NULL
-#define OPTION_VAL_180_O50_FR NULL
-#define OPTION_VAL_190_O50_FR NULL
-#define OPTION_VAL_200_O50_FR NULL
-#define OPTION_VAL_210_O50_FR NULL
-#define OPTION_VAL_220_O50_FR NULL
-#define OPTION_VAL_230_O50_FR NULL
-#define OPTION_VAL_240_O50_FR NULL
-#define OPTION_VAL_250_O50_FR NULL
-#define OPTION_VAL_260_O50_FR NULL
-#define OPTION_VAL_270_O50_FR NULL
-#define OPTION_VAL_280_O50_FR NULL
-#define OPTION_VAL_290_O50_FR NULL
-#define OPTION_VAL_300_O50_FR NULL
+#define OPTION_VAL_100_O50_FR "100 %"
+#define OPTION_VAL_110_O50_FR "110 %"
+#define OPTION_VAL_120_O50_FR "120 %"
+#define OPTION_VAL_130_O50_FR "130 %"
+#define OPTION_VAL_140_O50_FR "140 %"
+#define OPTION_VAL_150_O50_FR "150 %"
+#define OPTION_VAL_160_O50_FR "160 %"
+#define OPTION_VAL_170_O50_FR "170 %"
+#define OPTION_VAL_180_O50_FR "180 %"
+#define OPTION_VAL_190_O50_FR "190 %"
+#define OPTION_VAL_200_O50_FR "200 %"
+#define OPTION_VAL_210_O50_FR "210 %"
+#define OPTION_VAL_220_O50_FR "220 %"
+#define OPTION_VAL_230_O50_FR "230 %"
+#define OPTION_VAL_240_O50_FR "240 %"
+#define OPTION_VAL_250_O50_FR "250 %"
+#define OPTION_VAL_260_O50_FR "260 %"
+#define OPTION_VAL_270_O50_FR "270 %"
+#define OPTION_VAL_280_O50_FR "280 %"
+#define OPTION_VAL_290_O50_FR "290 %"
+#define OPTION_VAL_300_O50_FR "300 %"
 #define CORE_OPTION_NAME_LIGHTGUN1_CROSSHAIR_LABEL_FR "Afficher le viseur du pistolet 1"
 #define OPTION_VAL_WHITE_FR "Blanc"
 #define OPTION_VAL_RED_FR "Rouge"
@@ -38565,8 +38565,8 @@ struct retro_core_options_v2 options_fr = {
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_GA "Cuidíonn sé le cás fuilithe uigeachta agus uas-scálú á dhéanamh. Is féidir le díchumasú cabhrú má tá picteilíní ag saobhadh agus uas-scálú á dhéanamh i gcluichí 2T (MVC2, CVS, KOF, srl.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_GA "Rindreáil Snáithithe"
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_GA "Ritheann sé an GPU agus an LAP ar shnáitheanna difriúla. Moltar go mór."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_GA NULL
-#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_GA NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_GA "Luasú Vblank"
+#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_GA "Déanann gach fráma a ritheann an tosaigh aithris ar vblank amháin go díreach, bíodh an cluiche tar éis tarraingt nó ná bíodh. I gcás tosaigh a luasghéaraíonn an croílár de réir a ráta fráma seachas trí bhlocáil ar fhuaim; gan é sin, ritheann scáileáin lódála nach dtarraingíonn aon rud roinnt vblanks in aghaidh an fhráma agus tagann a bhfuaim i bpléascanna, agus le Rindreáil Snáithithe ritheann cluiche a tharraingíonn ag 30 fps ag luas dúbailte."
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_GA "Fráma Uathoibríoch Léim"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_GA "Léim go huathoibríoch frámaí nuair a bhíonn an t-aithriseoir ag rith go mall. Tabhair faoi deara: Ní bhaineann an socrú seo ach amháin nuair a bhíonn 'Rindreáil Snáithithe' cumasaithe."
 #define OPTION_VAL_SOME_GA "Gnáth"
@@ -81297,27 +81297,27 @@ struct retro_core_options_v2 options_th = {
 #define OPTION_VAL_70_TR "%70"
 #define OPTION_VAL_80_TR "%80"
 #define OPTION_VAL_90_TR "%90"
-#define OPTION_VAL_100_O50_TR NULL
-#define OPTION_VAL_110_O50_TR NULL
-#define OPTION_VAL_120_O50_TR NULL
-#define OPTION_VAL_130_O50_TR NULL
-#define OPTION_VAL_140_O50_TR NULL
-#define OPTION_VAL_150_O50_TR NULL
-#define OPTION_VAL_160_O50_TR NULL
-#define OPTION_VAL_170_O50_TR NULL
-#define OPTION_VAL_180_O50_TR NULL
-#define OPTION_VAL_190_O50_TR NULL
-#define OPTION_VAL_200_O50_TR NULL
-#define OPTION_VAL_210_O50_TR NULL
-#define OPTION_VAL_220_O50_TR NULL
-#define OPTION_VAL_230_O50_TR NULL
-#define OPTION_VAL_240_O50_TR NULL
-#define OPTION_VAL_250_O50_TR NULL
-#define OPTION_VAL_260_O50_TR NULL
-#define OPTION_VAL_270_O50_TR NULL
-#define OPTION_VAL_280_O50_TR NULL
-#define OPTION_VAL_290_O50_TR NULL
-#define OPTION_VAL_300_O50_TR NULL
+#define OPTION_VAL_100_O50_TR "%100"
+#define OPTION_VAL_110_O50_TR "%110"
+#define OPTION_VAL_120_O50_TR "%120"
+#define OPTION_VAL_130_O50_TR "%130"
+#define OPTION_VAL_140_O50_TR "%140"
+#define OPTION_VAL_150_O50_TR "%150"
+#define OPTION_VAL_160_O50_TR "%160"
+#define OPTION_VAL_170_O50_TR "%170"
+#define OPTION_VAL_180_O50_TR "%180"
+#define OPTION_VAL_190_O50_TR "%190"
+#define OPTION_VAL_200_O50_TR "%200"
+#define OPTION_VAL_210_O50_TR "%210"
+#define OPTION_VAL_220_O50_TR "%220"
+#define OPTION_VAL_230_O50_TR "%230"
+#define OPTION_VAL_240_O50_TR "%240"
+#define OPTION_VAL_250_O50_TR "%250"
+#define OPTION_VAL_260_O50_TR "%260"
+#define OPTION_VAL_270_O50_TR "%270"
+#define OPTION_VAL_280_O50_TR "%280"
+#define OPTION_VAL_290_O50_TR "%290"
+#define OPTION_VAL_300_O50_TR "%300"
 #define CORE_OPTION_NAME_LIGHTGUN1_CROSSHAIR_LABEL_TR "Silah Artı Göstergesi 1 Görüntüle"
 #define OPTION_VAL_WHITE_TR "Beyaz"
 #define OPTION_VAL_RED_TR "Kırmızı"
@@ -89645,7 +89645,7 @@ struct retro_core_options_v2 options_val = {
 #define CORE_OPTION_NAME_DCNET_LABEL_VN "Sử dụng DCNet"
 #define CORE_OPTION_NAME_DCNET_INFO_0_VN "Sử dụng dịch vụ đám mây DCNet để truy cập Internet trên Dreamcast."
 #define CORE_OPTION_NAME_INTERNAL_RESOLUTION_LABEL_VN "Độ phân giải nội bộ"
-#define CORE_OPTION_NAME_INTERNAL_RESOLUTION_INFO_0_VN "Thay đổi độ phân giải khi render."
+#define CORE_OPTION_NAME_INTERNAL_RESOLUTION_INFO_0_VN "Thay đổi độ phân giải khi dựng hình."
 #define OPTION_VAL_320X240_VN "320x240 (Một nửa)"
 #define OPTION_VAL_640X480_VN "640x480 (Nguyên bản)"
 #define OPTION_VAL_800X600_VN NULL
@@ -89701,7 +89701,7 @@ struct retro_core_options_v2 options_val = {
 #define CORE_OPTION_NAME_OIT_LAYERS_INFO_0_VN "Giá trị cao hơn có thể cần cho các cảnh phức tạp."
 #define CORE_OPTION_NAME_EMULATE_FRAMEBUFFER_LABEL_VN "Mô phỏng toàn bộ framebuffer"
 #define CORE_OPTION_NAME_EMULATE_FRAMEBUFFER_INFO_0_VN "Bật mô phỏng toàn bộ framebuffer trong VRAM. Điều này hữu ích cho các trò chơi đọc hoặc ghi trực tiếp framebuffer trong VRAM. Khi bật, độ phân giải nội bộ bị ép ở 640x480 và hiệu năng có thể bị ảnh hưởng nghiêm trọng."
-#define CORE_OPTION_NAME_ENABLE_RTTB_LABEL_VN "Bật bộ đệm RTT (Render To họa tiết)"
+#define CORE_OPTION_NAME_ENABLE_RTTB_LABEL_VN "Bật bộ đệm RTT (dựng hình To họa tiết)"
 #define CORE_OPTION_NAME_ENABLE_RTTB_INFO_0_VN "Sao chép các họa tiết đã Dựng hình từ GPU trở lại VRAM. Tùy chọn này thường được bật cho các trò chơi yêu cầu. Khi bật, việc tăng cường độ phân giải họa tiết bị vô hiệu và hiệu năng có thể bị ảnh hưởng."
 #define CORE_OPTION_NAME_MIPMAPPING_LABEL_VN NULL
 #define CORE_OPTION_NAME_MIPMAPPING_INFO_0_VN "Khi bật, họa tiết sẽ sử dụng phiên bản nhỏ hơn của chính nó khi xuất hiện ở xa hơn, có thể tăng hiệu năng và giảm hiện tượng nhấp nháy."
@@ -89719,7 +89719,7 @@ struct retro_core_options_v2 options_val = {
 #define CORE_OPTION_NAME_DETECT_VSYNC_SWAP_INTERVAL_LABEL_VN "Phát hiện sự thay đổi tốc độ khung hình"
 #define CORE_OPTION_NAME_DETECT_VSYNC_SWAP_INTERVAL_INFO_0_VN "Thông báo cho giao diện khi tốc độ khung hình thay đổi (ví dụ từ 60 fps xuống 30 fps). Cải thiện nhịp khung hình trong game chạy cố định 30 fps hoặc 20 fps, nhưng nên tắt cho các game có tốc độ khung hình không cố định (ví dụ Ecco the Dolphin, Unreal Tournament). Lưu ý: không khả dụng khi 'Bỏ qua khung hình tự động' bật."
 #define CORE_OPTION_NAME_PVR2_FILTERING_LABEL_VN "Bộ lọc hậu xử lý PowerVR2"
-#define CORE_OPTION_NAME_PVR2_FILTERING_INFO_0_VN "Hậu xử lý hình ảnh đã render để mô phỏng các hiệu ứng đặc trưng của GPU PowerVR2 và tín hiệu video analog."
+#define CORE_OPTION_NAME_PVR2_FILTERING_INFO_0_VN "Hậu xử lý hình ảnh đã dựng hình để mô phỏng các hiệu ứng đặc trưng của GPU PowerVR2 và tín hiệu video analog."
 #define CORE_OPTION_NAME_TEXUPSCALE_LABEL_VN "Phóng to họa tiết (xBRZ)"
 #define CORE_OPTION_NAME_TEXUPSCALE_INFO_0_VN "Cải thiện đồ họa 2D vẽ tay dạng pixel. Chỉ nên dùng cho các game 2D pixel."
 #define OPTION_VAL_2_O27_VN NULL
@@ -89733,8 +89733,8 @@ struct retro_core_options_v2 options_val = {
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_VN "Giúp xử lý tình trạng tràn màu khi tăng độ phân giải.Tắt tính năng này có thể giúp nếu pixel bị méo khi tăng độ phân giải trong game 2D (MVC2, CVS, KOF…)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_VN "Dựng hình đa luồng"
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_VN "Chạy GPU và CPU trên các luồng riêng. Rất khuyến nghị."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_VN NULL
-#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_VN NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_VN "Đồng bộ nhịp quét dọc"
+#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_VN "Mỗi khung hình mà giao diện chính chạy sẽ mô phỏng chính xác một chu kỳ quét dọc, bất kể trò chơi có vẽ hình hay không. Dành cho các giao diện chính điều chỉnh nhịp chạy của trình giả lập theo tốc độ khung hình thay vì chờ âm thanh; nếu tắt thiết lập này, các màn hình tải không vẽ hình sẽ chạy nhiều chu kỳ quét dọc trong mỗi khung hình, khiến âm thanh phát ra thành từng đợt. Khi bật kết xuất đa luồng, trò chơi chạy ở tốc độ 30 khung hình/giây sẽ bị tăng tốc gấp đôi."
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_VN "Bỏ qua khung hình tự động"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_VN "Tự động bỏ qua khung hình khi trình giả lập chạy chậm. Lưu ý: chỉ áp dụng khi 'Dựng hình đa luồng' bật."
 #define OPTION_VAL_SOME_VN "Bình thường"
