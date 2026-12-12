@@ -20,6 +20,13 @@
 #include "../dx11context.h"
 #include "../dx11_naomi2.h"
 
+#ifdef TARGET_UWP
+// Xbox doesn't seem to support more than 32 layers (perf tanks, major glitches)
+#define MAX_LAYERS 32
+#else
+#define MAX_LAYERS 256
+#endif
+
 extern const char * const PixelShaderCommon;
 
 const char * const VertexShader = R"(
@@ -965,7 +972,7 @@ const ComPtr<ID3D11PixelShader>& DX11OITShaders::getModVolShader()
 
 void DX11OITShaders::checkMaxLayers()
 {
-	int layers = std::clamp<int>(config::PerPixelLayers, 1, 256);
+	int layers = std::clamp<int>(config::PerPixelLayers, 1, MAX_LAYERS);
 	if (maxLayers != layers)
 	{
 		for (auto& shader : finalShaders)
