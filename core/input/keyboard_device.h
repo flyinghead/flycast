@@ -79,7 +79,7 @@ protected:
 
 	void refreshName() override
 	{
-		_name = i18n::Ts("Keyboard");
+		setTranslatableName(Tnop("Keyboard"));
 	}
 
 	std::shared_ptr<InputMapping> getDefaultMapping() override {

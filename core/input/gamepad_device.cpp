@@ -576,7 +576,7 @@ void GamepadDevice::load_system_mappings()
 
 std::string GamepadDevice::make_mapping_filename(bool instance, int system, bool perGame /* = false */)
 {
-	std::string mapping_file = api_name() + "_" + name();
+	std::string mapping_file = api_name() + "_" + getRawName();
 	if (instance)
 		mapping_file += "-" + _unique_id;
 	if (perGame && !settings.content.gameId.empty())
@@ -873,4 +873,9 @@ void GamepadDevice::RampAnalog()
 	Lock _(_gamepads_mutex);
 	for (auto& gamepad : _gamepads)
 		gamepad->rampAnalog();
+}
+
+void GamepadDevice::setTranslatableName(const char *name) {
+	rawName = name;
+	_name = i18n::Ts(name);
 }

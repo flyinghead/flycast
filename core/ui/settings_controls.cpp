@@ -439,7 +439,7 @@ static void detect_input_popup(const Mapping *mapping)
 	ImVec2 padding = ScaledVec2(20, 20);
 	ImguiStyleVar _(ImGuiStyleVar_WindowPadding, padding);
 	ImguiStyleVar _1(ImGuiStyleVar_ItemSpacing, padding);
-	if (ImGui::BeginPopupModal(T("Map Control"), nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove))
+	if (ImGui::BeginPopupModal((Ts("Map Control") + "##map-popup").c_str(), nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove))
 	{
 		ImGui::Text(T("Waiting for control '%s'..."), mapping->name);
 		u64 now = getTimeMs();
@@ -844,7 +844,7 @@ static void controller_mapping_popup(const std::shared_ptr<GamepadDevice>& gamep
 			{
 				// Set a small delay to avoid capturing the button press used to click "Map"
 				map_start_time = getTimeMs() + 300; // 300ms delay before starting the countdown
-				ImGui::OpenPopup(T("Map Control"));
+				ImGui::OpenPopup((Ts("Map Control") + "##map-popup").c_str());
 				mapped_codes.clear();  // Clear previous button codes
 				buttonState.erase(systemMapping->key);
 
