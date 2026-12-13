@@ -556,21 +556,17 @@ class Arm7Compiler : public Xbyak::CodeGenerator
 			}
 			break;
 		case ArmOp::RSB:
-			if (arg1 == rd)
-				sub(rd, arg0);
+			// rd = op2 - rn, as a real subtraction: ARM's carry is "no borrow",
+			// which -rn + op2 gets wrong (rsbs rd, rn, #1 with rn = 0 must set C).
+			if (arg1.isNone())
+				mov(eax, op.arg[1].getImmediate());
 			else
-			{
-				if (rd != arg0)
-					mov(rd, arg0);
-				neg(rd);
-				if (arg1.isNone())
-					add(rd, op.arg[1].getImmediate());
-				else
-					add(rd, arg1);
-			}
+				mov(eax, arg1);
+			sub(eax, arg0);
+			mov(rd, eax);
 			if (set_flags)
 			{
-				setb(r10b);
+				setnb(r10b);
 				set_carry_bit = true;
 			}
 			break;
