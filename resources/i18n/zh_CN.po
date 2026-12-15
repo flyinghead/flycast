@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-22 11:57+0100\n"
-"PO-Revision-Date: 2026-11-22 15:42\n"
+"PO-Revision-Date: 2026-12-15 08:36\n"
 "Last-Translator: \n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
@@ -2628,7 +2628,7 @@ msgstr "充当主设备"
 
 #: core/ui/settings_network.cpp:224
 msgid "Only used for Maximum Speed. One of the peer must be master."
-msgstr "仅用于最大速度模式。参与联机的双方必须有一台充当主设备"
+msgstr "仅用于 Maximum Speed。参与联机的双方必须有一台充当主设备"
 
 #: core/ui/settings_network.cpp:228
 msgid "Network Options"
