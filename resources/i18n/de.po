@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-22 11:57+0100\n"
-"PO-Revision-Date: 2026-12-04 13:35\n"
+"PO-Revision-Date: 2026-12-15 08:36\n"
 "Last-Translator: \n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
@@ -2627,7 +2627,7 @@ msgstr "Als Master fungieren"
 
 #: core/ui/settings_network.cpp:224
 msgid "Only used for Maximum Speed. One of the peer must be master."
-msgstr "Wird nur bei maximaler Geschwindigkeit verwendet. Einer der Teilnehmer muss Master sein."
+msgstr "Wird nur für Maximum Speed verwendet. Einer der Teilnehmer muss Master sein."
 
 #: core/ui/settings_network.cpp:228
 msgid "Network Options"
