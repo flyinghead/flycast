@@ -44,6 +44,10 @@ static u32 getSectorSize(const std::string& type) {
 			return 0;
 }
 
+[[noreturn]] static void invalidCueError() {
+	throw FlycastException(i18n::T("Invalid CUE file"));
+}
+
 Disc* cue_parse(const char* file, std::vector<u8> *digest)
 {
 	if (get_file_extension(file) != "cue")
@@ -53,7 +57,7 @@ Disc* cue_parse(const char* file, std::vector<u8> *digest)
 
 	if (fsource == nullptr)
 	{
-		WARN_LOG(COMMON, "Cannot open file '%s' errno %d", file, errno);
+		ERROR_LOG(GDROM, "Cannot open file '%s' errno %d", file, errno);
 		throw FlycastException(strprintf(i18n::T("Cannot open CUE file %s"), file));
 	}
 
@@ -65,7 +69,8 @@ Disc* cue_parse(const char* file, std::vector<u8> *digest)
 	if (cue_len >= sizeof(cue_data))
 	{
 		delete fsource;
-		throw FlycastException(i18n::Ts("CUE parse error: CUE file too big"));
+		ERROR_LOG(GDROM, "CUE file is too big");
+		invalidCueError();
 	}
 
 	if (fsource->read(cue_data, 1, cue_len) != cue_len)
@@ -110,8 +115,9 @@ Disc* cue_parse(const char* file, std::vector<u8> *digest)
 				// Multi-session
 				u32 cur_session;
 				cuesheet >> cur_session;
-				if (cur_session == 0)
+				if (cur_session == 0) {
 					WARN_LOG(GDROM, "CUE parse error: invalid session number %s", token.c_str());
+				}
 				else if (cur_session != session_number)
 				{
 					session_number = cur_session;
@@ -159,7 +165,7 @@ Disc* cue_parse(const char* file, std::vector<u8> *digest)
 			char last;
 			do {
 				if (!(cuesheet >> last))
-					throw FlycastException(i18n::T("Invalid CUE file"));
+					invalidCueError();
 			} while (isspace((unsigned char)last));
 
 			if (last == '"')
@@ -167,7 +173,7 @@ Disc* cue_parse(const char* file, std::vector<u8> *digest)
 				cuesheet >> std::noskipws;
 				for (;;) {
 					if (!(cuesheet >> last))
-						throw FlycastException(i18n::T("Invalid CUE file"));
+						invalidCueError();
 					if (last == '"')
 						break;
 					track_filename += last;
@@ -181,8 +187,8 @@ Disc* cue_parse(const char* file, std::vector<u8> *digest)
 			}
 			cuesheet >> token;	// BINARY
 			if (token != "BINARY") {
-				WARN_LOG(GDROM, "CUE parse error: unsupported FILE format %s. Expected BINARY", token.c_str());
-				throw FlycastException(i18n::T("Invalid CUE file"));
+				ERROR_LOG(GDROM, "CUE parse error: unsupported FILE format %s. Expected BINARY", token.c_str());
+				invalidCueError();
 			}
 			track_filename = hostfs::storage().getSubPath(basepath, track_filename);
 			hostfs::File *track_file = hostfs::storage().openFile(track_filename, "rb");
@@ -203,27 +209,32 @@ Disc* cue_parse(const char* file, std::vector<u8> *digest)
 		{
 			cuesheet >> token;
 			int min = 0, sec = 0, frame = 0;
-			if (sscanf(token.c_str(), "%d:%d:%d", &min, &sec, &frame) == 3)
+			if (sscanf(token.c_str(), "%d:%d:%d", &min, &sec, &frame) == 3) {
 				pregap = frame + 75 * (sec + 60 * min);
-			else
-				throw FlycastException(i18n::T("Invalid PREGAP in CUE file"));
+			}
+			else {
+				ERROR_LOG(GDROM, "Invalid PREGAP in CUE file");
+				invalidCueError();
+			}
 		}
 		else if (token == "TRACK")
 		{
 			cuesheet >> track_number;
 			cuesheet >> track_type;
 			if (track_filename.empty()) {
-				WARN_LOG(GDROM, "CUE parse error: TRACK %02d not in a FILE context", track_number);
-				throw FlycastException(i18n::T("Invalid CUE file"));
+				ERROR_LOG(GDROM, "CUE parse error: TRACK %02d not in a FILE context", track_number);
+				invalidCueError();
 			}
 			if (track_number <= 0 || track_number > 99) {
-				WARN_LOG(GDROM, "CUE parse error: Invalid track number %d", track_number);
-				throw FlycastException(i18n::T("Invalid CUE file"));
+				ERROR_LOG(GDROM, "CUE parse error: Invalid track number %d", track_number);
+				invalidCueError();
 			}
 			bool firstTrackOfFile = track_secsize == 0;
 			track_secsize = getSectorSize(track_type);
-			if (track_secsize == 0)
-				throw FlycastException(strprintf(i18n::T("CUE file: track has unknown sector type: %s"), track_type.c_str()));
+			if (track_secsize == 0) {
+				ERROR_LOG(GDROM, "CUE file: track has unknown sector type: %s", track_type.c_str());
+				invalidCueError();
+			}
 			// Can happen if multiple tracks with different sector sizes share the same file
 			if (fileInfo.size % track_secsize != 0)
 				WARN_LOG(GDROM, "Warning: Size of track %s is not multiple of sector size %d", track_filename.c_str(), track_secsize);
@@ -276,8 +287,8 @@ Disc* cue_parse(const char* file, std::vector<u8> *digest)
 				}
 			}
 			else if (index_num != 0) {
-				WARN_LOG(GDROM, "INDEX %02d not supported", index_num);
-				throw FlycastException(i18n::T("Invalid CUE file"));
+				ERROR_LOG(GDROM, "INDEX %02d not supported", index_num);
+				invalidCueError();
 			}
 		}
 		else if (token == "CATALOG")
@@ -289,11 +300,13 @@ Disc* cue_parse(const char* file, std::vector<u8> *digest)
 			cuesheet >> track_isrc;
 		}
 	}
-	if (disc->tracks.empty())
-		throw FlycastException(i18n::Ts("CUE parse error: failed to parse or invalid file with 0 tracks"));
+	if (disc->tracks.empty()) {
+		ERROR_LOG(GDROM, "CUE parse error: failed to parse or invalid file with 0 tracks");
+		invalidCueError();
+	}
 	if (disc->tracks.size() > 99) {
-		WARN_LOG(GDROM, "CUE: more than 99 tracks");
-		throw FlycastException(i18n::Ts("Invalid CUE file"));
+		ERROR_LOG(GDROM, "CUE: more than 99 tracks");
+		invalidCueError();
 	}
 
 	if (session_number == 0)
@@ -301,23 +314,25 @@ Disc* cue_parse(const char* file, std::vector<u8> *digest)
 		if (disc->type == GdRom)
 		{
 			// GD-Rom
-			if (disc->tracks.size() < 3)
-				throw FlycastException(i18n::Ts("CUE parse error: less than 3 tracks"));
+			if (disc->tracks.size() < 3) {
+				ERROR_LOG(GDROM, "CUE parse error: less than 3 tracks");
+				invalidCueError();
+			}
 			if (!disc->tracks[0].isDataTrack()) {
-				WARN_LOG(GDROM, "CUE: track 1 must be a data track");
-				throw FlycastException(i18n::Ts("Invalid CUE file"));
+				ERROR_LOG(GDROM, "CUE: track 1 must be a data track");
+				invalidCueError();
 			}
 			if (disc->tracks[1].isDataTrack()) {
-				WARN_LOG(GDROM, "CUE: track 2 must be an audio track");
-				throw FlycastException(i18n::Ts("Invalid CUE file"));
+				ERROR_LOG(GDROM, "CUE: track 2 must be an audio track");
+				invalidCueError();
 			}
 			if (!disc->tracks[2].isDataTrack()) {
-				WARN_LOG(GDROM, "CUE: track 3 must be a data track");
-				throw FlycastException(i18n::Ts("Invalid CUE file"));
+				ERROR_LOG(GDROM, "CUE: track 3 must be a data track");
+				invalidCueError();
 			}
 			if (disc->tracks[2].StartFAD != 45150) {
-				WARN_LOG(GDROM, "CUE: track 3 must start at FAD 45000+150, not %d", disc->tracks[2].StartFAD);
-				throw FlycastException(i18n::Ts("Invalid CUE file"));
+				ERROR_LOG(GDROM, "CUE: track 3 must start at FAD 45000+150, not %d", disc->tracks[2].StartFAD);
+				invalidCueError();
 			}
 			disc->FillGDSession();
 		}

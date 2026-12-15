@@ -90,6 +90,10 @@ struct CHDTrack : TrackFile
 	}
 };
 
+[[noreturn]] static void invalidChdError() {
+	throw FlycastException(i18n::T("Invalid CHD file"));
+}
+
 static u32 getSectorSize(const std::string& type)
 {
 	if (type == "AUDIO")
@@ -103,7 +107,8 @@ static u32 getSectorSize(const std::string& type)
 	else if (type == "MODE2_RAW" || type == "MODE2/2352" || type == "CDI/2352")
 		return 2352;	// CDROM XA Mode2 Data
 
-	throw FlycastException(strprintf(i18n::T("chd: track type %s is not supported"), type.c_str()));
+	ERROR_LOG(GDROM, "chd: track type %s is not supported", type.c_str());
+	invalidChdError();
 }
 
 void CHDDisc::tryOpen(const char* file)
@@ -111,7 +116,7 @@ void CHDDisc::tryOpen(const char* file)
 	hostfs::File *fp = hostfs::storage().openFile(file, "rb");
 	if (fp == nullptr)
 	{
-		WARN_LOG(COMMON, "Cannot open file '%s' errno %d", file, errno);
+		WARN_LOG(GDROM, "Cannot open file '%s' errno %d", file, errno);
 		throw FlycastException(strprintf(i18n::T("Cannot open CHD file %s"), file));
 	}
 
@@ -119,7 +124,7 @@ void CHDDisc::tryOpen(const char* file)
 
 	if (err != CHDERR_NONE)
 		// libchdr closes the file even in case of error (well, except in one case)
-		throw FlycastException(strprintf(i18n::T("Invalid CHD file %s"), file));
+		invalidChdError();
 
 	INFO_LOG(GDROM, "chd: parsing file %s", file);
 
@@ -131,8 +136,10 @@ void CHDDisc::tryOpen(const char* file)
 
 	sph = hunkbytes/(2352+96);
 
-	if (hunkbytes % (2352 + 96) != 0)
-		throw FlycastException(strprintf(i18n::T("Invalid hunkbytes for CHD file %s"), file));
+	if (hunkbytes % (2352 + 96) != 0) {
+		ERROR_LOG(GDROM, "Invalid hunkbytes for CHD file %s", file);
+		invalidChdError();
+	}
 
 	u32 tag;
 	u8 flags;
@@ -185,8 +192,10 @@ void CHDDisc::tryOpen(const char* file)
 			isGdrom = true;
 		}
 
-		if (tkid != (int)tracks.size() + 1)
-			throw FlycastException(i18n::Ts("Unexpected track number"));
+		if (tkid != (int)tracks.size() + 1) {
+			ERROR_LOG(GDROM, "chd: Unexpected track number");
+			invalidChdError();
+		}
 
 		// Subcode data is stored in the CHD but we don't use it. It doesn't change the sector layout.
 		if (strcmp(subtype, "NONE") != 0)
@@ -199,8 +208,10 @@ void CHDDisc::tryOpen(const char* file)
 		// When PGTYPE is prefixed with 'V', the pregap sectors are included in the track data,
 		// and thus counted in FRAMES. Otherwise they only take up space on the disc.
 		const u32 pregapInFile = pregap > 0 && pgtype[0] == 'V' ? (u32)pregap : 0;
-		if ((int)pregapInFile > frames)
-			throw FlycastException(i18n::Ts("Invalid CHD: pregap is longer than the track"));
+		if ((int)pregapInFile > frames) {
+			ERROR_LOG(GDROM, "Invalid CHD: pregap is longer than the track");
+			invalidChdError();
+		}
 
 		Track t;
 		// StartFAD is the position of INDEX 01, hence after the pregap
@@ -226,14 +237,18 @@ void CHDDisc::tryOpen(const char* file)
 	{
 		if (total_frames != 549300)
 			WARN_LOG(GDROM, "WARNING: chd: Total GD-Rom frames is wrong: %u frames (549300 expected) in %zu tracks", total_frames, tracks.size());
-		if (tracks.size() < 3)
-			throw FlycastException(i18n::Ts("Invalid CHD: less than 3 tracks"));
+		if (tracks.size() < 3) {
+			ERROR_LOG(GDROM, "Invalid CHD: less than 3 tracks");
+			invalidChdError();
+		}
 		FillGDSession();
 	}
 	else
 	{
-		if (tracks.empty())
-			throw FlycastException(i18n::Ts("Invalid CHD: no track found"));
+		if (tracks.empty()) {
+			ERROR_LOG(GDROM, "Invalid CHD: no track found");
+			invalidChdError();
+		}
 
 		Session ses;
 		ses.FirstTrack = 1;

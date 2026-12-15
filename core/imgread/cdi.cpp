@@ -4,6 +4,10 @@
 #include "oslib/i18n.h"
 #include "chdpsr/cdipsr.h"
 
+[[noreturn]] static void invalidCdiError() {
+	throw FlycastException(i18n::T("Invalid CDI image"));
+}
+
 Disc* cdi_parse(const char* file, std::vector<u8> *digest)
 {
 	if (get_file_extension(file) != "cdi")
@@ -13,22 +17,22 @@ Disc* cdi_parse(const char* file, std::vector<u8> *digest)
 
 	if (fsource == nullptr)
 	{
-		WARN_LOG(GDROM, "Cannot open file '%s' errno %d", file, errno);
+		ERROR_LOG(GDROM, "Cannot open file '%s' errno %d", file, errno);
 		throw FlycastException(strprintf(i18n::T("Cannot open CDI file %s"), file));
 	}
 	try {
 		image_s image = { 0 };
 		track_s track = { 0 };
 		if (!CDI_init(fsource, &image, file))
-			throw FlycastException(strprintf(i18n::T("Invalid CDI file %s"), file));
+			invalidCdiError();
 	
 		if (!CDI_get_sessions(fsource, &image)) {
-			WARN_LOG(GDROM, "Invalid CDI file '%s': can't get sessions", file);
-			throw FlycastException(i18n::Ts("Invalid CDI image"));
+			ERROR_LOG(GDROM, "Invalid CDI file '%s': can't get sessions", file);
+			invalidCdiError();
 		}
 		if (image.sessions > 255) {
-			WARN_LOG(GDROM, "Invalid CDI file '%s': too many sessions (%d)", file, image.sessions);
-			throw FlycastException(i18n::Ts("Invalid CDI image"));
+			ERROR_LOG(GDROM, "Invalid CDI file '%s': too many sessions (%d)", file, image.sessions);
+			invalidCdiError();
 		}
 
 		std::unique_ptr<Disc> rv = std::make_unique<Disc>();
@@ -45,8 +49,8 @@ Disc* cdi_parse(const char* file, std::vector<u8> *digest)
 			image.global_current_session++;
 
 			if (!CDI_get_tracks(fsource, &image)) {
-				WARN_LOG(GDROM, "Invalid CDI file '%s': can't get tracks", file);
-				throw FlycastException(i18n::Ts("Invalid CDI image"));
+				ERROR_LOG(GDROM, "Invalid CDI file '%s': can't get tracks", file);
+				invalidCdiError();
 			}
 
 			image.header_position = fsource->tell();
@@ -56,8 +60,8 @@ Disc* cdi_parse(const char* file, std::vector<u8> *digest)
 			else
 			{
 				if (image.tracks > 100) {
-					WARN_LOG(GDROM, "Invalid CDI file '%s': too many tracks (%d)", file, image.tracks);
-					throw FlycastException(i18n::Ts("Invalid CDI image"));
+					ERROR_LOG(GDROM, "Invalid CDI file '%s': too many tracks (%d)", file, image.tracks);
+					invalidCdiError();
 				}
 				// Clear cuesheet
 				image.remaining_tracks = image.tracks;
@@ -70,12 +74,12 @@ Disc* cdi_parse(const char* file, std::vector<u8> *digest)
 					track.number = image.tracks - image.remaining_tracks + 1;
 
 					if (!CDI_read_track (fsource, &image, &track))
-						throw FlycastException(i18n::Ts("Invalid CDI image"));
+						invalidCdiError();
 
 					if (track.sector_size != 2048 && track.sector_size != 2336 && track.sector_size != 2352 && track.sector_size != 2448)
 					{
-						WARN_LOG(GDROM, "Invalid sector size: %lu", track.sector_size);
-						throw FlycastException(i18n::Ts("Invalid CDI sector size"));
+						ERROR_LOG(GDROM, "Invalid sector size: %lu", track.sector_size);
+						invalidCdiError();
 					}
 
 					image.header_position = fsource->tell();

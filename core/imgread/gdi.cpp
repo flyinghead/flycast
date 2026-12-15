@@ -4,12 +4,16 @@
 #include "oslib/i18n.h"
 #include <sstream>
 
+[[noreturn]] static void invalidGdiError() {
+	throw FlycastException(i18n::T("Invalid GDI file"));
+}
+
 static Disc* load_gdi(const char* file, std::vector<u8> *digest)
 {
 	hostfs::File *t = hostfs::storage().openFile(file, "rb");
 	if (t == nullptr)
 	{
-		WARN_LOG(COMMON, "Cannot open file '%s' errno %d", file, errno);
+		ERROR_LOG(GDROM, "Cannot open file '%s' errno %d", file, errno);
 		throw FlycastException(strprintf(i18n::T("Cannot open GDI file %s"), file));
 	}
 
@@ -21,7 +25,8 @@ static Disc* load_gdi(const char* file, std::vector<u8> *digest)
 	if (gdi_len >= sizeof(gdi_data))
 	{
 		delete t;
-		throw FlycastException(i18n::Ts("GDI file too big"));
+		ERROR_LOG(GDROM, "GDI file too big");
+		invalidGdiError();
 	}
 
 	if (t->read(gdi_data, 1, gdi_len) != gdi_len)
@@ -34,8 +39,8 @@ static Disc* load_gdi(const char* file, std::vector<u8> *digest)
 	u32 trackCount = 0;
 	gdi >> trackCount;
 	if (trackCount < 3 || trackCount > 99) {
-		WARN_LOG(GDROM, "Invalid track count: %d", trackCount);
-		throw FlycastException(i18n::Ts("Invalid GDI file"));
+		ERROR_LOG(GDROM, "Invalid track count: %d", trackCount);
+		invalidGdiError();
 	}
 
 	INFO_LOG(GDROM, "GDI: %d tracks", trackCount);
@@ -60,7 +65,7 @@ static Disc* load_gdi(const char* file, std::vector<u8> *digest)
 		char last;
 		do {
 			if (!(gdi >> last))
-				throw FlycastException(i18n::T("Invalid GDI file"));
+				invalidGdiError();
 		} while (isspace((unsigned char)last));
 		
 		if (last == '"')
@@ -68,7 +73,7 @@ static Disc* load_gdi(const char* file, std::vector<u8> *digest)
 			gdi >> std::noskipws;
 			for(;;) {
 				if (!(gdi >> last))
-					throw FlycastException(i18n::T("Invalid GDI file"));
+					invalidGdiError();
 				if (last == '"')
 					break;
 				track_filename += last;
@@ -83,43 +88,43 @@ static Disc* load_gdi(const char* file, std::vector<u8> *digest)
 		gdi >> OFFSET;
 
 		if (TRACK < 1 || TRACK > trackCount) {
-			WARN_LOG(GDROM, "Track number out of bounds: %d", TRACK);
-			throw FlycastException(i18n::Ts("Invalid GDI file"));
+			ERROR_LOG(GDROM, "Track number out of bounds: %d", TRACK);
+			invalidGdiError();
 		}
 		if (CTRL != 0 && CTRL != 4) {
-			WARN_LOG(GDROM, "Unsupported track type: %d", CTRL);
-			throw FlycastException(i18n::Ts("Invalid GDI file"));
+			ERROR_LOG(GDROM, "Unsupported track type: %d", CTRL);
+			invalidGdiError();
 		}
 		switch (TRACK)
 		{
 		case 1:
 			if (CTRL != 4) {
-				WARN_LOG(GDROM, "Track 1 must be a data track");
-				throw FlycastException(i18n::Ts("Invalid GDI file"));
+				ERROR_LOG(GDROM, "Track 1 must be a data track");
+				invalidGdiError();
 			}
 			break;
 		case 2:
 			if (CTRL != 0) {
-				WARN_LOG(GDROM, "Track 2 must be an audio track");
-				throw FlycastException(i18n::Ts("Invalid GDI file"));
+				ERROR_LOG(GDROM, "Track 2 must be an audio track");
+				invalidGdiError();
 			}
 			break;
 		case 3:
 			if (CTRL != 4) {
-				WARN_LOG(GDROM, "Track 3 must be a data track");
-				throw FlycastException(i18n::Ts("Invalid GDI file"));
+				ERROR_LOG(GDROM, "Track 3 must be a data track");
+				invalidGdiError();
 			}
 			if (FADS != 45000) {
-				WARN_LOG(GDROM, "Track 3 should start at 45000, not %d", FADS);
-				throw FlycastException(i18n::Ts("Invalid GDI file"));
+				ERROR_LOG(GDROM, "Track 3 should start at 45000, not %d", FADS);
+				invalidGdiError();
 			}
 			break;
 		default:
 			break;
 		}
 		if (SSIZE != 2352 && SSIZE != 2048) {
-			WARN_LOG(GDROM, "Unsupported sector size: %d", SSIZE);
-			throw FlycastException(i18n::Ts("Invalid GDI file"));
+			ERROR_LOG(GDROM, "Unsupported sector size: %d", SSIZE);
+			invalidGdiError();
 		}
 
 		DEBUG_LOG(GDROM, "file[%d] \"%s\": FAD:%d, CTRL:%d, SSIZE:%d, OFFSET:%d", TRACK, track_filename.c_str(), FADS, CTRL, SSIZE, OFFSET);
@@ -143,8 +148,8 @@ static Disc* load_gdi(const char* file, std::vector<u8> *digest)
 	}
 
 	if (disc->tracks.size() != trackCount) {
-		WARN_LOG(GDROM, "Track count %d but found %d tracks", trackCount, (int)disc->tracks.size());
-		throw FlycastException(i18n::Ts("Invalid GDI file"));
+		ERROR_LOG(GDROM, "Track count %d but found %d tracks", trackCount, (int)disc->tracks.size());
+		invalidGdiError();
 	}
 	disc->FillGDSession();
 	if (digest != nullptr)
