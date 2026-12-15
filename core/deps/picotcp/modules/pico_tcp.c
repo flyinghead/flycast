@@ -233,6 +233,33 @@ static int32_t pico_enqueue_segment(struct pico_tcp_queue *tq, void *f)
     return do_enqueue_segment(tq, f, payload_len);
 }
 
+/* Enqueue one half of a split segment. The two halves carry one header's
+   overhead more than the segment they replace, so they are queued even when
+   that takes the queue past max_size: refusing one would leave a half that is
+   sent once and never retransmitted. */
+static int32_t pico_enqueue_split_half(struct pico_tcp_queue *tq, void *f)
+{
+    uint16_t payload_len;
+    int32_t ret = -1;
+
+    if (!f)
+        return -1;
+
+    payload_len = enqueue_segment_len(tq, f);
+    if (payload_len == 0)
+        return -1;
+
+    PICOTCP_MUTEX_LOCK(Mutex);
+    if (pico_tree_insert(&tq->pool, f) == 0)
+    {
+        tq->size += (uint16_t)payload_len;
+        tq->frames++;
+        ret = (int32_t)payload_len;
+    }
+    PICOTCP_MUTEX_UNLOCK(Mutex);
+    return ret;
+}
+
 static void pico_discard_segment(struct pico_tcp_queue *tq, void *f)
 {
     void *f1;
@@ -2963,13 +2990,13 @@ static struct pico_frame *tcp_split_segment(struct pico_socket_tcp *t, struct pi
     pico_discard_segment(&t->tcpq_out, f);
 
     /* Enqueue f2 for later send... */
-    if (pico_enqueue_segment(&t->tcpq_out, f2) < 0) {
+    if (pico_enqueue_split_half(&t->tcpq_out, f2) <= 0) {
         tcp_dbg("Discarding invalid segment\n");
         pico_frame_discard(f2);
         f2 = NULL;
     }
     /* Enqueue f1 */
-    if (pico_enqueue_segment(&t->tcpq_out, f1) < 0) {
+    if (pico_enqueue_split_half(&t->tcpq_out, f1) <= 0) {
         tcp_dbg("Discarding invalid segment f1\n");
         pico_frame_discard(f1);
         if (f2)
