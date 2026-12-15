@@ -1329,6 +1329,7 @@ msgid "Hide Legacy Naomi Roms"
 msgstr ""
 
 #: core/ui/settings_general.cpp:397
+#| msgid "Hide .bin, .dat and .lst files from the content browser"
 msgid "Hide .bin and .dat files from the content browser"
 msgstr ""
 
@@ -2726,6 +2727,7 @@ msgid "Act as Master"
 msgstr ""
 
 #: core/ui/settings_network.cpp:224
+# Maximum Speed should not be translated
 msgid "Only used for Maximum Speed. One of the peer must be master."
 msgstr ""
 
@@ -2790,6 +2792,7 @@ msgid "1 (Twin, Satellite)"
 msgstr ""
 
 #: core/ui/settings_network.cpp:262
+# F355 Twin and Derby Owners Club should not be translated
 msgid "One screen configuration (F355 Twin, Derby Owners Club satellite)"
 msgstr ""
 
@@ -2798,6 +2801,7 @@ msgid "2+ (Deluxe, Main screen)"
 msgstr ""
 
 #: core/ui/settings_network.cpp:265
+# Airline Pilot, Derby Owners Club, F355 Deluxe and Sega Strike Fighter should not be translated
 msgid ""
 "Two or three screens configuration (Airline Pilot, Derby Owners Club main "
 "screen, F355 Deluxe, Sega Strike Fighter)"
