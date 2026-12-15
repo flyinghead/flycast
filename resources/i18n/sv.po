@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 10:37+0100\n"
-"PO-Revision-Date: 2026-12-15 09:56\n"
+"PO-Revision-Date: 2026-12-15 10:55\n"
 "Last-Translator: \n"
 "Language: sv_SE\n"
 "MIME-Version: 1.0\n"
@@ -314,7 +314,7 @@ msgstr "CUE-fil: kan inte öppna spår %s"
 
 #: core/imgread/chd.cpp:94
 msgid "Invalid CHD file"
-msgstr ""
+msgstr "Ogiltig CHD-fil"
 
 #: core/imgread/chd.cpp:120
 #, c-format
