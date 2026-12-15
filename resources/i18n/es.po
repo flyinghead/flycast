@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 10:37+0100\n"
-"PO-Revision-Date: 2026-12-15 09:55\n"
+"PO-Revision-Date: 2026-12-15 10:55\n"
 "Last-Translator: \n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
@@ -315,7 +315,7 @@ msgstr "Archivo CUE: no se puede abrir la pista %s"
 
 #: core/imgread/chd.cpp:94
 msgid "Invalid CHD file"
-msgstr ""
+msgstr "Archivo CHD no válido"
 
 #: core/imgread/chd.cpp:120
 #, c-format
@@ -895,7 +895,7 @@ msgstr ""
 
 #: core/ui/settings_video.cpp:400
 msgid "Helps with texture corruption and depth issues on AMD and Mali GPUs. Can also help other GPUs in some cases."
-msgstr ""
+msgstr "Mitiga la corrupción de texturas y los problemas de profundidad en AMD y Mali GPU. En algunos casos podría ayudar también a otros GPU."
 
 #: core/ui/settings_video.cpp:401
 msgid "Copy Rendered Textures to VRAM"
