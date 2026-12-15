@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 10:37+0100\n"
-"PO-Revision-Date: 2026-12-15 09:55\n"
+"PO-Revision-Date: 2026-12-15 10:55\n"
 "Last-Translator: \n"
 "Language: ja_JP\n"
 "MIME-Version: 1.0\n"
@@ -314,7 +314,7 @@ msgstr "CUEファイル: トラック %s を開くことができません"
 
 #: core/imgread/chd.cpp:94
 msgid "Invalid CHD file"
-msgstr ""
+msgstr "無効なCHDファイル"
 
 #: core/imgread/chd.cpp:120
 #, c-format
@@ -890,11 +890,11 @@ msgstr "アップスケーリング時のテクスチャの滲みを軽減しま
 
 #: core/ui/settings_video.cpp:399
 msgid "Scale Vertex Position"
-msgstr ""
+msgstr "頂点座標のスケーリング"
 
 #: core/ui/settings_video.cpp:400
 msgid "Helps with texture corruption and depth issues on AMD and Mali GPUs. Can also help other GPUs in some cases."
-msgstr ""
+msgstr "AMD 及び Mali GPUのテクスチャ破損や深度の問題の解決に役立ちます。場合によっては他の GPUでも効果があります。"
 
 #: core/ui/settings_video.cpp:401
 msgid "Copy Rendered Textures to VRAM"
@@ -2878,7 +2878,7 @@ msgstr "DirectX 9はNaomi 2ゲームをサポートしていません。別の�
 
 #: core/rend/metal/metal_context.mm:87
 msgid "The Metal renderer requires macOS 12 or later. Falling back to OpenGL."
-msgstr ""
+msgstr "Metal レンダラーは macOS 12 以降が必要です。OpenGL にフォールバックします。"
 
 #: core/rend/vulkan/adreno.cpp:154
 msgid "Can't open zip file"
