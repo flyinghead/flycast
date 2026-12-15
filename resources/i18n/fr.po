@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 10:37+0100\n"
-"PO-Revision-Date: 2026-12-15 09:55\n"
+"PO-Revision-Date: 2026-12-15 10:55\n"
 "Last-Translator: \n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
@@ -314,7 +314,7 @@ msgstr "Fichier CUE : impossible d'ouvrir la piste %s"
 
 #: core/imgread/chd.cpp:94
 msgid "Invalid CHD file"
-msgstr ""
+msgstr "Fichier CHD invalide"
 
 #: core/imgread/chd.cpp:120
 #, c-format
@@ -890,11 +890,11 @@ msgstr "Améliore les problèmes de bord débordant des textures avec une résol
 
 #: core/ui/settings_video.cpp:399
 msgid "Scale Vertex Position"
-msgstr ""
+msgstr "Normaliser les Positions des Sommets"
 
 #: core/ui/settings_video.cpp:400
 msgid "Helps with texture corruption and depth issues on AMD and Mali GPUs. Can also help other GPUs in some cases."
-msgstr ""
+msgstr "Améliore les problèmes de corruption de texture et problèmes de profondeur avec les processeurs graphiques AMD et Mali. Peut aussi aider avec d'autres processeurs dans certains cas."
 
 #: core/ui/settings_video.cpp:401
 msgid "Copy Rendered Textures to VRAM"
@@ -2879,7 +2879,7 @@ msgstr "DirectX 9 ne supporte les jeux Naomi 2. Sélectionnez une API graphique 
 
 #: core/rend/metal/metal_context.mm:87
 msgid "The Metal renderer requires macOS 12 or later. Falling back to OpenGL."
-msgstr ""
+msgstr "Le moteur de rendu Metal nécessite macOS 12 ou supérieur. Retour à OpenGL."
 
 #: core/rend/vulkan/adreno.cpp:154
 msgid "Can't open zip file"
