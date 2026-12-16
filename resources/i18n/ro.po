@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 10:37+0100\n"
-"PO-Revision-Date: 2026-12-15 10:55\n"
+"PO-Revision-Date: 2026-12-16 17:03\n"
 "Last-Translator: \n"
 "Language: ro_RO\n"
 "MIME-Version: 1.0\n"
@@ -888,11 +888,11 @@ msgstr "Ajută la evitarea artefactelor de textură la scalarea imaginii. Dezact
 
 #: core/ui/settings_video.cpp:399
 msgid "Scale Vertex Position"
-msgstr ""
+msgstr "Scalează poziția vârfurilor"
 
 #: core/ui/settings_video.cpp:400
 msgid "Helps with texture corruption and depth issues on AMD and Mali GPUs. Can also help other GPUs in some cases."
-msgstr ""
+msgstr "Ajută la remedierea erorilor de afișare a texturilor și a problemelor de adâncime pe GPU-urile AMD și Mali. În unele cazuri, poate ajuta și pe alte GPU-uri."
 
 #: core/ui/settings_video.cpp:401
 msgid "Copy Rendered Textures to VRAM"
@@ -2876,7 +2876,7 @@ msgstr "DirectX 9 nu acceptă jocuri Naomi 2. Selectează o altă API de grafic�
 
 #: core/rend/metal/metal_context.mm:87
 msgid "The Metal renderer requires macOS 12 or later. Falling back to OpenGL."
-msgstr ""
+msgstr "Motorul de randare Metal necesită macOS 12 sau o versiune ulterioară. Se revine la OpenGL."
 
 #: core/rend/vulkan/adreno.cpp:154
 msgid "Can't open zip file"
