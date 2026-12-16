@@ -214,7 +214,6 @@ private:
 	u64 startTime = 0;
 	u32 stepRangeFrom = 0;
 	u32 stepRangeTo = 0;
-	bool stopRequested = false;
 	std::mutex mutex;
 	Sh4Executor *interpreter = nullptr;
 	Sh4Executor *recompiler = nullptr;
