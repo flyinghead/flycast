@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 10:37+0100\n"
-"PO-Revision-Date: 2026-12-15 10:55\n"
+"PO-Revision-Date: 2026-12-16 17:03\n"
 "Last-Translator: \n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
@@ -890,11 +890,11 @@ msgstr "Hilft gegen Texturartefakte beim Hochskalieren. Deaktivieren kann helfen
 
 #: core/ui/settings_video.cpp:399
 msgid "Scale Vertex Position"
-msgstr ""
+msgstr "Vertexposition skalieren"
 
 #: core/ui/settings_video.cpp:400
 msgid "Helps with texture corruption and depth issues on AMD and Mali GPUs. Can also help other GPUs in some cases."
-msgstr ""
+msgstr "Hilft bei Texturfehlern und Problemen mit der Tiefendarstellung auf AMD- und Mali-GPUs. Kann in manchen Fällen auch bei anderen GPUs helfen."
 
 #: core/ui/settings_video.cpp:401
 msgid "Copy Rendered Textures to VRAM"
@@ -2877,7 +2877,7 @@ msgstr "DirectX 9 unterstützt keine Naomi-2-Spiele. Wähle eine andere Grafik-A
 
 #: core/rend/metal/metal_context.mm:87
 msgid "The Metal renderer requires macOS 12 or later. Falling back to OpenGL."
-msgstr ""
+msgstr "Der Metal-Renderer benötigt macOS 12 oder neuer. Es wird auf OpenGL zurückgegriffen."
 
 #: core/rend/vulkan/adreno.cpp:154
 msgid "Can't open zip file"
