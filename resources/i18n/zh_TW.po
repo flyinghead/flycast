@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 11:57+0100\n"
-"PO-Revision-Date: 2026-11-22 15:42\n"
+"POT-Creation-Date: 2026-12-15 10:37+0100\n"
+"PO-Revision-Date: 2026-12-15 10:55\n"
 "Last-Translator: \n"
 "Language: zh_TW\n"
 "MIME-Version: 1.0\n"
@@ -17,85 +17,85 @@ msgstr ""
 "X-Crowdin-File-ID: 13\n"
 "Language-Team: Chinese Traditional\n"
 
-#: core/achievements/achievements.cpp:389
+#: core/achievements/achievements.cpp:393
 #, c-format
 msgid "User %s authenticated"
 msgstr "使用者 %s 已驗證"
 
-#: core/achievements/achievements.cpp:405
+#: core/achievements/achievements.cpp:409
 msgid "RetroAchievements authentication failed"
 msgstr "RetroAchievements 驗證失敗"
 
-#: core/achievements/achievements.cpp:440
+#: core/achievements/achievements.cpp:444
 msgid "No user token returned"
 msgstr "未回傳使用者令牌"
 
-#: core/achievements/achievements.cpp:595
+#: core/achievements/achievements.cpp:599
 msgid "RetroAchievements disconnected"
 msgstr "RetroAchievements 已中斷連線"
 
-#: core/achievements/achievements.cpp:599
+#: core/achievements/achievements.cpp:603
 msgid "RetroAchievements reconnected"
 msgstr "RetroAchievements 已重新連線"
 
-#: core/achievements/achievements.cpp:629
+#: core/achievements/achievements.cpp:633
 #, c-format
 msgid "Achievement %s unlocked!"
 msgstr "成就 %s 已解鎖！"
 
-#: core/achievements/achievements.cpp:669
+#: core/achievements/achievements.cpp:673
 #, c-format
 msgid "Leaderboard %s started"
 msgstr "排行榜 %s 已開始"
 
-#: core/achievements/achievements.cpp:676
+#: core/achievements/achievements.cpp:680
 #, c-format
 msgid "Leaderboard %s failed"
 msgstr "排行榜 %s 失敗"
 
-#: core/achievements/achievements.cpp:683
+#: core/achievements/achievements.cpp:687
 #, c-format
 msgid "Leaderboard %s submitted"
 msgstr "排行榜 %s 已提交"
 
-#: core/achievements/achievements.cpp:708
+#: core/achievements/achievements.cpp:713
 #, c-format
 msgid "Mastered %s"
 msgstr "已精通 %s"
 
-#: core/achievements/achievements.cpp:708
+#: core/achievements/achievements.cpp:713
 #, c-format
 msgid "Completed %s"
 msgstr "已完成 %s"
 
-#: core/achievements/achievements.cpp:711
+#: core/achievements/achievements.cpp:716
 #, c-format
 msgid "%d achievements, %d points"
 msgstr "%d 項成就，%d 分"
 
-#: core/achievements/achievements.cpp:959
+#: core/achievements/achievements.cpp:977
 #, c-format
 msgid "You have %d of %d achievements unlocked."
 msgstr "您已解鎖 %d/%d 項成就。"
 
-#: core/achievements/achievements.cpp:961
+#: core/achievements/achievements.cpp:979
 msgid "This game has no achievements."
 msgstr "此遊戲沒有成就。"
 
-#: core/achievements/achievements.cpp:966 core/ui/settings_general.cpp:421
+#: core/achievements/achievements.cpp:984 core/ui/settings_general.cpp:421
 #: core/ui/gui_achievements.cpp:311
 msgid "Hardcore Mode"
 msgstr "極限模式"
 
-#: core/achievements/achievements.cpp:997
+#: core/achievements/achievements.cpp:1019
 msgid "Hardcore mode disabled"
 msgstr "極限模式已停用"
 
-#: core/achievements/achievements.cpp:997
+#: core/achievements/achievements.cpp:1019
 msgid "Unrecognized media inserted"
 msgstr "無法辨識的媒體已插入"
 
-#: core/achievements/achievements.cpp:1004
+#: core/achievements/achievements.cpp:1026
 msgid "Media change failed"
 msgstr "媒體切換失敗"
 
@@ -249,7 +249,7 @@ msgstr "預設滑鼠"
 msgid "Mouse %d"
 msgstr "滑鼠 %d"
 
-#: core/sdl/sdl.cpp:1011 core/windows/winmain.cpp:376
+#: core/sdl/sdl.cpp:1036 core/windows/winmain.cpp:376
 msgid "Flycast Error"
 msgstr "Flycast 錯誤"
 
@@ -294,125 +294,57 @@ msgstr "無效的檔案名稱 %s"
 msgid "Unknown disk format"
 msgstr "未知的磁碟格式"
 
-#: core/imgread/common.cpp:390 core/emulator.cpp:656
+#: core/imgread/common.cpp:390 core/emulator.cpp:670
 msgid "This media cannot be loaded"
 msgstr "無法載入此媒體"
 
-#: core/imgread/cue.cpp:57
+#: core/imgread/cue.cpp:48
+msgid "Invalid CUE file"
+msgstr "無效的 CUE 檔案"
+
+#: core/imgread/cue.cpp:61
 #, c-format
 msgid "Cannot open CUE file %s"
 msgstr "無法開啟 CUE 檔案 %s"
 
-#: core/imgread/cue.cpp:68
-msgid "CUE parse error: CUE file too big"
-msgstr "CUE 解析錯誤：CUE 檔案過大"
-
-#: core/imgread/cue.cpp:162 core/imgread/cue.cpp:170 core/imgread/cue.cpp:185
-#: core/imgread/cue.cpp:217 core/imgread/cue.cpp:221 core/imgread/cue.cpp:280
-#: core/imgread/cue.cpp:296 core/imgread/cue.cpp:308 core/imgread/cue.cpp:312
-#: core/imgread/cue.cpp:316 core/imgread/cue.cpp:320
-msgid "Invalid CUE file"
-msgstr "無效的 CUE 檔案"
-
-#: core/imgread/cue.cpp:190 core/imgread/cue.cpp:270
+#: core/imgread/cue.cpp:196 core/imgread/cue.cpp:281
 #, c-format
 msgid "CUE file: cannot open track %s"
 msgstr "CUE 檔案：無法開啟音軌 %s"
 
-#: core/imgread/cue.cpp:209
-msgid "Invalid PREGAP in CUE file"
-msgstr ""
+#: core/imgread/chd.cpp:94
+msgid "Invalid CHD file"
+msgstr "無效的 CHD 檔案"
 
-#: core/imgread/cue.cpp:226
-#, c-format
-msgid "CUE file: track has unknown sector type: %s"
-msgstr "CUE 檔案：音軌含有未知的磁區類型：%s"
-
-#: core/imgread/cue.cpp:293
-msgid "CUE parse error: failed to parse or invalid file with 0 tracks"
-msgstr "CUE 解析錯誤：解析失敗，或含 0 個音軌的無效檔案"
-
-#: core/imgread/cue.cpp:305
-msgid "CUE parse error: less than 3 tracks"
-msgstr "CUE 解析錯誤：少於 3 個音軌"
-
-#: core/imgread/chd.cpp:106
-#, c-format
-msgid "chd: track type %s is not supported"
-msgstr "chd：音軌類型 %s 不受支援"
-
-#: core/imgread/chd.cpp:115
+#: core/imgread/chd.cpp:120
 #, c-format
 msgid "Cannot open CHD file %s"
 msgstr "無法開啟 CHD 檔案 %s"
 
-#: core/imgread/chd.cpp:122
-#, c-format
-msgid "Invalid CHD file %s"
-msgstr "無效的 CHD 檔案 %s"
+#: core/imgread/gdi.cpp:8
+msgid "Invalid GDI file"
+msgstr "無效的 GDI 檔案"
 
-#: core/imgread/chd.cpp:135
-#, c-format
-msgid "Invalid hunkbytes for CHD file %s"
-msgstr "CHD 檔案 %s 的 hunkbytes 無效"
-
-#: core/imgread/chd.cpp:189
-msgid "Unexpected track number"
-msgstr "非預期的音軌編號"
-
-#: core/imgread/chd.cpp:203
-msgid "Invalid CHD: pregap is longer than the track"
-msgstr ""
-
-#: core/imgread/chd.cpp:230
-msgid "Invalid CHD: less than 3 tracks"
-msgstr "無效的 CHD：少於 3 個音軌"
-
-#: core/imgread/chd.cpp:236
-msgid "Invalid CHD: no track found"
-msgstr "無效的 CHD：找不到音軌"
-
-#: core/imgread/gdi.cpp:13
+#: core/imgread/gdi.cpp:17
 #, c-format
 msgid "Cannot open GDI file %s"
 msgstr "無法開啟 GDI 檔案 %s"
 
-#: core/imgread/gdi.cpp:24
-msgid "GDI file too big"
-msgstr "GDI 檔案過大"
-
-#: core/imgread/gdi.cpp:38 core/imgread/gdi.cpp:63 core/imgread/gdi.cpp:71
-#: core/imgread/gdi.cpp:87 core/imgread/gdi.cpp:91 core/imgread/gdi.cpp:98
-#: core/imgread/gdi.cpp:104 core/imgread/gdi.cpp:110 core/imgread/gdi.cpp:114
-#: core/imgread/gdi.cpp:122 core/imgread/gdi.cpp:147
-msgid "Invalid GDI file"
-msgstr "無效的 GDI 檔案"
-
-#: core/imgread/gdi.cpp:134
+#: core/imgread/gdi.cpp:139
 #, c-format
 msgid "GDI file: Cannot open track %s"
 msgstr "GDI 檔案：無法開啟音軌 %s"
 
-#: core/imgread/cdi.cpp:17
+#: core/imgread/cdi.cpp:8
+msgid "Invalid CDI image"
+msgstr "無效的 CDI 映像檔"
+
+#: core/imgread/cdi.cpp:21
 #, c-format
 msgid "Cannot open CDI file %s"
 msgstr "無法開啟 CDI 檔案 %s"
 
-#: core/imgread/cdi.cpp:23
-#, c-format
-msgid "Invalid CDI file %s"
-msgstr "無效的 CDI 檔案 %s"
-
-#: core/imgread/cdi.cpp:27 core/imgread/cdi.cpp:31 core/imgread/cdi.cpp:49
-#: core/imgread/cdi.cpp:60 core/imgread/cdi.cpp:73
-msgid "Invalid CDI image"
-msgstr "無效的 CDI 映像檔"
-
-#: core/imgread/cdi.cpp:78
-msgid "Invalid CDI sector size"
-msgstr "無效的 CDI 磁區大小"
-
-#: core/imgread/cdi.cpp:126
+#: core/imgread/cdi.cpp:130
 msgid "Cannot re-open CDI file"
 msgstr "無法重新開啟 CDI 檔案"
 
@@ -555,501 +487,501 @@ msgstr "Naomi 啟動失敗"
 msgid "Invalid cart size"
 msgstr "無效的卡匣大小"
 
-#: core/cheats.cpp:780 core/cheats.cpp:785
+#: core/cheats.cpp:804 core/cheats.cpp:809
 msgid "Invalid cheat code"
 msgstr "無效的金手指"
 
-#: core/cheats.cpp:867 core/cheats.cpp:906 core/cheats.cpp:919
+#: core/cheats.cpp:891 core/cheats.cpp:930 core/cheats.cpp:943
 msgid "Missing value"
 msgstr "缺少數值"
 
-#: core/cheats.cpp:885
+#: core/cheats.cpp:909
 msgid "Missing values"
 msgstr "缺少多個數值"
 
-#: core/cheats.cpp:932
+#: core/cheats.cpp:956
 msgid "Missing address or value"
 msgstr "缺少位址或數值"
 
-#: core/cheats.cpp:941 core/cheats.cpp:1045
+#: core/cheats.cpp:965 core/cheats.cpp:1069
 msgid "Unsupported cheat type"
 msgstr "不支援的金手指類型"
 
-#: core/cheats.cpp:949
+#: core/cheats.cpp:973
 msgid "Missing count or value"
 msgstr "缺少計數或數值"
 
-#: core/cheats.cpp:963 core/cheats.cpp:987
+#: core/cheats.cpp:987 core/cheats.cpp:1011
 msgid "Missing count or destination address"
 msgstr "缺少計數或目標位址"
 
-#: core/cheats.cpp:975
+#: core/cheats.cpp:999
 msgid "Master codes aren't supported"
 msgstr "不支援主控碼"
 
-#: core/cheats.cpp:1005 core/cheats.cpp:1034
+#: core/cheats.cpp:1029 core/cheats.cpp:1058
 msgid "Unsupported conditional code"
 msgstr "不支援的條件碼"
 
-#: core/cheats.cpp:1015
+#: core/cheats.cpp:1039
 msgid "Missing test address"
 msgstr "缺少測試位址"
 
-#: core/cheats.cpp:1116
+#: core/cheats.cpp:1140
 msgid "Can't save cheat file"
 msgstr "無法儲存金手指檔案"
 
-#: core/ui/settings_video.cpp:85
+#: core/ui/settings_video.cpp:97
 msgid "Graphics API"
 msgstr "圖形 API"
 
-#: core/ui/settings_video.cpp:96
+#: core/ui/settings_video.cpp:108
 msgid "MoltenVK: An implementation of Vulkan that runs on Apple's Metal graphics framework"
 msgstr "MoltenVK：在 Apple 的 Metal 圖形框架上執行的 Vulkan 實作"
 
-#: core/ui/settings_video.cpp:116
+#: core/ui/settings_video.cpp:132
 msgid "Transparent Sorting"
 msgstr "透明排序"
 
-#: core/ui/settings_video.cpp:121
+#: core/ui/settings_video.cpp:137
 msgid "Per Triangle"
 msgstr "逐三角面"
 
-#: core/ui/settings_video.cpp:123
+#: core/ui/settings_video.cpp:139
 msgid "Sort transparent polygons per triangle. Fast but may produce graphical glitches"
 msgstr "依每個三角面排序透明多邊形。速度快，但可能產生圖形瑕疵"
 
-#: core/ui/settings_video.cpp:125
+#: core/ui/settings_video.cpp:141
 msgid "Per Strip"
 msgstr "逐條帶"
 
-#: core/ui/settings_video.cpp:127
+#: core/ui/settings_video.cpp:143
 msgid "Sort transparent polygons per strip. Faster but may produce graphical glitches"
 msgstr "依每條條帶排序透明多邊形。速度更快，但可能產生圖形瑕疵"
 
-#: core/ui/settings_video.cpp:131
+#: core/ui/settings_video.cpp:147
 msgid "Per Pixel"
 msgstr "逐像素"
 
-#: core/ui/settings_video.cpp:133
+#: core/ui/settings_video.cpp:149
 msgid "Sort transparent polygons per pixel. Slower but accurate"
 msgstr "依每個像素排序透明多邊形。速度較慢，但較精確"
 
-#: core/ui/settings_video.cpp:153
+#: core/ui/settings_video.cpp:169
 msgid "Rendering Options"
 msgstr "渲染選項"
 
-#: core/ui/settings_video.cpp:156
+#: core/ui/settings_video.cpp:172
 msgid "Half"
 msgstr "一半"
 
-#: core/ui/settings_video.cpp:156 core/ui/settings_network.cpp:40
+#: core/ui/settings_video.cpp:172 core/ui/settings_network.cpp:40
 msgid "Native"
 msgstr "原生"
 
-#: core/ui/settings_video.cpp:201
+#: core/ui/settings_video.cpp:217
 msgid "Internal Resolution"
 msgstr "內部解析度"
 
-#: core/ui/settings_video.cpp:203
+#: core/ui/settings_video.cpp:219
 msgid "Internal render resolution. Higher is better, but more demanding on the GPU. Values higher than your display resolution (but no more than double your display resolution) can be used for supersampling, which provides high-quality antialiasing without reducing sharpness."
 msgstr "內部渲染解析度。越高越好，但對 GPU 的要求也越高。高於顯示解析度的值（但不超過顯示解析度的兩倍）可用於超採樣，可在不降低銳利度的情況下提供高品質的反鋸齒效果。"
 
-#: core/ui/settings_video.cpp:204
+#: core/ui/settings_video.cpp:220
 msgid "Integer Scaling"
 msgstr "整數縮放"
 
-#: core/ui/settings_video.cpp:204
+#: core/ui/settings_video.cpp:220
 msgid "Scales the output by the maximum integer multiple allowed by the display resolution."
 msgstr "以顯示解析度所允許的最大整數倍數來縮放輸出。"
 
-#: core/ui/settings_video.cpp:205
+#: core/ui/settings_video.cpp:221
 msgid "Linear Interpolation"
 msgstr "線性內插"
 
-#: core/ui/settings_video.cpp:205
+#: core/ui/settings_video.cpp:221
 msgid "Scales the output with linear interpolation. Will use nearest neighbor interpolation otherwise. Disable with integer scaling."
 msgstr "以線性內插方式縮放輸出。否則將使用最近相鄰內插。請在啟用整數縮放時停用此選項。"
 
-#: core/ui/settings_video.cpp:207
+#: core/ui/settings_video.cpp:223
 msgid "VSync"
 msgstr "垂直同步"
 
-#: core/ui/settings_video.cpp:207
+#: core/ui/settings_video.cpp:223
 msgid "Synchronizes the frame rate with the screen refresh rate. Recommended"
 msgstr "將影格率與螢幕更新率同步。建議啟用。"
 
-#: core/ui/settings_video.cpp:212
+#: core/ui/settings_video.cpp:228
 msgid "Frame Pacing (Experimental)"
 msgstr "影格節奏（實驗性）"
 
-#: core/ui/settings_video.cpp:213
+#: core/ui/settings_video.cpp:229
 msgid "Provide the GPU with presentation timing for each frame to replicate original frame pacing."
 msgstr "為每個影格提供 GPU 呈現時間，以複製原始的影格節奏。"
 
-#: core/ui/settings_video.cpp:216
+#: core/ui/settings_video.cpp:232
 msgid "Duplicate frames"
 msgstr "重複影格"
 
-#: core/ui/settings_video.cpp:216
+#: core/ui/settings_video.cpp:232
 msgid "Duplicate frames on high refresh rate monitors (120 Hz and higher)"
 msgstr "在高更新率螢幕（120 Hz 及以上）上重複影格"
 
-#: core/ui/settings_video.cpp:221
+#: core/ui/settings_video.cpp:237
 msgid "Show VMU In-game"
 msgstr "遊戲中顯示 VMU"
 
-#: core/ui/settings_video.cpp:221
+#: core/ui/settings_video.cpp:237
 msgid "Show the VMU LCD screens while in-game"
 msgstr "在遊戲進行中顯示 VMU LCD 螢幕"
 
-#: core/ui/settings_video.cpp:223
+#: core/ui/settings_video.cpp:239
 msgid "Show VMU on Secondary Display"
 msgstr ""
 
-#: core/ui/settings_video.cpp:224
+#: core/ui/settings_video.cpp:240
 msgid "Show the VMU LCD screen of controller A on the secondary display, if any"
 msgstr ""
 
-#: core/ui/settings_video.cpp:228
+#: core/ui/settings_video.cpp:244
 msgid "Secondary Display Scaling:"
 msgstr ""
 
-#: core/ui/settings_video.cpp:230
+#: core/ui/settings_video.cpp:246
 msgid "Fit"
 msgstr ""
 
-#: core/ui/settings_video.cpp:230
+#: core/ui/settings_video.cpp:246
 msgid "Scale the VMU screen to fill as much of the display as possible while keeping its aspect ratio"
 msgstr ""
 
-#: core/ui/settings_video.cpp:232
+#: core/ui/settings_video.cpp:248
 msgid "Integer"
 msgstr ""
 
-#: core/ui/settings_video.cpp:232
+#: core/ui/settings_video.cpp:248
 msgid "Scale the VMU screen by the largest whole number that fits, for evenly sized pixels"
 msgstr ""
 
-#: core/ui/settings_video.cpp:234
+#: core/ui/settings_video.cpp:250
 msgid "Stretch"
 msgstr ""
 
-#: core/ui/settings_video.cpp:234
+#: core/ui/settings_video.cpp:250
 msgid "Stretch the VMU screen to fill the whole display, ignoring its aspect ratio"
 msgstr ""
 
-#: core/ui/settings_video.cpp:239
+#: core/ui/settings_video.cpp:255
 msgid "Full Framebuffer Emulation"
 msgstr "完整 Framebuffer 模擬"
 
-#: core/ui/settings_video.cpp:240
+#: core/ui/settings_video.cpp:256
 msgid "Fully accurate VRAM framebuffer emulation. Helps games that directly access the framebuffer for special effects. Very slow and incompatible with upscaling and wide screen."
 msgstr "完全精確的 VRAM framebuffer 模擬。有助於直接存取 framebuffer 以實現特殊效果的遊戲。非常緩慢，且與升頻及寬螢幕不相容。"
 
-#: core/ui/settings_video.cpp:242
+#: core/ui/settings_video.cpp:258
 msgid "Load Custom Textures"
 msgstr "載入自訂紋理"
 
-#: core/ui/settings_video.cpp:243
+#: core/ui/settings_video.cpp:259
 msgid "Load custom/high-res textures from data/textures/<game id>. Supports KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, DDS/BC7, PNG, and JPEG."
 msgstr ""
 
-#: core/ui/settings_video.cpp:252
+#: core/ui/settings_video.cpp:268
 msgid "Custom Texture Preloading"
 msgstr ""
 
-#: core/ui/settings_video.cpp:254
+#: core/ui/settings_video.cpp:270
 msgid "Off"
 msgstr ""
 
-#: core/ui/settings_video.cpp:257
+#: core/ui/settings_video.cpp:273
 msgid "Load custom textures as needed."
 msgstr ""
 
-#: core/ui/settings_video.cpp:259
+#: core/ui/settings_video.cpp:275
 msgid "System Memory"
 msgstr ""
 
-#: core/ui/settings_video.cpp:262
+#: core/ui/settings_video.cpp:278
 msgid "Preload custom textures at game start to prevent texture popping. Consumes system memory for the entire texture pack."
 msgstr ""
 
-#: core/ui/settings_video.cpp:266
+#: core/ui/settings_video.cpp:282
 msgid "Video Memory"
 msgstr ""
 
-#: core/ui/settings_video.cpp:271
+#: core/ui/settings_video.cpp:287
 msgid "Preload custom textures at game start to prevent texture popping. Consumes video memory for the entire texture pack."
 msgstr ""
 
-#: core/ui/settings_video.cpp:272
+#: core/ui/settings_video.cpp:288
 msgid "Video-memory custom texture preloading is not supported by the current renderer."
 msgstr ""
 
-#: core/ui/settings_video.cpp:281
+#: core/ui/settings_video.cpp:297
 msgid "Aspect Ratio"
 msgstr "長寬比"
 
-#: core/ui/settings_video.cpp:283
+#: core/ui/settings_video.cpp:299
 msgid "Widescreen"
 msgstr "寬螢幕"
 
-#: core/ui/settings_video.cpp:284
+#: core/ui/settings_video.cpp:300
 msgid "Draw geometry outside of the normal 4:3 aspect ratio. May produce graphical glitches in the revealed areas.\n"
 "Aspect Fit and shows the full 16:9 content."
 msgstr "在正常 4:3 長寬比之外繪製幾何圖形。可能在顯露的區域產生圖形瑕疵。\n"
 "等比適配並顯示完整的 16:9 內容。"
 
-#: core/ui/settings_video.cpp:289
+#: core/ui/settings_video.cpp:305
 msgid "Super Widescreen"
 msgstr "超長寬比"
 
-#: core/ui/settings_video.cpp:290
+#: core/ui/settings_video.cpp:306
 msgid "Use the full width of the screen or window when its aspect ratio is greater than 16:9.\n"
 "Aspect Fill and remove black bars. Not compatible with integer scaling."
 msgstr "當螢幕或視窗的長寬比大於 16:9 時，使用完整的寬度。\n"
 "等比填滿並移除黑邊。與整數縮放不相容。"
 
-#: core/ui/settings_video.cpp:293
+#: core/ui/settings_video.cpp:309
 msgid "Widescreen Game Cheats"
 msgstr "寬螢幕遊戲金手指"
 
-#: core/ui/settings_video.cpp:294
+#: core/ui/settings_video.cpp:310
 msgid "Modify the game so that it displays in 16:9 anamorphic format and use horizontal screen stretching. Only some games are supported."
 msgstr "修改遊戲使其以 16:9 變形格式顯示，並使用水平螢幕拉伸。僅支援部分遊戲。"
 
-#: core/ui/settings_video.cpp:297
+#: core/ui/settings_video.cpp:313
 msgid "Stretch to Fill"
 msgstr ""
 
-#: core/ui/settings_video.cpp:298
+#: core/ui/settings_video.cpp:314
 msgid "Stretch the screen to fill the entire screen or window."
 msgstr ""
 
-#: core/ui/settings_video.cpp:302
+#: core/ui/settings_video.cpp:318
 msgid "Horizontal Stretching"
 msgstr "水平拉伸"
 
-#: core/ui/settings_video.cpp:303
+#: core/ui/settings_video.cpp:319
 msgid "Stretch the screen horizontally"
 msgstr "水平拉伸螢幕"
 
-#: core/ui/settings_video.cpp:305
+#: core/ui/settings_video.cpp:321
 msgid "Rotate Screen 90°"
 msgstr "旋轉螢幕 90°"
 
-#: core/ui/settings_video.cpp:305
+#: core/ui/settings_video.cpp:321
 msgid "Rotate the screen 90° counterclockwise"
 msgstr "將螢幕逆時針旋轉 90°"
 
-#: core/ui/settings_video.cpp:310
+#: core/ui/settings_video.cpp:326
 msgid "Per Pixel Settings"
 msgstr "逐像素設定"
 
-#: core/ui/settings_video.cpp:313
+#: core/ui/settings_video.cpp:329
 msgid "512 MB"
 msgstr "512 MB"
 
-#: core/ui/settings_video.cpp:313
+#: core/ui/settings_video.cpp:329
 msgid "1 GB"
 msgstr "1 GB"
 
-#: core/ui/settings_video.cpp:313
+#: core/ui/settings_video.cpp:329
 msgid "2 GB"
 msgstr "2 GB"
 
-#: core/ui/settings_video.cpp:313
+#: core/ui/settings_video.cpp:329
 msgid "4 GB"
 msgstr "4 GB"
 
-#: core/ui/settings_video.cpp:351
+#: core/ui/settings_video.cpp:367
 msgid "Pixel Buffer Size"
 msgstr "像素緩衝區大小"
 
-#: core/ui/settings_video.cpp:353
+#: core/ui/settings_video.cpp:369
 msgid "The size of the pixel buffer. May need to be increased when upscaling by a large factor."
 msgstr "像素緩衝區的大小。當以較大倍率升頻時可能需要增加。"
 
-#: core/ui/settings_video.cpp:355
+#: core/ui/settings_video.cpp:371
 msgid "Maximum Layers"
 msgstr "最大圖層數"
 
-#: core/ui/settings_video.cpp:356
+#: core/ui/settings_video.cpp:372
 msgid "Maximum number of transparent layers. May need to be increased for some complex scenes. Decreasing it may improve performance."
 msgstr "透明圖層的最大數量。對於某些複雜場景可能需要增加。減少它可能會提升效能。"
 
-#: core/ui/settings_video.cpp:359
+#: core/ui/settings_video.cpp:375
 msgid "Performance"
 msgstr "效能"
 
-#: core/ui/settings_video.cpp:361
+#: core/ui/settings_video.cpp:377
 msgid "Automatic Frame Skipping:"
 msgstr "自動跳影格："
 
-#: core/ui/settings_video.cpp:363 core/ui/settings_video.cpp:388
+#: core/ui/settings_video.cpp:379 core/ui/settings_video.cpp:404
 #: core/ui/settings_network.cpp:89
 msgid "Disabled"
 msgstr "停用"
 
-#: core/ui/settings_video.cpp:363
+#: core/ui/settings_video.cpp:379
 msgid "No frame skipping"
 msgstr "不跳影格"
 
-#: core/ui/settings_video.cpp:365
+#: core/ui/settings_video.cpp:381
 msgid "Normal"
 msgstr "一般"
 
-#: core/ui/settings_video.cpp:365
+#: core/ui/settings_video.cpp:381
 msgid "Skip a frame when the GPU and CPU are both running slow"
 msgstr "當 GPU 和 CPU 都執行緩慢時跳過一個影格"
 
-#: core/ui/settings_video.cpp:367
+#: core/ui/settings_video.cpp:383
 msgid "Maximum"
 msgstr "最大"
 
-#: core/ui/settings_video.cpp:367
+#: core/ui/settings_video.cpp:383
 msgid "Skip a frame when the GPU is running slow"
 msgstr "當 GPU 執行緩慢時跳過一個影格"
 
-#: core/ui/settings_video.cpp:370
+#: core/ui/settings_video.cpp:386
 msgid "Frame Skipping"
 msgstr "跳影格"
 
-#: core/ui/settings_video.cpp:371
+#: core/ui/settings_video.cpp:387
 msgid "Number of frames to skip between two actually rendered frames"
 msgstr "在兩個實際渲染的影格之間要跳過的影格數"
 
-#: core/ui/settings_video.cpp:372
+#: core/ui/settings_video.cpp:388
 msgid "Shadows"
 msgstr "陰影"
 
-#: core/ui/settings_video.cpp:373
+#: core/ui/settings_video.cpp:389
 msgid "Enable modifier volumes, usually used for shadows"
 msgstr "啟用修飾體積，通常用於陰影"
 
-#: core/ui/settings_video.cpp:374
+#: core/ui/settings_video.cpp:390
 msgid "Fog"
 msgstr "霧效"
 
-#: core/ui/settings_video.cpp:374
+#: core/ui/settings_video.cpp:390
 msgid "Enable fog effects"
 msgstr "啟用霧效"
 
-#: core/ui/settings_video.cpp:377 core/ui/settings.cpp:311
+#: core/ui/settings_video.cpp:393 core/ui/settings.cpp:311
 msgid "Advanced"
 msgstr "進階"
 
-#: core/ui/settings_video.cpp:379
+#: core/ui/settings_video.cpp:395
 msgid "Delay Frame Swapping"
 msgstr "延遲影格交換"
 
-#: core/ui/settings_video.cpp:380
+#: core/ui/settings_video.cpp:396
 msgid "Useful to avoid flashing screen or glitchy videos. Not recommended on slow platforms"
 msgstr "有助於避免閃爍畫面或視訊卡頓。不建議在較慢的平台上啟用"
 
-#: core/ui/settings_video.cpp:381
+#: core/ui/settings_video.cpp:397
 msgid "Fix Upscale Bleeding Edge"
 msgstr "修復升頻邊緣滲色"
 
-#: core/ui/settings_video.cpp:382
+#: core/ui/settings_video.cpp:398
 msgid "Helps with texture bleeding case when upscaling. Disabling it can help if pixels are warping when upscaling in 2D games (MVC2, CVS, KOF, etc.)"
 msgstr "有助於處理升頻時的紋理滲色情況。如果在 2D 遊戲（MVC2、CVS、KOF 等）中升頻時像素出現扭曲，停用此選項可能有所幫助"
 
-#: core/ui/settings_video.cpp:383
-msgid "Native Depth Interpolation"
-msgstr "原生深度內插"
+#: core/ui/settings_video.cpp:399
+msgid "Scale Vertex Position"
+msgstr ""
 
-#: core/ui/settings_video.cpp:384
-msgid "Helps with texture corruption and depth issues on AMD GPUs. Can also help Intel GPUs in some cases."
-msgstr "有助於解決 AMD GPU 上的紋理損毀和深度問題。在某些情況下也有助於 Intel GPU。"
+#: core/ui/settings_video.cpp:400
+msgid "Helps with texture corruption and depth issues on AMD and Mali GPUs. Can also help other GPUs in some cases."
+msgstr ""
 
-#: core/ui/settings_video.cpp:385
+#: core/ui/settings_video.cpp:401
 msgid "Copy Rendered Textures to VRAM"
 msgstr "將渲染完成的紋理複製到 VRAM"
 
-#: core/ui/settings_video.cpp:386
+#: core/ui/settings_video.cpp:402
 msgid "Copy rendered-to textures back to VRAM. Slower but accurate"
 msgstr "將渲染目標紋理複製回 VRAM。速度較慢但較精確"
 
-#: core/ui/settings_video.cpp:425
+#: core/ui/settings_video.cpp:441
 msgid "Anisotropic Filtering"
 msgstr "非等向性過濾"
 
-#: core/ui/settings_video.cpp:427
+#: core/ui/settings_video.cpp:443
 msgid "Higher values make textures viewed at oblique angles look sharper, but are more demanding on the GPU. This option only has a visible impact on mipmapped textures."
 msgstr "數值越高，傾斜角度觀看的紋理看起來越銳利，但對 GPU 的要求也越高。此選項僅對具備 mipmap 的紋理有明顯影響。"
 
-#: core/ui/settings_video.cpp:429
+#: core/ui/settings_video.cpp:445
 msgid "Texture Filtering:"
 msgstr "紋理過濾："
 
-#: core/ui/settings_video.cpp:431 core/ui/settings_general.cpp:237
+#: core/ui/settings_video.cpp:447 core/ui/settings_general.cpp:237
 #: core/ui/settings_general.cpp:241 core/ui/settings_general.cpp:246
 msgid "Default"
 msgstr "預設"
 
-#: core/ui/settings_video.cpp:431
+#: core/ui/settings_video.cpp:447
 msgid "Use the game's default texture filtering"
 msgstr "使用遊戲的預設紋理過濾"
 
-#: core/ui/settings_video.cpp:433
+#: core/ui/settings_video.cpp:449
 msgid "Force Nearest-Neighbor"
 msgstr "強制最近相鄰"
 
-#: core/ui/settings_video.cpp:433
+#: core/ui/settings_video.cpp:449
 msgid "Force nearest-neighbor filtering for all textures. Crisper appearance, but may cause various rendering issues. This option usually does not affect performance."
 msgstr "對所有紋理強制使用最近相鄰過濾。外觀更銳利，但可能導致各種渲染問題。此選項通常不影響效能。"
 
-#: core/ui/settings_video.cpp:435
+#: core/ui/settings_video.cpp:451
 msgid "Force Linear"
 msgstr "強制線性"
 
-#: core/ui/settings_video.cpp:435
+#: core/ui/settings_video.cpp:451
 msgid "Force linear filtering for all textures. Smoother appearance, but may cause various rendering issues. This option usually does not affect performance."
 msgstr "對所有紋理強制使用線性過濾。外觀更平滑，但可能導致各種渲染問題。此選項通常不影響效能。"
 
-#: core/ui/settings_video.cpp:438
+#: core/ui/settings_video.cpp:454
 msgid "Show FPS Counter"
 msgstr "顯示 FPS 計數器"
 
-#: core/ui/settings_video.cpp:438
+#: core/ui/settings_video.cpp:454
 msgid "Show on-screen frame/sec counter"
 msgstr "在畫面上顯示每秒影格數計數器"
 
-#: core/ui/settings_video.cpp:443
+#: core/ui/settings_video.cpp:459
 msgid "Video Routing (Syphon)"
 msgstr "視訊路由（Syphon）"
 
-#: core/ui/settings_video.cpp:446
+#: core/ui/settings_video.cpp:462
 msgid "Video Routing (Spout)"
 msgstr "視訊路由（Spout）"
 
-#: core/ui/settings_video.cpp:448
+#: core/ui/settings_video.cpp:464
 msgid "Video Routing (Only available with OpenGL or DirectX 11)"
 msgstr "視訊路由（僅適用於 OpenGL 或 DirectX 11）"
 
-#: core/ui/settings_video.cpp:454
+#: core/ui/settings_video.cpp:470
 msgid "Send video content to another program"
 msgstr "將視訊內容傳送至其他程式"
 
-#: core/ui/settings_video.cpp:455
+#: core/ui/settings_video.cpp:471
 msgid "e.g. Route GPU texture to OBS Studio directly instead of using CPU intensive Display/Window Capture"
 msgstr "例如：將 GPU 紋理直接傳送至 OBS Studio，而非使用高 CPU 負載的顯示／視窗擷取"
 
-#: core/ui/settings_video.cpp:459
+#: core/ui/settings_video.cpp:475
 msgid "Scale down before sending"
 msgstr "傳送前縮小"
 
-#: core/ui/settings_video.cpp:459
+#: core/ui/settings_video.cpp:475
 msgid "Could increase performance when sharing a smaller texture, YMMV"
 msgstr "共享較小紋理時可能提升效能，效果因系統而異"
 
-#: core/ui/settings_video.cpp:463
+#: core/ui/settings_video.cpp:479
 msgid "Output vertical resolution"
 msgstr "輸出垂直解析度"
 
-#: core/ui/settings_video.cpp:468
+#: core/ui/settings_video.cpp:484
 #, c-format
 msgid "Output texture size: %d x %d"
 msgstr "輸出紋理尺寸：%d x %d"
@@ -1063,7 +995,7 @@ msgstr "設定"
 msgid "Add"
 msgstr "新增"
 
-#: core/ui/settings_general.cpp:161 core/ui/gui.cpp:769
+#: core/ui/settings_general.cpp:161 core/ui/gui.cpp:771
 msgid "Select a Content Folder"
 msgstr "選擇內容資料夾"
 
@@ -1271,6 +1203,7 @@ msgid "Hide Legacy Naomi Roms"
 msgstr "隱藏舊版 Naomi ROM"
 
 #: core/ui/settings_general.cpp:397
+#| msgid "Hide .bin, .dat and .lst files from the content browser"
 msgid "Hide .bin and .dat files from the content browser"
 msgstr "在內容瀏覽器中隱藏 .bin 和 .dat 檔案"
 
@@ -1671,7 +1604,7 @@ msgid "Menu"
 msgstr "選單"
 
 #: core/ui/settings_controls.cpp:223 core/ui/settings_controls.cpp:283
-#: core/ui/gui.cpp:649 core/ui/gui.cpp:911
+#: core/ui/gui.cpp:651 core/ui/gui.cpp:920
 msgid "Exit"
 msgstr "退出"
 
@@ -1684,12 +1617,12 @@ msgid "Fast-forward"
 msgstr "快轉"
 
 #: core/ui/settings_controls.cpp:226 core/ui/settings_controls.cpp:286
-#: core/ui/gui.cpp:661
+#: core/ui/gui.cpp:663
 msgid "Load State"
 msgstr "載入存檔狀態"
 
 #: core/ui/settings_controls.cpp:227 core/ui/settings_controls.cpp:287
-#: core/ui/gui.cpp:669
+#: core/ui/gui.cpp:671
 msgid "Save State"
 msgstr "儲存存檔狀態"
 
@@ -1857,11 +1790,11 @@ msgstr "遊戲手把"
 msgid "Arcade / Hit Box"
 msgstr "大型電玩／Hit Box"
 
-#: core/ui/settings_controls.cpp:734 core/ui/settings_about.cpp:149
+#: core/ui/settings_controls.cpp:734 core/ui/settings_about.cpp:151
 msgid "Yes"
 msgstr "是"
 
-#: core/ui/settings_controls.cpp:741 core/ui/settings_about.cpp:155
+#: core/ui/settings_controls.cpp:741 core/ui/settings_about.cpp:157
 msgid "No"
 msgstr "否"
 
@@ -1959,7 +1892,7 @@ msgstr "DreamLink：%s"
 msgid "Edit Layout"
 msgstr "編輯配置"
 
-#: core/ui/settings_controls.cpp:1092 core/ui/gui.cpp:645 core/ui/gui.cpp:903
+#: core/ui/settings_controls.cpp:1092 core/ui/gui.cpp:647 core/ui/gui.cpp:912
 #: core/ui/settings.cpp:213
 msgid "Settings"
 msgstr "設定"
@@ -2042,163 +1975,163 @@ msgstr "已解鎖"
 msgid "Recently Unlocked"
 msgstr "最近解鎖"
 
-#: core/ui/mainui.cpp:67
+#: core/ui/mainui.cpp:90
 msgid "Renderer error:"
 msgstr "渲染器錯誤："
 
-#: core/ui/mainui.cpp:68
+#: core/ui/mainui.cpp:91
 msgid "The game has been paused but it is recommended to restart Flycast"
 msgstr "遊戲已暫停，但建議重新啟動 Flycast"
 
-#: core/ui/mainui.cpp:88
+#: core/ui/mainui.cpp:111
 msgid "Renderer initialization failed.\n"
 "Please select a different graphics API"
 msgstr "渲染器初始化失敗。\n"
 "請選擇不同的圖形 API。"
 
-#: core/ui/gui.cpp:491
+#: core/ui/gui.cpp:493
 msgid "Flycast has stopped."
 msgstr "Flycast 已停止。"
 
-#: core/ui/gui.cpp:578
+#: core/ui/gui.cpp:580
 #, c-format
 msgid "UID: %s"
 msgstr ""
 
-#: core/ui/gui.cpp:600
+#: core/ui/gui.cpp:602
 msgid "Resume"
 msgstr "繼續"
 
-#: core/ui/gui.cpp:609
+#: core/ui/gui.cpp:611
 msgid "Cheats"
 msgstr "金手指"
 
-#: core/ui/gui.cpp:616
+#: core/ui/gui.cpp:618
 msgid "Achievements"
 msgstr "成就"
 
-#: core/ui/gui.cpp:622
+#: core/ui/gui.cpp:624
 msgid "Barcode Card"
 msgstr "條碼卡"
 
-#: core/ui/gui.cpp:633
+#: core/ui/gui.cpp:635
 msgid "Insert Disk"
 msgstr "插入光碟"
 
-#: core/ui/gui.cpp:633
+#: core/ui/gui.cpp:635
 msgid "Eject Disk"
 msgstr "退出光碟"
 
-#: core/ui/gui.cpp:649
+#: core/ui/gui.cpp:651
 msgid "Close Game"
 msgstr "關閉遊戲"
 
-#: core/ui/gui.cpp:678
+#: core/ui/gui.cpp:680
 #, c-format
 msgid "Slot %d"
 msgstr "插槽 %d"
 
-#: core/ui/gui.cpp:688
+#: core/ui/gui.cpp:690
 msgid "Empty"
 msgstr "空的"
 
-#: core/ui/gui.cpp:716 core/ui/gui_cheats.cpp:48
+#: core/ui/gui.cpp:718 core/ui/gui_cheats.cpp:48
 msgid "OK"
 msgstr "確定"
 
-#: core/ui/gui.cpp:736 core/ui/gui.cpp:737
+#: core/ui/gui.cpp:738 core/ui/gui.cpp:739
 msgid "Incorrect Content Location?"
 msgstr "內容位置不正確？"
 
-#: core/ui/gui.cpp:740
+#: core/ui/gui.cpp:742
 #, c-format
 msgid "Scanned %d folders but no game can be found!"
 msgstr "已掃描 %d 個資料夾，但找不到任何遊戲！"
 
-#: core/ui/gui.cpp:745
+#: core/ui/gui.cpp:747
 msgid "Reselect"
 msgstr "重新選擇"
 
-#: core/ui/gui.cpp:754 core/ui/gui.cpp:935 core/ui/gui.cpp:1166
-#: core/ui/gui.cpp:1179 core/ui/gui.cpp:1331 core/ui/gui_cheats.cpp:47
+#: core/ui/gui.cpp:756 core/ui/gui.cpp:944 core/ui/gui.cpp:1175
+#: core/ui/gui.cpp:1188 core/ui/gui.cpp:1340 core/ui/gui_cheats.cpp:47
 #: core/ui/gui_util.cpp:182 core/ui/vgamepad.cpp:87
 msgid "Cancel"
 msgstr "取消"
 
-#: core/ui/gui.cpp:899
+#: core/ui/gui.cpp:908
 msgid "GAMES"
 msgstr "遊戲"
 
-#: core/ui/gui.cpp:906 core/ui/gui.cpp:914
+#: core/ui/gui.cpp:915 core/ui/gui.cpp:923
 msgid "Filter"
 msgstr "篩選"
 
-#: core/ui/gui.cpp:908 core/ui/gui.cpp:919
+#: core/ui/gui.cpp:917 core/ui/gui.cpp:928
 msgid "Load..."
 msgstr "載入..."
 
-#: core/ui/gui.cpp:1032
+#: core/ui/gui.cpp:1041
 msgid "Your game list is empty"
 msgstr "您的遊戲列表為空"
 
-#: core/ui/gui.cpp:1042
+#: core/ui/gui.cpp:1051
 msgid "Add Game Folder"
 msgstr "新增遊戲資料夾"
 
-#: core/ui/gui.cpp:1074 core/ui/gui.cpp:1085
+#: core/ui/gui.cpp:1083 core/ui/gui.cpp:1094
 msgid "Invalid selection:"
 msgstr "無效的選擇："
 
-#: core/ui/gui.cpp:1074 core/ui/gui.cpp:1085
+#: core/ui/gui.cpp:1083 core/ui/gui.cpp:1094
 msgid "Flycast cannot write to this folder."
 msgstr "Flycast 無法寫入此資料夾。"
 
-#: core/ui/gui.cpp:1113
+#: core/ui/gui.cpp:1122
 msgid "Select Flycast Home Folder"
 msgstr "選擇 Flycast 主資料夾"
 
-#: core/ui/gui.cpp:1147 core/ui/gui.cpp:1278 core/emulator.cpp:723
+#: core/ui/gui.cpp:1156 core/ui/gui.cpp:1287 core/emulator.cpp:737
 msgid "Starting..."
 msgstr "正在啟動..."
 
-#: core/ui/gui.cpp:1159
+#: core/ui/gui.cpp:1168
 msgid "Starting Network..."
 msgstr "正在啟動網路..."
 
-#: core/ui/gui.cpp:1161
+#: core/ui/gui.cpp:1170
 msgid "Press Start to start the game now."
 msgstr "現在按下「開始」即可啟動遊戲。"
 
-#: core/ui/gui.cpp:1169 core/ui/gui.cpp:1172
+#: core/ui/gui.cpp:1178 core/ui/gui.cpp:1181
 msgid "Start Now"
 msgstr "立即開始"
 
-#: core/ui/gui.cpp:1280
+#: core/ui/gui.cpp:1289
 msgid "Loading..."
 msgstr "載入中..."
 
-#: core/ui/gui.cpp:1315
+#: core/ui/gui.cpp:1324
 msgid "Preloading custom textures"
 msgstr "正在預載自訂紋理"
 
-#: core/ui/gui.cpp:1318
+#: core/ui/gui.cpp:1327
 msgid "Preparing..."
 msgstr "準備中..."
 
-#: core/ui/gui.cpp:1641
+#: core/ui/gui.cpp:1646
 #, c-format
 msgid "Save state slot %d"
 msgstr "存檔狀態插槽 %d"
 
-#: core/ui/gui.cpp:1709
+#: core/ui/gui.cpp:1714
 msgid "No screenshot available"
 msgstr "沒有可用的截圖"
 
-#: core/ui/gui.cpp:1715
+#: core/ui/gui.cpp:1720
 msgid "Screenshot saved"
 msgstr "截圖已儲存"
 
-#: core/ui/gui.cpp:1717
+#: core/ui/gui.cpp:1722
 msgid "Error saving screenshot"
 msgstr "儲存截圖時發生錯誤"
 
@@ -2627,6 +2560,7 @@ msgstr "要連線的對等端。留空則在預設連接埠上自動尋找玩家
 msgid "Act as Master"
 msgstr "作為主機"
 
+# Maximum Speed should not be translated
 #: core/ui/settings_network.cpp:224
 msgid "Only used for Maximum Speed. One of the peer must be master."
 msgstr "僅用於 Maximum Speed。其中一個對等端必須是主機。"
@@ -2687,6 +2621,7 @@ msgstr "多螢幕配置"
 msgid "1 (Twin, Satellite)"
 msgstr "1（雙機、衛星）"
 
+# F355 Twin and Derby Owners Club should not be translated
 #: core/ui/settings_network.cpp:262
 msgid "One screen configuration (F355 Twin, Derby Owners Club satellite)"
 msgstr "單螢幕配置（F355 Twin、Derby Owners Club 衛星）"
@@ -2695,11 +2630,12 @@ msgstr "單螢幕配置（F355 Twin、Derby Owners Club 衛星）"
 msgid "2+ (Deluxe, Main screen)"
 msgstr "2+（豪華版、主螢幕）"
 
+# Airline Pilot, Derby Owners Club, F355 Deluxe and Sega Strike Fighter should not be translated
 #: core/ui/settings_network.cpp:265
 msgid "Two or three screens configuration (Airline Pilot, Derby Owners Club main screen, F355 Deluxe, Sega Strike Fighter)"
 msgstr "雙螢幕或三螢幕配置（Airline Pilot、Derby Owners Club 主螢幕、F355 Deluxe、Sega Strike Fighter）"
 
-#: core/ui/settings_about.cpp:53 core/ui/settings_about.cpp:107
+#: core/ui/settings_about.cpp:53 core/ui/settings_about.cpp:109
 #, c-format
 msgid "Version: %s"
 msgstr "版本：%s"
@@ -2741,65 +2677,65 @@ msgstr "Windows 通用平台"
 msgid "JIT Status: %s"
 msgstr "JIT 狀態：%s"
 
-#: core/ui/settings_about.cpp:106
+#: core/ui/settings_about.cpp:108
 #, c-format
 msgid "Driver Name: %s"
 msgstr "驅動程式名稱：%s"
 
-#: core/ui/settings_about.cpp:112
+#: core/ui/settings_about.cpp:114
 msgid "Select a custom GPU driver"
 msgstr "選擇自訂 GPU 驅動程式"
 
-#: core/ui/settings_about.cpp:120
+#: core/ui/settings_about.cpp:122
 msgid "Custom Driver:"
 msgstr "自訂驅動程式："
 
-#: core/ui/settings_about.cpp:127
+#: core/ui/settings_about.cpp:129
 msgid "Use Default Driver"
 msgstr "使用預設驅動程式"
 
-#: core/ui/settings_about.cpp:129 core/ui/settings_about.cpp:138
-#: core/ui/settings_about.cpp:143
+#: core/ui/settings_about.cpp:131 core/ui/settings_about.cpp:140
+#: core/ui/settings_about.cpp:145
 msgid "Reset Vulkan"
 msgstr "重置 Vulkan"
 
-#: core/ui/settings_about.cpp:132
+#: core/ui/settings_about.cpp:134
 msgid "Upload Custom Driver"
 msgstr "上傳自訂驅動程式"
 
-#: core/ui/settings_about.cpp:145
+#: core/ui/settings_about.cpp:147
 msgid "Do you want to reset Vulkan to use new driver?"
 msgstr "您要重置 Vulkan 以使用新的驅動程式嗎？"
 
-#: core/nullDC.cpp:194
+#: core/nullDC.cpp:196
 msgid "Save state failed - memory full"
 msgstr "儲存存檔狀態失敗 - 記憶體已滿"
 
-#: core/nullDC.cpp:221
+#: core/nullDC.cpp:223
 msgid "Cannot open save file"
 msgstr "無法開啟儲存檔案"
 
-#: core/nullDC.cpp:249
+#: core/nullDC.cpp:251
 msgid "State saved"
 msgstr "存檔狀態已儲存"
 
-#: core/nullDC.cpp:254
+#: core/nullDC.cpp:256
 msgid "Error saving state"
 msgstr "儲存存檔狀態時發生錯誤"
 
-#: core/nullDC.cpp:289
+#: core/nullDC.cpp:292
 msgid "Save state not found"
 msgstr "找不到存檔狀態"
 
-#: core/nullDC.cpp:329 core/nullDC.cpp:351 core/nullDC.cpp:365
+#: core/nullDC.cpp:332 core/nullDC.cpp:354 core/nullDC.cpp:368
 msgid "Failed to load state"
 msgstr "載入存檔狀態失敗"
 
-#: core/nullDC.cpp:329
+#: core/nullDC.cpp:332
 msgid "Not enough memory"
 msgstr "記憶體不足"
 
-#: core/nullDC.cpp:351
+#: core/nullDC.cpp:354
 msgid "I/O error"
 msgstr "I/O 錯誤"
 
@@ -2815,44 +2751,44 @@ msgstr "已透過乙太網路連線至 DCNet"
 msgid "DCNet disconnected"
 msgstr "DCNet 已中斷連線"
 
-#: core/network/dcnet.cpp:782 core/network/rawmodem.cpp:186
+#: core/network/dcnet.cpp:783 core/network/rawmodem.cpp:186
 #: core/network/capcom.cpp:433
 msgid "Host not found"
 msgstr "找不到主機"
 
-#: core/network/dcnet.cpp:827
+#: core/network/dcnet.cpp:828
 msgid "Can't connect to DCNet"
 msgstr "無法連線至 DCNet"
 
-#: core/network/ggpo.cpp:222 core/network/capcom.cpp:344
+#: core/network/ggpo.cpp:333 core/network/capcom.cpp:344
 msgid "Connected to peer"
 msgstr "已連線至對等端"
 
-#: core/network/ggpo.cpp:226
+#: core/network/ggpo.cpp:337
 msgid "Synchronizing with peer"
 msgstr "正在與對等端同步"
 
-#: core/network/ggpo.cpp:230
+#: core/network/ggpo.cpp:341
 msgid "Synchronized with peer"
 msgstr "已與對等端同步"
 
-#: core/network/ggpo.cpp:234
+#: core/network/ggpo.cpp:345
 msgid "Running"
 msgstr "執行中"
 
-#: core/network/ggpo.cpp:239
+#: core/network/ggpo.cpp:350
 msgid "Disconnected from peer"
 msgstr "已中斷與對等端的連線"
 
-#: core/network/ggpo.cpp:248
+#: core/network/ggpo.cpp:359
 msgid "Connection interrupted"
 msgstr "連線中斷"
 
-#: core/network/ggpo.cpp:252
+#: core/network/ggpo.cpp:363
 msgid "Connection resumed"
 msgstr "連線已恢復"
 
-#: core/network/ggpo.cpp:610
+#: core/network/ggpo.cpp:721
 #, c-format
 msgid "GGPO: unknown peer address %s"
 msgstr ""
@@ -2940,6 +2876,10 @@ msgstr ""
 msgid "DirectX 9 doesn't support Naomi 2 games. Select a different graphics API"
 msgstr "DirectX 9 不支援 Naomi 2 遊戲。請選擇不同的圖形 API。"
 
+#: core/rend/metal/metal_context.mm:87
+msgid "The Metal renderer requires macOS 12 or later. Falling back to OpenGL."
+msgstr ""
+
 #: core/rend/vulkan/adreno.cpp:154
 msgid "Can't open zip file"
 msgstr "無法開啟 zip 檔案"
@@ -2956,53 +2896,53 @@ msgstr "無法儲存檔案"
 msgid "Can't read zip"
 msgstr "無法讀取 zip"
 
-#: core/rend/gles/gles.cpp:826
+#: core/rend/gles/gles.cpp:828
 msgid "OpenGL shader compilation failed"
 msgstr "OpenGL 著色器編譯失敗"
 
-#: core/rend/gles/gles.cpp:1201
+#: core/rend/gles/gles.cpp:1205
 msgid "OpenGL ES 3.0+ required for Naomi 2"
 msgstr "Naomi 2 需要 OpenGL ES 3.0 以上版本"
 
-#: core/rend/CustomTexture.cpp:1027
+#: core/rend/CustomTexture.cpp:1028
 msgid "Custom texture file could not be read"
 msgstr ""
 
-#: core/rend/CustomTexture.cpp:1030
+#: core/rend/CustomTexture.cpp:1031
 msgid "PNG/JPEG custom texture could not be decoded"
 msgstr ""
 
-#: core/rend/CustomTexture.cpp:1033
+#: core/rend/CustomTexture.cpp:1034
 msgid "Compressed custom texture could not be loaded.\n"
 "Supported formats: KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, and DDS/BC7"
 msgstr ""
 
-#: core/rend/CustomTexture.cpp:1036
+#: core/rend/CustomTexture.cpp:1037
 msgid "Custom texture exceeds the renderer's maximum texture dimensions"
 msgstr ""
 
-#: core/rend/CustomTexture.cpp:1039
+#: core/rend/CustomTexture.cpp:1040
 msgid "Custom texture could not be uploaded to the GPU"
 msgstr ""
 
-#: core/rend/CustomTexture.cpp:1042
+#: core/rend/CustomTexture.cpp:1043
 msgid "Custom texture memory allocation failed"
 msgstr ""
 
-#: core/rend/CustomTexture.cpp:1045
+#: core/rend/CustomTexture.cpp:1046
 msgid "DirectX 9 supports PNG/JPEG custom textures only"
 msgstr ""
 
-#: core/emulator.cpp:632
+#: core/emulator.cpp:646
 #, c-format
 msgid "No BIOS file found in %s"
 msgstr "在 %s 中找不到 BIOS 檔案"
 
-#: core/emulator.cpp:648
+#: core/emulator.cpp:662
 msgid "This game requires a real BIOS"
 msgstr "此遊戲需要真實的 BIOS"
 
-#: core/emulator.cpp:698
+#: core/emulator.cpp:712
 msgid "Widescreen cheat activated"
 msgstr "已啟用寬螢幕作弊"
 
@@ -3026,7 +2966,7 @@ msgstr "中按鈕"
 msgid "Touch Mouse"
 msgstr "觸控滑鼠"
 
-#: core/wsi/switcher.cpp:98
+#: core/wsi/switcher.cpp:114
 msgid "Cannot initialize the graphics API"
 msgstr "無法初始化圖形 API"
 

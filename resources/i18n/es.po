@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 11:57+0100\n"
-"PO-Revision-Date: 2026-12-11 15:00\n"
+"POT-Creation-Date: 2026-12-15 10:37+0100\n"
+"PO-Revision-Date: 2026-12-15 10:55\n"
 "Last-Translator: \n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
@@ -17,86 +17,86 @@ msgstr ""
 "X-Crowdin-File-ID: 13\n"
 "Language-Team: Spanish\n"
 
-#: core/achievements/achievements.cpp:389
+#: core/achievements/achievements.cpp:393
 #, c-format
 msgid "User %s authenticated"
 msgstr "Usuario %s autentificado"
 
-#: core/achievements/achievements.cpp:405
+#: core/achievements/achievements.cpp:409
 msgid "RetroAchievements authentication failed"
 msgstr "RetroAchievements fallo a autentificar"
 
-#: core/achievements/achievements.cpp:440
+#: core/achievements/achievements.cpp:444
 msgid "No user token returned"
 msgstr "No se devolvió ningún token de usuario"
 
-#: core/achievements/achievements.cpp:595
+#: core/achievements/achievements.cpp:599
 msgid "RetroAchievements disconnected"
 msgstr "RetroArchievements desconectado"
 
-#: core/achievements/achievements.cpp:599
+#: core/achievements/achievements.cpp:603
 msgid "RetroAchievements reconnected"
 msgstr "RetroAchievements \n"
 "conectado"
 
-#: core/achievements/achievements.cpp:629
+#: core/achievements/achievements.cpp:633
 #, c-format
 msgid "Achievement %s unlocked!"
 msgstr "Logro desbloqueado"
 
-#: core/achievements/achievements.cpp:669
+#: core/achievements/achievements.cpp:673
 #, c-format
 msgid "Leaderboard %s started"
 msgstr "Tablero %s iniciado"
 
-#: core/achievements/achievements.cpp:676
+#: core/achievements/achievements.cpp:680
 #, c-format
 msgid "Leaderboard %s failed"
 msgstr "El panel de clasificación %s ha fallado"
 
-#: core/achievements/achievements.cpp:683
+#: core/achievements/achievements.cpp:687
 #, c-format
 msgid "Leaderboard %s submitted"
 msgstr "Tablero de clasificación %s enviado"
 
-#: core/achievements/achievements.cpp:708
+#: core/achievements/achievements.cpp:713
 #, c-format
 msgid "Mastered %s"
 msgstr "Dominado %s"
 
-#: core/achievements/achievements.cpp:708
+#: core/achievements/achievements.cpp:713
 #, c-format
 msgid "Completed %s"
 msgstr "Completado %s"
 
-#: core/achievements/achievements.cpp:711
+#: core/achievements/achievements.cpp:716
 #, c-format
 msgid "%d achievements, %d points"
 msgstr "%d Logros, %d Puntos"
 
-#: core/achievements/achievements.cpp:959
+#: core/achievements/achievements.cpp:977
 #, c-format
 msgid "You have %d of %d achievements unlocked."
 msgstr "Has desbloqueado %d de %d logros."
 
-#: core/achievements/achievements.cpp:961
+#: core/achievements/achievements.cpp:979
 msgid "This game has no achievements."
 msgstr "Este juego no tiene logros"
 
-#: core/achievements/achievements.cpp:966 core/ui/settings_general.cpp:421
+#: core/achievements/achievements.cpp:984 core/ui/settings_general.cpp:421
 #: core/ui/gui_achievements.cpp:311
 msgid "Hardcore Mode"
 msgstr "Modo Hardcore"
 
-#: core/achievements/achievements.cpp:997
+#: core/achievements/achievements.cpp:1019
 msgid "Hardcore mode disabled"
 msgstr "Modo Hardcore desactivado"
 
-#: core/achievements/achievements.cpp:997
+#: core/achievements/achievements.cpp:1019
 msgid "Unrecognized media inserted"
 msgstr "Medio no reconocido insertado"
 
-#: core/achievements/achievements.cpp:1004
+#: core/achievements/achievements.cpp:1026
 msgid "Media change failed"
 msgstr "Error al cambiar medio"
 
@@ -250,7 +250,7 @@ msgstr "Ratón por defecto"
 msgid "Mouse %d"
 msgstr "Ratón %d"
 
-#: core/sdl/sdl.cpp:1011 core/windows/winmain.cpp:376
+#: core/sdl/sdl.cpp:1036 core/windows/winmain.cpp:376
 msgid "Flycast Error"
 msgstr "Error de Flycast"
 
@@ -295,125 +295,57 @@ msgstr "Nombre no válido del archivo %s"
 msgid "Unknown disk format"
 msgstr "Formato desconocido del disco"
 
-#: core/imgread/common.cpp:390 core/emulator.cpp:656
+#: core/imgread/common.cpp:390 core/emulator.cpp:670
 msgid "This media cannot be loaded"
 msgstr "No se pudo cargar este medio"
 
-#: core/imgread/cue.cpp:57
+#: core/imgread/cue.cpp:48
+msgid "Invalid CUE file"
+msgstr "Archivo CUE no válido"
+
+#: core/imgread/cue.cpp:61
 #, c-format
 msgid "Cannot open CUE file %s"
 msgstr "No se pudo abrir el archivo CUE %s"
 
-#: core/imgread/cue.cpp:68
-msgid "CUE parse error: CUE file too big"
-msgstr "Error de análisis CUE: archivo CUE demasiado grande"
-
-#: core/imgread/cue.cpp:162 core/imgread/cue.cpp:170 core/imgread/cue.cpp:185
-#: core/imgread/cue.cpp:217 core/imgread/cue.cpp:221 core/imgread/cue.cpp:280
-#: core/imgread/cue.cpp:296 core/imgread/cue.cpp:308 core/imgread/cue.cpp:312
-#: core/imgread/cue.cpp:316 core/imgread/cue.cpp:320
-msgid "Invalid CUE file"
-msgstr "Archivo CUE no válido"
-
-#: core/imgread/cue.cpp:190 core/imgread/cue.cpp:270
+#: core/imgread/cue.cpp:196 core/imgread/cue.cpp:281
 #, c-format
 msgid "CUE file: cannot open track %s"
 msgstr "Archivo CUE: no se puede abrir la pista %s"
 
-#: core/imgread/cue.cpp:209
-msgid "Invalid PREGAP in CUE file"
-msgstr "PREGAP no válido en el archivo CUE"
+#: core/imgread/chd.cpp:94
+msgid "Invalid CHD file"
+msgstr "Archivo CHD no válido"
 
-#: core/imgread/cue.cpp:226
-#, c-format
-msgid "CUE file: track has unknown sector type: %s"
-msgstr "Archivo CUE: la pista tiene un tipo de sector desconocido: %s"
-
-#: core/imgread/cue.cpp:293
-msgid "CUE parse error: failed to parse or invalid file with 0 tracks"
-msgstr "Error de análisis CUE: error al analizar o archivo no válido con 0 pistas"
-
-#: core/imgread/cue.cpp:305
-msgid "CUE parse error: less than 3 tracks"
-msgstr "Error de análisis CUE: menos de 3 pistas"
-
-#: core/imgread/chd.cpp:106
-#, c-format
-msgid "chd: track type %s is not supported"
-msgstr "chd: el tipo de pista %s no está soportado"
-
-#: core/imgread/chd.cpp:115
+#: core/imgread/chd.cpp:120
 #, c-format
 msgid "Cannot open CHD file %s"
 msgstr "No se puedo abrir el CHD %s"
 
-#: core/imgread/chd.cpp:122
-#, c-format
-msgid "Invalid CHD file %s"
-msgstr "Archivo CHD no válido %s"
+#: core/imgread/gdi.cpp:8
+msgid "Invalid GDI file"
+msgstr "Archivo GDI no válido"
 
-#: core/imgread/chd.cpp:135
-#, c-format
-msgid "Invalid hunkbytes for CHD file %s"
-msgstr "Hunkbytes no válidos para el archivo CHD %s"
-
-#: core/imgread/chd.cpp:189
-msgid "Unexpected track number"
-msgstr "Número de pista inesperado"
-
-#: core/imgread/chd.cpp:203
-msgid "Invalid CHD: pregap is longer than the track"
-msgstr "CHD no válido: el PREGAP es más largo que la pista"
-
-#: core/imgread/chd.cpp:230
-msgid "Invalid CHD: less than 3 tracks"
-msgstr "CHD no válido: menos de 3 pistas"
-
-#: core/imgread/chd.cpp:236
-msgid "Invalid CHD: no track found"
-msgstr "CHD no válido: no se encontraron pistas"
-
-#: core/imgread/gdi.cpp:13
+#: core/imgread/gdi.cpp:17
 #, c-format
 msgid "Cannot open GDI file %s"
 msgstr "No se puede abrir el archivo GDI %s"
 
-#: core/imgread/gdi.cpp:24
-msgid "GDI file too big"
-msgstr "Archivo GDI muy grande"
-
-#: core/imgread/gdi.cpp:38 core/imgread/gdi.cpp:63 core/imgread/gdi.cpp:71
-#: core/imgread/gdi.cpp:87 core/imgread/gdi.cpp:91 core/imgread/gdi.cpp:98
-#: core/imgread/gdi.cpp:104 core/imgread/gdi.cpp:110 core/imgread/gdi.cpp:114
-#: core/imgread/gdi.cpp:122 core/imgread/gdi.cpp:147
-msgid "Invalid GDI file"
-msgstr "Archivo GDI no válido"
-
-#: core/imgread/gdi.cpp:134
+#: core/imgread/gdi.cpp:139
 #, c-format
 msgid "GDI file: Cannot open track %s"
 msgstr "Archivo GDI: No se pudo abrir la pista %s"
 
-#: core/imgread/cdi.cpp:17
+#: core/imgread/cdi.cpp:8
+msgid "Invalid CDI image"
+msgstr "Imagen CDI no válida"
+
+#: core/imgread/cdi.cpp:21
 #, c-format
 msgid "Cannot open CDI file %s"
 msgstr "No se pudo abrir el CDI %s"
 
-#: core/imgread/cdi.cpp:23
-#, c-format
-msgid "Invalid CDI file %s"
-msgstr "Archivo CDI no válido %s"
-
-#: core/imgread/cdi.cpp:27 core/imgread/cdi.cpp:31 core/imgread/cdi.cpp:49
-#: core/imgread/cdi.cpp:60 core/imgread/cdi.cpp:73
-msgid "Invalid CDI image"
-msgstr "Imagen CDI no válida"
-
-#: core/imgread/cdi.cpp:78
-msgid "Invalid CDI sector size"
-msgstr "Tamaño del sector CDI no válido"
-
-#: core/imgread/cdi.cpp:126
+#: core/imgread/cdi.cpp:130
 msgid "Cannot re-open CDI file"
 msgstr "No se puede volver a abrir el archivo CDI"
 
@@ -556,501 +488,501 @@ msgstr "Fallo de arranque de NAOMI"
 msgid "Invalid cart size"
 msgstr "Tamaño de cartucho inválido"
 
-#: core/cheats.cpp:780 core/cheats.cpp:785
+#: core/cheats.cpp:804 core/cheats.cpp:809
 msgid "Invalid cheat code"
 msgstr "Código de truco inválido"
 
-#: core/cheats.cpp:867 core/cheats.cpp:906 core/cheats.cpp:919
+#: core/cheats.cpp:891 core/cheats.cpp:930 core/cheats.cpp:943
 msgid "Missing value"
 msgstr "Valor faltante"
 
-#: core/cheats.cpp:885
+#: core/cheats.cpp:909
 msgid "Missing values"
 msgstr "Valores faltantes"
 
-#: core/cheats.cpp:932
+#: core/cheats.cpp:956
 msgid "Missing address or value"
 msgstr "Dirección o valor faltantes"
 
-#: core/cheats.cpp:941 core/cheats.cpp:1045
+#: core/cheats.cpp:965 core/cheats.cpp:1069
 msgid "Unsupported cheat type"
 msgstr "Tipo de truco no soportado"
 
-#: core/cheats.cpp:949
+#: core/cheats.cpp:973
 msgid "Missing count or value"
 msgstr "Número o valor faltantes"
 
-#: core/cheats.cpp:963 core/cheats.cpp:987
+#: core/cheats.cpp:987 core/cheats.cpp:1011
 msgid "Missing count or destination address"
 msgstr "Falta el recuento o la dirección de destino"
 
-#: core/cheats.cpp:975
+#: core/cheats.cpp:999
 msgid "Master codes aren't supported"
 msgstr "Los códigos maestros no son compatibles"
 
-#: core/cheats.cpp:1005 core/cheats.cpp:1034
+#: core/cheats.cpp:1029 core/cheats.cpp:1058
 msgid "Unsupported conditional code"
 msgstr "Código condicional no soportado"
 
-#: core/cheats.cpp:1015
+#: core/cheats.cpp:1039
 msgid "Missing test address"
 msgstr "Dirección de prueba faltante"
 
-#: core/cheats.cpp:1116
+#: core/cheats.cpp:1140
 msgid "Can't save cheat file"
 msgstr "No se puede guardar el archivo de trucos"
 
-#: core/ui/settings_video.cpp:85
+#: core/ui/settings_video.cpp:97
 msgid "Graphics API"
 msgstr "API Gráfica"
 
-#: core/ui/settings_video.cpp:96
+#: core/ui/settings_video.cpp:108
 msgid "MoltenVK: An implementation of Vulkan that runs on Apple's Metal graphics framework"
 msgstr "MoltenVK: Una implementación de Vulkan que se ejecuta en el marco gráfico de las placas de Apple (Apple's Metal graphics framework)"
 
-#: core/ui/settings_video.cpp:116
+#: core/ui/settings_video.cpp:132
 msgid "Transparent Sorting"
 msgstr "Ordenación transparente"
 
-#: core/ui/settings_video.cpp:121
+#: core/ui/settings_video.cpp:137
 msgid "Per Triangle"
 msgstr "Por triángulo"
 
-#: core/ui/settings_video.cpp:123
+#: core/ui/settings_video.cpp:139
 msgid "Sort transparent polygons per triangle. Fast but may produce graphical glitches"
 msgstr "Ordena los polígonos transparentes por triángulo. Rápido pero puede producir fallos gráficos"
 
-#: core/ui/settings_video.cpp:125
+#: core/ui/settings_video.cpp:141
 msgid "Per Strip"
 msgstr "Por línea"
 
-#: core/ui/settings_video.cpp:127
+#: core/ui/settings_video.cpp:143
 msgid "Sort transparent polygons per strip. Faster but may produce graphical glitches"
 msgstr "Ordena los polígonos transparentes por línea. Más rápido, pero puede producir errores gráficos"
 
-#: core/ui/settings_video.cpp:131
+#: core/ui/settings_video.cpp:147
 msgid "Per Pixel"
 msgstr "Por píxel"
 
-#: core/ui/settings_video.cpp:133
+#: core/ui/settings_video.cpp:149
 msgid "Sort transparent polygons per pixel. Slower but accurate"
 msgstr "Ordena los polígonos transparentes por píxel. Más lento pero preciso"
 
-#: core/ui/settings_video.cpp:153
+#: core/ui/settings_video.cpp:169
 msgid "Rendering Options"
 msgstr "Opciones de renderizado"
 
-#: core/ui/settings_video.cpp:156
+#: core/ui/settings_video.cpp:172
 msgid "Half"
 msgstr "Mitad"
 
-#: core/ui/settings_video.cpp:156 core/ui/settings_network.cpp:40
+#: core/ui/settings_video.cpp:172 core/ui/settings_network.cpp:40
 msgid "Native"
 msgstr "Nativo"
 
-#: core/ui/settings_video.cpp:201
+#: core/ui/settings_video.cpp:217
 msgid "Internal Resolution"
 msgstr "Resolución interna"
 
-#: core/ui/settings_video.cpp:203
+#: core/ui/settings_video.cpp:219
 msgid "Internal render resolution. Higher is better, but more demanding on the GPU. Values higher than your display resolution (but no more than double your display resolution) can be used for supersampling, which provides high-quality antialiasing without reducing sharpness."
 msgstr "Resolución de renderizado interna. Más alta es mejor, pero más exigente con la GPU. Valores superiores a la resolución de la pantalla (pero no más del doble de la resolución de la pantalla) pueden utilizarse para supermuestreo, que proporciona antialiasing de alta calidad sin reducir la nitidez."
 
-#: core/ui/settings_video.cpp:204
+#: core/ui/settings_video.cpp:220
 msgid "Integer Scaling"
 msgstr "Escalado por números enteros"
 
-#: core/ui/settings_video.cpp:204
+#: core/ui/settings_video.cpp:220
 msgid "Scales the output by the maximum integer multiple allowed by the display resolution."
 msgstr "Escala la salida por el entero máximo permitido por la resolución de la pantalla."
 
-#: core/ui/settings_video.cpp:205
+#: core/ui/settings_video.cpp:221
 msgid "Linear Interpolation"
 msgstr "Interpolación lineal"
 
-#: core/ui/settings_video.cpp:205
+#: core/ui/settings_video.cpp:221
 msgid "Scales the output with linear interpolation. Will use nearest neighbor interpolation otherwise. Disable with integer scaling."
 msgstr "Escala la salida con interpolación lineal. Usará la interpolación vecina más cercana en caso de fallo. Deshabilítalo con escalado entero."
 
-#: core/ui/settings_video.cpp:207
+#: core/ui/settings_video.cpp:223
 msgid "VSync"
 msgstr "Sincronización Vertical (VSync)"
 
-#: core/ui/settings_video.cpp:207
+#: core/ui/settings_video.cpp:223
 msgid "Synchronizes the frame rate with the screen refresh rate. Recommended"
 msgstr "Sincroniza la frecuencia de fotogramas con la tasa de refresco de pantalla. Recomendado"
 
-#: core/ui/settings_video.cpp:212
+#: core/ui/settings_video.cpp:228
 msgid "Frame Pacing (Experimental)"
 msgstr "Procesamiento de fotogramas (experimental)"
 
-#: core/ui/settings_video.cpp:213
+#: core/ui/settings_video.cpp:229
 msgid "Provide the GPU with presentation timing for each frame to replicate original frame pacing."
 msgstr "Proporciona a la GPU la sincronización de presentación para cada fotograma para replicar el ritmo del fotograma original."
 
-#: core/ui/settings_video.cpp:216
+#: core/ui/settings_video.cpp:232
 msgid "Duplicate frames"
 msgstr "Duplicar fotogramas"
 
-#: core/ui/settings_video.cpp:216
+#: core/ui/settings_video.cpp:232
 msgid "Duplicate frames on high refresh rate monitors (120 Hz and higher)"
 msgstr "Duplicar fotogramas en monitores con alta tasa de actualización (120 Hz y superior)"
 
-#: core/ui/settings_video.cpp:221
+#: core/ui/settings_video.cpp:237
 msgid "Show VMU In-game"
 msgstr "Mostrar VMU en el juego"
 
-#: core/ui/settings_video.cpp:221
+#: core/ui/settings_video.cpp:237
 msgid "Show the VMU LCD screens while in-game"
 msgstr "Mostrar las pantallas LCD de las VMU durante el juego"
 
-#: core/ui/settings_video.cpp:223
+#: core/ui/settings_video.cpp:239
 msgid "Show VMU on Secondary Display"
 msgstr "Mostrar VMU en pantalla secundaria"
 
-#: core/ui/settings_video.cpp:224
+#: core/ui/settings_video.cpp:240
 msgid "Show the VMU LCD screen of controller A on the secondary display, if any"
 msgstr "Muestra la pantalla LCD de la VMU del control A si es que hay pantalla secundaria"
 
-#: core/ui/settings_video.cpp:228
+#: core/ui/settings_video.cpp:244
 msgid "Secondary Display Scaling:"
 msgstr "Escalado de pantalla secundaria:"
 
-#: core/ui/settings_video.cpp:230
+#: core/ui/settings_video.cpp:246
 msgid "Fit"
 msgstr "Ajustar"
 
-#: core/ui/settings_video.cpp:230
+#: core/ui/settings_video.cpp:246
 msgid "Scale the VMU screen to fill as much of the display as possible while keeping its aspect ratio"
 msgstr "Escala la pantalla VMU para rellenar la mayor parte de la pantalla posible manteniendo su relación de aspecto"
 
-#: core/ui/settings_video.cpp:232
+#: core/ui/settings_video.cpp:248
 msgid "Integer"
 msgstr "Entero"
 
-#: core/ui/settings_video.cpp:232
+#: core/ui/settings_video.cpp:248
 msgid "Scale the VMU screen by the largest whole number that fits, for evenly sized pixels"
 msgstr "Escala la pantalla VMU por el número entero más grande que encaje, para píxeles de tamaño uniforme"
 
-#: core/ui/settings_video.cpp:234
+#: core/ui/settings_video.cpp:250
 msgid "Stretch"
 msgstr "Estirar"
 
-#: core/ui/settings_video.cpp:234
+#: core/ui/settings_video.cpp:250
 msgid "Stretch the VMU screen to fill the whole display, ignoring its aspect ratio"
 msgstr "Estira la pantalla VMU para llenar toda la pantalla, ignorando su relación de aspecto"
 
-#: core/ui/settings_video.cpp:239
+#: core/ui/settings_video.cpp:255
 msgid "Full Framebuffer Emulation"
 msgstr "Emulación completa del Framebuffer"
 
-#: core/ui/settings_video.cpp:240
+#: core/ui/settings_video.cpp:256
 msgid "Fully accurate VRAM framebuffer emulation. Helps games that directly access the framebuffer for special effects. Very slow and incompatible with upscaling and wide screen."
 msgstr "Emulación completamente precisa del framebuffer de la VRAM. Ayuda a los juegos que acceden directamente al framebuffer para efectos especiales."
 
-#: core/ui/settings_video.cpp:242
+#: core/ui/settings_video.cpp:258
 msgid "Load Custom Textures"
 msgstr "Cargar texturas personalizadas"
 
-#: core/ui/settings_video.cpp:243
+#: core/ui/settings_video.cpp:259
 msgid "Load custom/high-res textures from data/textures/<game id>. Supports KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, DDS/BC7, PNG, and JPEG."
 msgstr "Carga texturas personalizadas/de alta resolución desde data/textures/<game id>. Soporta KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, DDS/BC7, PNG, y JPEG."
 
-#: core/ui/settings_video.cpp:252
+#: core/ui/settings_video.cpp:268
 msgid "Custom Texture Preloading"
 msgstr "Precarga de textura personalizada"
 
-#: core/ui/settings_video.cpp:254
+#: core/ui/settings_video.cpp:270
 msgid "Off"
 msgstr "Apagar"
 
-#: core/ui/settings_video.cpp:257
+#: core/ui/settings_video.cpp:273
 msgid "Load custom textures as needed."
 msgstr "Cargar texturas personalizadas según sea necesario."
 
-#: core/ui/settings_video.cpp:259
+#: core/ui/settings_video.cpp:275
 msgid "System Memory"
 msgstr "Memoria del sistema"
 
-#: core/ui/settings_video.cpp:262
+#: core/ui/settings_video.cpp:278
 msgid "Preload custom textures at game start to prevent texture popping. Consumes system memory for the entire texture pack."
 msgstr "Precarga texturas personalizadas en el juego para prevenir la aparición de texturas. Consume memoria del sistema para todo el paquete de texturas."
 
-#: core/ui/settings_video.cpp:266
+#: core/ui/settings_video.cpp:282
 msgid "Video Memory"
 msgstr "Memoria de video"
 
-#: core/ui/settings_video.cpp:271
+#: core/ui/settings_video.cpp:287
 msgid "Preload custom textures at game start to prevent texture popping. Consumes video memory for the entire texture pack."
 msgstr "Precarga texturas personalizadas en el juego para prevenir el popping de texturas. Consume memoria de vídeo para todo el paquete de texturas."
 
-#: core/ui/settings_video.cpp:272
+#: core/ui/settings_video.cpp:288
 msgid "Video-memory custom texture preloading is not supported by the current renderer."
 msgstr "La precarga de textura personalizada de memoria de vídeo no está soportada por el renderizador actual."
 
-#: core/ui/settings_video.cpp:281
+#: core/ui/settings_video.cpp:297
 msgid "Aspect Ratio"
 msgstr "Ratio de aspecto"
 
-#: core/ui/settings_video.cpp:283
+#: core/ui/settings_video.cpp:299
 msgid "Widescreen"
 msgstr "Pantalla ancha"
 
-#: core/ui/settings_video.cpp:284
+#: core/ui/settings_video.cpp:300
 msgid "Draw geometry outside of the normal 4:3 aspect ratio. May produce graphical glitches in the revealed areas.\n"
 "Aspect Fit and shows the full 16:9 content."
 msgstr "Dibuja la geometría fuera de la relación de aspecto normal de 4:3. Puede producir errores gráficos en las áreas reveladas.\n"
 "Ajuste de Aspecto y muestra el contenido completo de 16:9."
 
-#: core/ui/settings_video.cpp:289
+#: core/ui/settings_video.cpp:305
 msgid "Super Widescreen"
 msgstr "Pantalla superancha"
 
-#: core/ui/settings_video.cpp:290
+#: core/ui/settings_video.cpp:306
 msgid "Use the full width of the screen or window when its aspect ratio is greater than 16:9.\n"
 "Aspect Fill and remove black bars. Not compatible with integer scaling."
 msgstr "Usa el ancho completo de la pantalla o ventana cuando su relación de aspecto sea mayor que 16:9.\n"
 "Relleno de Aspecto y quitar barras negras. No es compatible con escalado de enteros."
 
-#: core/ui/settings_video.cpp:293
+#: core/ui/settings_video.cpp:309
 msgid "Widescreen Game Cheats"
 msgstr "Trucos de juegos para pantalla ancha"
 
-#: core/ui/settings_video.cpp:294
+#: core/ui/settings_video.cpp:310
 msgid "Modify the game so that it displays in 16:9 anamorphic format and use horizontal screen stretching. Only some games are supported."
 msgstr "Modifica el juego para que se muestre en formato anamórfico 16:9 y utilice el estiramiento horizontal de la pantalla. Solo algunos juegos son compatibles."
 
-#: core/ui/settings_video.cpp:297
+#: core/ui/settings_video.cpp:313
 msgid "Stretch to Fill"
 msgstr "Estirar hasta llenar"
 
-#: core/ui/settings_video.cpp:298
+#: core/ui/settings_video.cpp:314
 msgid "Stretch the screen to fill the entire screen or window."
 msgstr "Estirar la pantalla para llenar toda la pantalla o ventana."
 
-#: core/ui/settings_video.cpp:302
+#: core/ui/settings_video.cpp:318
 msgid "Horizontal Stretching"
 msgstr "Estiramiento horizontal"
 
-#: core/ui/settings_video.cpp:303
+#: core/ui/settings_video.cpp:319
 msgid "Stretch the screen horizontally"
 msgstr "Estira la pantalla horizontalmente"
 
-#: core/ui/settings_video.cpp:305
+#: core/ui/settings_video.cpp:321
 msgid "Rotate Screen 90°"
 msgstr "Girar pantalla 90°"
 
-#: core/ui/settings_video.cpp:305
+#: core/ui/settings_video.cpp:321
 msgid "Rotate the screen 90° counterclockwise"
 msgstr "Gira la pantalla 90° en sentido contrario a las agujas del reloj"
 
-#: core/ui/settings_video.cpp:310
+#: core/ui/settings_video.cpp:326
 msgid "Per Pixel Settings"
 msgstr "Configuración por píxel"
 
-#: core/ui/settings_video.cpp:313
+#: core/ui/settings_video.cpp:329
 msgid "512 MB"
 msgstr "512 MB"
 
-#: core/ui/settings_video.cpp:313
+#: core/ui/settings_video.cpp:329
 msgid "1 GB"
 msgstr "1 GB"
 
-#: core/ui/settings_video.cpp:313
+#: core/ui/settings_video.cpp:329
 msgid "2 GB"
 msgstr "2 GB"
 
-#: core/ui/settings_video.cpp:313
+#: core/ui/settings_video.cpp:329
 msgid "4 GB"
 msgstr "4 GB"
 
-#: core/ui/settings_video.cpp:351
+#: core/ui/settings_video.cpp:367
 msgid "Pixel Buffer Size"
 msgstr "Tamaño del buffer de píxeles"
 
-#: core/ui/settings_video.cpp:353
+#: core/ui/settings_video.cpp:369
 msgid "The size of the pixel buffer. May need to be increased when upscaling by a large factor."
 msgstr "El tamaño del buffer de píxeles. Puede necesitar ser incrementado al aumentar la escala por un factor grande."
 
-#: core/ui/settings_video.cpp:355
+#: core/ui/settings_video.cpp:371
 msgid "Maximum Layers"
 msgstr "Capas máximas"
 
-#: core/ui/settings_video.cpp:356
+#: core/ui/settings_video.cpp:372
 msgid "Maximum number of transparent layers. May need to be increased for some complex scenes. Decreasing it may improve performance."
 msgstr "Número máximo de capas transparentes. Puede ser necesario aumentar para algunas escenas complejas. Disminuirlo puede mejorar el rendimiento."
 
-#: core/ui/settings_video.cpp:359
+#: core/ui/settings_video.cpp:375
 msgid "Performance"
 msgstr "Rendimiento"
 
-#: core/ui/settings_video.cpp:361
+#: core/ui/settings_video.cpp:377
 msgid "Automatic Frame Skipping:"
 msgstr "Saltado de Fotogramas Automático:"
 
-#: core/ui/settings_video.cpp:363 core/ui/settings_video.cpp:388
+#: core/ui/settings_video.cpp:379 core/ui/settings_video.cpp:404
 #: core/ui/settings_network.cpp:89
 msgid "Disabled"
 msgstr "Desactivado"
 
-#: core/ui/settings_video.cpp:363
+#: core/ui/settings_video.cpp:379
 msgid "No frame skipping"
 msgstr "No saltar fotogramas"
 
-#: core/ui/settings_video.cpp:365
+#: core/ui/settings_video.cpp:381
 msgid "Normal"
 msgstr "Normal"
 
-#: core/ui/settings_video.cpp:365
+#: core/ui/settings_video.cpp:381
 msgid "Skip a frame when the GPU and CPU are both running slow"
 msgstr "Omitir un fotograma cuando la GPU y la CPU estén ejecutándose lentamente"
 
-#: core/ui/settings_video.cpp:367
+#: core/ui/settings_video.cpp:383
 msgid "Maximum"
 msgstr "Máximo"
 
-#: core/ui/settings_video.cpp:367
+#: core/ui/settings_video.cpp:383
 msgid "Skip a frame when the GPU is running slow"
 msgstr "Omitir un fotograma cuando la GPU esté ejecutándose lentamente"
 
-#: core/ui/settings_video.cpp:370
+#: core/ui/settings_video.cpp:386
 msgid "Frame Skipping"
 msgstr "Saltado de fotogramas"
 
-#: core/ui/settings_video.cpp:371
+#: core/ui/settings_video.cpp:387
 msgid "Number of frames to skip between two actually rendered frames"
 msgstr "Cantidad de fotogramas a saltar entre dos fotogramas renderizados"
 
-#: core/ui/settings_video.cpp:372
+#: core/ui/settings_video.cpp:388
 msgid "Shadows"
 msgstr "Sombras"
 
-#: core/ui/settings_video.cpp:373
+#: core/ui/settings_video.cpp:389
 msgid "Enable modifier volumes, usually used for shadows"
 msgstr "Habilita los volúmenes del modificador, usualmente usados para las sombras"
 
-#: core/ui/settings_video.cpp:374
+#: core/ui/settings_video.cpp:390
 msgid "Fog"
 msgstr "Niebla"
 
-#: core/ui/settings_video.cpp:374
+#: core/ui/settings_video.cpp:390
 msgid "Enable fog effects"
 msgstr "Activar efectos de niebla"
 
-#: core/ui/settings_video.cpp:377 core/ui/settings.cpp:311
+#: core/ui/settings_video.cpp:393 core/ui/settings.cpp:311
 msgid "Advanced"
 msgstr "Avanzado"
 
-#: core/ui/settings_video.cpp:379
+#: core/ui/settings_video.cpp:395
 msgid "Delay Frame Swapping"
 msgstr "Retrasar cambio de fotogramas"
 
-#: core/ui/settings_video.cpp:380
+#: core/ui/settings_video.cpp:396
 msgid "Useful to avoid flashing screen or glitchy videos. Not recommended on slow platforms"
 msgstr "Útil para evitar parpadear la pantalla o vídeos brillantes. No recomendado en plataformas lentas"
 
-#: core/ui/settings_video.cpp:381
+#: core/ui/settings_video.cpp:397
 msgid "Fix Upscale Bleeding Edge"
 msgstr "Corregir sangrado de bordes al escalar"
 
-#: core/ui/settings_video.cpp:382
+#: core/ui/settings_video.cpp:398
 msgid "Helps with texture bleeding case when upscaling. Disabling it can help if pixels are warping when upscaling in 2D games (MVC2, CVS, KOF, etc.)"
 msgstr "Ayuda cuando las texturas muestren bordes sangrados al escalarlas. Desactivar esta opción puede ser útil si hay distorsión de píxeles al escalar juegos 2D (MVC2, CVS, KOF, etcétera)"
 
-#: core/ui/settings_video.cpp:383
-msgid "Native Depth Interpolation"
-msgstr "Interpolación nativa de profundidad"
+#: core/ui/settings_video.cpp:399
+msgid "Scale Vertex Position"
+msgstr ""
 
-#: core/ui/settings_video.cpp:384
-msgid "Helps with texture corruption and depth issues on AMD GPUs. Can also help Intel GPUs in some cases."
-msgstr "Mitiga la corrupción de texturas y los problemas de profundidad en GPU de AMD. En algunos casos podría ayudar también en GPU de Intel."
+#: core/ui/settings_video.cpp:400
+msgid "Helps with texture corruption and depth issues on AMD and Mali GPUs. Can also help other GPUs in some cases."
+msgstr "Mitiga la corrupción de texturas y los problemas de profundidad en AMD y Mali GPU. En algunos casos podría ayudar también a otros GPU."
 
-#: core/ui/settings_video.cpp:385
+#: core/ui/settings_video.cpp:401
 msgid "Copy Rendered Textures to VRAM"
 msgstr "Copiar texturas renderizadas a VRAM"
 
-#: core/ui/settings_video.cpp:386
+#: core/ui/settings_video.cpp:402
 msgid "Copy rendered-to textures back to VRAM. Slower but accurate"
 msgstr "Copia las texturas renderizadas de vuelta a VRAM. Más lento pero preciso"
 
-#: core/ui/settings_video.cpp:425
+#: core/ui/settings_video.cpp:441
 msgid "Anisotropic Filtering"
 msgstr "Filtrado anisotrópico"
 
-#: core/ui/settings_video.cpp:427
+#: core/ui/settings_video.cpp:443
 msgid "Higher values make textures viewed at oblique angles look sharper, but are more demanding on the GPU. This option only has a visible impact on mipmapped textures."
 msgstr "Valores más altos hacen que las texturas se vean en ángulos oblicuos más claros, pero son más exigentes en la GPU. Esta opción solo tiene un impacto visible en las texturas mipmapeadas."
 
-#: core/ui/settings_video.cpp:429
+#: core/ui/settings_video.cpp:445
 msgid "Texture Filtering:"
 msgstr "Filtrado de texturas:"
 
-#: core/ui/settings_video.cpp:431 core/ui/settings_general.cpp:237
+#: core/ui/settings_video.cpp:447 core/ui/settings_general.cpp:237
 #: core/ui/settings_general.cpp:241 core/ui/settings_general.cpp:246
 msgid "Default"
 msgstr "Por defecto"
 
-#: core/ui/settings_video.cpp:431
+#: core/ui/settings_video.cpp:447
 msgid "Use the game's default texture filtering"
 msgstr "Usar el filtrado de texturas por defecto del juego"
 
-#: core/ui/settings_video.cpp:433
+#: core/ui/settings_video.cpp:449
 msgid "Force Nearest-Neighbor"
 msgstr "Forzar \"vecino más cercano\""
 
-#: core/ui/settings_video.cpp:433
+#: core/ui/settings_video.cpp:449
 msgid "Force nearest-neighbor filtering for all textures. Crisper appearance, but may cause various rendering issues. This option usually does not affect performance."
 msgstr "Forzar el filtrado \"vecino más cercano\" para todas las texturas. Apariencia más nítida pero puede causar varios problemas de renderizado. Esta opción normalmente no afecta al rendimiento."
 
-#: core/ui/settings_video.cpp:435
+#: core/ui/settings_video.cpp:451
 msgid "Force Linear"
 msgstr "Forzar lineal"
 
-#: core/ui/settings_video.cpp:435
+#: core/ui/settings_video.cpp:451
 msgid "Force linear filtering for all textures. Smoother appearance, but may cause various rendering issues. This option usually does not affect performance."
 msgstr "Fuerza el filtrado lineal para todas las texturas. Suaviza la apariencia, pero puede causar varios problemas de renderizado. Esta opción normalmente no afecta el rendimiento."
 
-#: core/ui/settings_video.cpp:438
+#: core/ui/settings_video.cpp:454
 msgid "Show FPS Counter"
 msgstr "Contador de FPS"
 
-#: core/ui/settings_video.cpp:438
+#: core/ui/settings_video.cpp:454
 msgid "Show on-screen frame/sec counter"
 msgstr "Muestra los fotogramas/segundo a los que va el juego en pantalla"
 
-#: core/ui/settings_video.cpp:443
+#: core/ui/settings_video.cpp:459
 msgid "Video Routing (Syphon)"
 msgstr "Direccionamiento de video (Syphon)"
 
-#: core/ui/settings_video.cpp:446
+#: core/ui/settings_video.cpp:462
 msgid "Video Routing (Spout)"
 msgstr "Direccionamiento de video (Spout)"
 
-#: core/ui/settings_video.cpp:448
+#: core/ui/settings_video.cpp:464
 msgid "Video Routing (Only available with OpenGL or DirectX 11)"
 msgstr "Direccionamiento de video (Solo disponible para OpenGL o DirectX 11)"
 
-#: core/ui/settings_video.cpp:454
+#: core/ui/settings_video.cpp:470
 msgid "Send video content to another program"
 msgstr "Enviar contenido de vídeo a otro programa"
 
-#: core/ui/settings_video.cpp:455
+#: core/ui/settings_video.cpp:471
 msgid "e.g. Route GPU texture to OBS Studio directly instead of using CPU intensive Display/Window Capture"
 msgstr "ej. Enruta las texturas GPU a OBS Studio directamente en lugar de usar la captura intensiva de CPU de pantalla/ventana"
 
-#: core/ui/settings_video.cpp:459
+#: core/ui/settings_video.cpp:475
 msgid "Scale down before sending"
 msgstr "Reducir la escala antes de enviar"
 
-#: core/ui/settings_video.cpp:459
+#: core/ui/settings_video.cpp:475
 msgid "Could increase performance when sharing a smaller texture, YMMV"
 msgstr "Podría aumentar el rendimiento al compartir una textura más pequeña, aunque el resultado puede variar"
 
-#: core/ui/settings_video.cpp:463
+#: core/ui/settings_video.cpp:479
 msgid "Output vertical resolution"
 msgstr "Resolución vertical de salida"
 
-#: core/ui/settings_video.cpp:468
+#: core/ui/settings_video.cpp:484
 #, c-format
 msgid "Output texture size: %d x %d"
 msgstr "Tamaño de la textura de salida: %d x %d"
@@ -1064,7 +996,7 @@ msgstr "Aplicar"
 msgid "Add"
 msgstr "Agregar"
 
-#: core/ui/settings_general.cpp:161 core/ui/gui.cpp:769
+#: core/ui/settings_general.cpp:161 core/ui/gui.cpp:771
 msgid "Select a Content Folder"
 msgstr "Selecciona una carpeta de contenido"
 
@@ -1272,6 +1204,7 @@ msgid "Hide Legacy Naomi Roms"
 msgstr "Ocultar formato antiguo de ROMs de NAOMI"
 
 #: core/ui/settings_general.cpp:397
+#| msgid "Hide .bin, .dat and .lst files from the content browser"
 msgid "Hide .bin and .dat files from the content browser"
 msgstr "Oculta los .bin y .dat del buscador de contenido"
 
@@ -1673,7 +1606,7 @@ msgid "Menu"
 msgstr "Menú"
 
 #: core/ui/settings_controls.cpp:223 core/ui/settings_controls.cpp:283
-#: core/ui/gui.cpp:649 core/ui/gui.cpp:911
+#: core/ui/gui.cpp:651 core/ui/gui.cpp:920
 msgid "Exit"
 msgstr "Salir"
 
@@ -1686,12 +1619,12 @@ msgid "Fast-forward"
 msgstr "Avance rápido"
 
 #: core/ui/settings_controls.cpp:226 core/ui/settings_controls.cpp:286
-#: core/ui/gui.cpp:661
+#: core/ui/gui.cpp:663
 msgid "Load State"
 msgstr "Cargar estado"
 
 #: core/ui/settings_controls.cpp:227 core/ui/settings_controls.cpp:287
-#: core/ui/gui.cpp:669
+#: core/ui/gui.cpp:671
 msgid "Save State"
 msgstr "Estado de guardado"
 
@@ -1858,11 +1791,11 @@ msgstr "Mando"
 msgid "Arcade / Hit Box"
 msgstr "Arcade / Hit Box"
 
-#: core/ui/settings_controls.cpp:734 core/ui/settings_about.cpp:149
+#: core/ui/settings_controls.cpp:734 core/ui/settings_about.cpp:151
 msgid "Yes"
 msgstr "Sí"
 
-#: core/ui/settings_controls.cpp:741 core/ui/settings_about.cpp:155
+#: core/ui/settings_controls.cpp:741 core/ui/settings_about.cpp:157
 msgid "No"
 msgstr "No"
 
@@ -1960,7 +1893,7 @@ msgstr "DreamLink: %s"
 msgid "Edit Layout"
 msgstr "Editar disposición"
 
-#: core/ui/settings_controls.cpp:1092 core/ui/gui.cpp:645 core/ui/gui.cpp:903
+#: core/ui/settings_controls.cpp:1092 core/ui/gui.cpp:647 core/ui/gui.cpp:912
 #: core/ui/settings.cpp:213
 msgid "Settings"
 msgstr "Ajustes"
@@ -2043,163 +1976,163 @@ msgstr "Desbloqueado"
 msgid "Recently Unlocked"
 msgstr "Recientemente desbloqueado"
 
-#: core/ui/mainui.cpp:67
+#: core/ui/mainui.cpp:90
 msgid "Renderer error:"
 msgstr "Error de renderizado:"
 
-#: core/ui/mainui.cpp:68
+#: core/ui/mainui.cpp:91
 msgid "The game has been paused but it is recommended to restart Flycast"
 msgstr "El juego ha sido pausado pero se recomienda reiniciar Flycast"
 
-#: core/ui/mainui.cpp:88
+#: core/ui/mainui.cpp:111
 msgid "Renderer initialization failed.\n"
 "Please select a different graphics API"
 msgstr "La inicialización del renderizador falló.\n"
 "Por favor selecciona una API gráfica diferente"
 
-#: core/ui/gui.cpp:491
+#: core/ui/gui.cpp:493
 msgid "Flycast has stopped."
 msgstr "Flycast se ha detenido."
 
-#: core/ui/gui.cpp:578
+#: core/ui/gui.cpp:580
 #, c-format
 msgid "UID: %s"
 msgstr "UID: %s"
 
-#: core/ui/gui.cpp:600
+#: core/ui/gui.cpp:602
 msgid "Resume"
 msgstr "Continuar"
 
-#: core/ui/gui.cpp:609
+#: core/ui/gui.cpp:611
 msgid "Cheats"
 msgstr "Trucos"
 
-#: core/ui/gui.cpp:616
+#: core/ui/gui.cpp:618
 msgid "Achievements"
 msgstr "Logros"
 
-#: core/ui/gui.cpp:622
+#: core/ui/gui.cpp:624
 msgid "Barcode Card"
 msgstr "Carta de código de barras"
 
-#: core/ui/gui.cpp:633
+#: core/ui/gui.cpp:635
 msgid "Insert Disk"
 msgstr "Insertar disco"
 
-#: core/ui/gui.cpp:633
+#: core/ui/gui.cpp:635
 msgid "Eject Disk"
 msgstr "Expulsar disco"
 
-#: core/ui/gui.cpp:649
+#: core/ui/gui.cpp:651
 msgid "Close Game"
 msgstr "Cerrar el juego"
 
-#: core/ui/gui.cpp:678
+#: core/ui/gui.cpp:680
 #, c-format
 msgid "Slot %d"
 msgstr "Ranura %d"
 
-#: core/ui/gui.cpp:688
+#: core/ui/gui.cpp:690
 msgid "Empty"
 msgstr "Vacío"
 
-#: core/ui/gui.cpp:716 core/ui/gui_cheats.cpp:48
+#: core/ui/gui.cpp:718 core/ui/gui_cheats.cpp:48
 msgid "OK"
 msgstr "Aceptar"
 
-#: core/ui/gui.cpp:736 core/ui/gui.cpp:737
+#: core/ui/gui.cpp:738 core/ui/gui.cpp:739
 msgid "Incorrect Content Location?"
 msgstr "¿Ubicación de contenido incorrecta?"
 
-#: core/ui/gui.cpp:740
+#: core/ui/gui.cpp:742
 #, c-format
 msgid "Scanned %d folders but no game can be found!"
 msgstr "¡Se han escaneado carpetas %d pero no se ha encontrado ningún juego!"
 
-#: core/ui/gui.cpp:745
+#: core/ui/gui.cpp:747
 msgid "Reselect"
 msgstr "Seleccionar de nuevo"
 
-#: core/ui/gui.cpp:754 core/ui/gui.cpp:935 core/ui/gui.cpp:1166
-#: core/ui/gui.cpp:1179 core/ui/gui.cpp:1331 core/ui/gui_cheats.cpp:47
+#: core/ui/gui.cpp:756 core/ui/gui.cpp:944 core/ui/gui.cpp:1175
+#: core/ui/gui.cpp:1188 core/ui/gui.cpp:1340 core/ui/gui_cheats.cpp:47
 #: core/ui/gui_util.cpp:182 core/ui/vgamepad.cpp:87
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: core/ui/gui.cpp:899
+#: core/ui/gui.cpp:908
 msgid "GAMES"
 msgstr "JUEGOS"
 
-#: core/ui/gui.cpp:906 core/ui/gui.cpp:914
+#: core/ui/gui.cpp:915 core/ui/gui.cpp:923
 msgid "Filter"
 msgstr "Filtrar"
 
-#: core/ui/gui.cpp:908 core/ui/gui.cpp:919
+#: core/ui/gui.cpp:917 core/ui/gui.cpp:928
 msgid "Load..."
 msgstr "Cargando..."
 
-#: core/ui/gui.cpp:1032
+#: core/ui/gui.cpp:1041
 msgid "Your game list is empty"
 msgstr "Tu lista de juegos esta vacía"
 
-#: core/ui/gui.cpp:1042
+#: core/ui/gui.cpp:1051
 msgid "Add Game Folder"
 msgstr "Añadir carpeta de juegos"
 
-#: core/ui/gui.cpp:1074 core/ui/gui.cpp:1085
+#: core/ui/gui.cpp:1083 core/ui/gui.cpp:1094
 msgid "Invalid selection:"
 msgstr "Selección inválida:"
 
-#: core/ui/gui.cpp:1074 core/ui/gui.cpp:1085
+#: core/ui/gui.cpp:1083 core/ui/gui.cpp:1094
 msgid "Flycast cannot write to this folder."
 msgstr "Flycast no pudo escribir en esta carpeta."
 
-#: core/ui/gui.cpp:1113
+#: core/ui/gui.cpp:1122
 msgid "Select Flycast Home Folder"
 msgstr "Selecciona la carpeta base de Flycast"
 
-#: core/ui/gui.cpp:1147 core/ui/gui.cpp:1278 core/emulator.cpp:723
+#: core/ui/gui.cpp:1156 core/ui/gui.cpp:1287 core/emulator.cpp:737
 msgid "Starting..."
 msgstr "Comenzando..."
 
-#: core/ui/gui.cpp:1159
+#: core/ui/gui.cpp:1168
 msgid "Starting Network..."
 msgstr "Comenzando conexión..."
 
-#: core/ui/gui.cpp:1161
+#: core/ui/gui.cpp:1170
 msgid "Press Start to start the game now."
 msgstr "Presiona Start para comenzar el juego ahora."
 
-#: core/ui/gui.cpp:1169 core/ui/gui.cpp:1172
+#: core/ui/gui.cpp:1178 core/ui/gui.cpp:1181
 msgid "Start Now"
 msgstr "Empezar ahora"
 
-#: core/ui/gui.cpp:1280
+#: core/ui/gui.cpp:1289
 msgid "Loading..."
 msgstr "Cargando..."
 
-#: core/ui/gui.cpp:1315
+#: core/ui/gui.cpp:1324
 msgid "Preloading custom textures"
 msgstr "Precargando texturas personalizadas"
 
-#: core/ui/gui.cpp:1318
+#: core/ui/gui.cpp:1327
 msgid "Preparing..."
 msgstr "Preparando..."
 
-#: core/ui/gui.cpp:1641
+#: core/ui/gui.cpp:1646
 #, c-format
 msgid "Save state slot %d"
 msgstr "Guardar estado en ranura %d"
 
-#: core/ui/gui.cpp:1709
+#: core/ui/gui.cpp:1714
 msgid "No screenshot available"
 msgstr "No hay pantallazos disponibles"
 
-#: core/ui/gui.cpp:1715
+#: core/ui/gui.cpp:1720
 msgid "Screenshot saved"
 msgstr "Pantallazo guardado"
 
-#: core/ui/gui.cpp:1717
+#: core/ui/gui.cpp:1722
 msgid "Error saving screenshot"
 msgstr "Error guardando pantallazo"
 
@@ -2628,9 +2561,10 @@ msgstr "El puerto a conectar. Dejar en blanco para encontrar un jugador automát
 msgid "Act as Master"
 msgstr "Actuar como maestro"
 
+# Maximum Speed should not be translated
 #: core/ui/settings_network.cpp:224
 msgid "Only used for Maximum Speed. One of the peer must be master."
-msgstr "Solo se utiliza para Velocidad Máxima. Uno de los pares debe ser maestro."
+msgstr "Solo se utiliza para Maximum Speed. Uno de los pares debe ser maestro."
 
 #: core/ui/settings_network.cpp:228
 msgid "Network Options"
@@ -2688,6 +2622,7 @@ msgstr "Pantallas multi-tablero"
 msgid "1 (Twin, Satellite)"
 msgstr "1 (Twin, Satellite)"
 
+# F355 Twin and Derby Owners Club should not be translated
 #: core/ui/settings_network.cpp:262
 msgid "One screen configuration (F355 Twin, Derby Owners Club satellite)"
 msgstr "Configuración de una pantalla (F355 Twin, Derby Owners Club satellite)"
@@ -2696,11 +2631,12 @@ msgstr "Configuración de una pantalla (F355 Twin, Derby Owners Club satellite)"
 msgid "2+ (Deluxe, Main screen)"
 msgstr "2+ (Deluxe, pantalla principal)"
 
+# Airline Pilot, Derby Owners Club, F355 Deluxe and Sega Strike Fighter should not be translated
 #: core/ui/settings_network.cpp:265
 msgid "Two or three screens configuration (Airline Pilot, Derby Owners Club main screen, F355 Deluxe, Sega Strike Fighter)"
 msgstr "Configuración de dos o tres pantallas (Airline Pilot, pantalla principal del derby owner, F355 Deluxe, Sega Strike Fighter)"
 
-#: core/ui/settings_about.cpp:53 core/ui/settings_about.cpp:107
+#: core/ui/settings_about.cpp:53 core/ui/settings_about.cpp:109
 #, c-format
 msgid "Version: %s"
 msgstr "Versión %s"
@@ -2742,65 +2678,65 @@ msgstr "Plataforma Universal de Windows"
 msgid "JIT Status: %s"
 msgstr "Estado de JIT: %s"
 
-#: core/ui/settings_about.cpp:106
+#: core/ui/settings_about.cpp:108
 #, c-format
 msgid "Driver Name: %s"
 msgstr "Nombre de driver: %s"
 
-#: core/ui/settings_about.cpp:112
+#: core/ui/settings_about.cpp:114
 msgid "Select a custom GPU driver"
 msgstr "Seleccione un driver de GPU personalizado"
 
-#: core/ui/settings_about.cpp:120
+#: core/ui/settings_about.cpp:122
 msgid "Custom Driver:"
 msgstr "Driver personalizado:"
 
-#: core/ui/settings_about.cpp:127
+#: core/ui/settings_about.cpp:129
 msgid "Use Default Driver"
 msgstr "Usar driver por defecto"
 
-#: core/ui/settings_about.cpp:129 core/ui/settings_about.cpp:138
-#: core/ui/settings_about.cpp:143
+#: core/ui/settings_about.cpp:131 core/ui/settings_about.cpp:140
+#: core/ui/settings_about.cpp:145
 msgid "Reset Vulkan"
 msgstr "Reiniciar Vulkan"
 
-#: core/ui/settings_about.cpp:132
+#: core/ui/settings_about.cpp:134
 msgid "Upload Custom Driver"
 msgstr "Cargar Driver personalizado"
 
-#: core/ui/settings_about.cpp:145
+#: core/ui/settings_about.cpp:147
 msgid "Do you want to reset Vulkan to use new driver?"
 msgstr "¿Quieres reiniciar Vulkan para usar un Driver nuevo?"
 
-#: core/nullDC.cpp:194
+#: core/nullDC.cpp:196
 msgid "Save state failed - memory full"
 msgstr "Error al guardar estado - memoria llena"
 
-#: core/nullDC.cpp:221
+#: core/nullDC.cpp:223
 msgid "Cannot open save file"
 msgstr "No se puede abrir el archivo de guardado"
 
-#: core/nullDC.cpp:249
+#: core/nullDC.cpp:251
 msgid "State saved"
 msgstr "Estado guardado"
 
-#: core/nullDC.cpp:254
+#: core/nullDC.cpp:256
 msgid "Error saving state"
 msgstr "Error guardando estado"
 
-#: core/nullDC.cpp:289
+#: core/nullDC.cpp:292
 msgid "Save state not found"
 msgstr "Estado de guardado no encontrado"
 
-#: core/nullDC.cpp:329 core/nullDC.cpp:351 core/nullDC.cpp:365
+#: core/nullDC.cpp:332 core/nullDC.cpp:354 core/nullDC.cpp:368
 msgid "Failed to load state"
 msgstr "Error al cargar el estado"
 
-#: core/nullDC.cpp:329
+#: core/nullDC.cpp:332
 msgid "Not enough memory"
 msgstr "No hay suficiente memoria"
 
-#: core/nullDC.cpp:351
+#: core/nullDC.cpp:354
 msgid "I/O error"
 msgstr "Error I/O"
 
@@ -2816,44 +2752,44 @@ msgstr "Conectado a DCNet con Ethernet"
 msgid "DCNet disconnected"
 msgstr "DCNet desconectado"
 
-#: core/network/dcnet.cpp:782 core/network/rawmodem.cpp:186
+#: core/network/dcnet.cpp:783 core/network/rawmodem.cpp:186
 #: core/network/capcom.cpp:433
 msgid "Host not found"
 msgstr "Host no encontrado"
 
-#: core/network/dcnet.cpp:827
+#: core/network/dcnet.cpp:828
 msgid "Can't connect to DCNet"
 msgstr "No se puede conectar a DCNet"
 
-#: core/network/ggpo.cpp:222 core/network/capcom.cpp:344
+#: core/network/ggpo.cpp:333 core/network/capcom.cpp:344
 msgid "Connected to peer"
 msgstr "Conectando al servidor"
 
-#: core/network/ggpo.cpp:226
+#: core/network/ggpo.cpp:337
 msgid "Synchronizing with peer"
 msgstr "Sincronización con el servidor"
 
-#: core/network/ggpo.cpp:230
+#: core/network/ggpo.cpp:341
 msgid "Synchronized with peer"
 msgstr "Sincronizado con el servidor"
 
-#: core/network/ggpo.cpp:234
+#: core/network/ggpo.cpp:345
 msgid "Running"
 msgstr "Corriendo"
 
-#: core/network/ggpo.cpp:239
+#: core/network/ggpo.cpp:350
 msgid "Disconnected from peer"
 msgstr "Desconectado del servidor"
 
-#: core/network/ggpo.cpp:248
+#: core/network/ggpo.cpp:359
 msgid "Connection interrupted"
 msgstr "Conexión interrumpida"
 
-#: core/network/ggpo.cpp:252
+#: core/network/ggpo.cpp:363
 msgid "Connection resumed"
 msgstr "Conexión retomada"
 
-#: core/network/ggpo.cpp:610
+#: core/network/ggpo.cpp:721
 #, c-format
 msgid "GGPO: unknown peer address %s"
 msgstr "GGPO: dirección de puerto desconocida %s"
@@ -2942,6 +2878,10 @@ msgstr "No se pudo conectar al servidor de batalla"
 msgid "DirectX 9 doesn't support Naomi 2 games. Select a different graphics API"
 msgstr "DirectX 9 no soporta juegos NAOMI 2. Seleccione una API gráfica diferente"
 
+#: core/rend/metal/metal_context.mm:87
+msgid "The Metal renderer requires macOS 12 or later. Falling back to OpenGL."
+msgstr ""
+
 #: core/rend/vulkan/adreno.cpp:154
 msgid "Can't open zip file"
 msgstr "No se puede abrir el archivo zip"
@@ -2958,54 +2898,54 @@ msgstr "No se pudieron guardar los archivos"
 msgid "Can't read zip"
 msgstr "No se pudo leer el archivo zip"
 
-#: core/rend/gles/gles.cpp:826
+#: core/rend/gles/gles.cpp:828
 msgid "OpenGL shader compilation failed"
 msgstr "La compilación de shaders de OpenGL ha fallado"
 
-#: core/rend/gles/gles.cpp:1201
+#: core/rend/gles/gles.cpp:1205
 msgid "OpenGL ES 3.0+ required for Naomi 2"
 msgstr "Se requiere OpenGL ES 3.0+ para NAOMI 2"
 
-#: core/rend/CustomTexture.cpp:1027
+#: core/rend/CustomTexture.cpp:1028
 msgid "Custom texture file could not be read"
 msgstr "No se pudo leer el archivo de texturas personalizado"
 
-#: core/rend/CustomTexture.cpp:1030
+#: core/rend/CustomTexture.cpp:1031
 msgid "PNG/JPEG custom texture could not be decoded"
 msgstr "No se pudo descodificar la textura personalizada PNG/JPEG"
 
-#: core/rend/CustomTexture.cpp:1033
+#: core/rend/CustomTexture.cpp:1034
 msgid "Compressed custom texture could not be loaded.\n"
 "Supported formats: KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, and DDS/BC7"
 msgstr "No se pudo cargar la textura personalizada comprimida.\n"
 "Formatos soportados: KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, y DDS/BC7"
 
-#: core/rend/CustomTexture.cpp:1036
+#: core/rend/CustomTexture.cpp:1037
 msgid "Custom texture exceeds the renderer's maximum texture dimensions"
 msgstr "La textura personalizada excede las dimensiones máximas de textura del renderizado"
 
-#: core/rend/CustomTexture.cpp:1039
+#: core/rend/CustomTexture.cpp:1040
 msgid "Custom texture could not be uploaded to the GPU"
 msgstr "La textura personalizada no se pudo cargar a la GPU"
 
-#: core/rend/CustomTexture.cpp:1042
+#: core/rend/CustomTexture.cpp:1043
 msgid "Custom texture memory allocation failed"
 msgstr "Falló la asignación de memoria de textura personalizada"
 
-#: core/rend/CustomTexture.cpp:1045
+#: core/rend/CustomTexture.cpp:1046
 msgid "DirectX 9 supports PNG/JPEG custom textures only"
 msgstr "DirectX 9 solo soporta texturas personalizadas PNG/JPEG"
 
-#: core/emulator.cpp:632
+#: core/emulator.cpp:646
 #, c-format
 msgid "No BIOS file found in %s"
 msgstr "No se encontró archivo BIOS en %s"
 
-#: core/emulator.cpp:648
+#: core/emulator.cpp:662
 msgid "This game requires a real BIOS"
 msgstr "El juego requiere una BIOS real"
 
-#: core/emulator.cpp:698
+#: core/emulator.cpp:712
 msgid "Widescreen cheat activated"
 msgstr "Truco de pantalla ancha activada"
 
@@ -3029,7 +2969,7 @@ msgstr "Botón Medio"
 msgid "Touch Mouse"
 msgstr "Ratón táctil"
 
-#: core/wsi/switcher.cpp:98
+#: core/wsi/switcher.cpp:114
 msgid "Cannot initialize the graphics API"
 msgstr "No se puede inicializar la API gráfica"
 
