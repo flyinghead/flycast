@@ -28,6 +28,7 @@
 #include <deque>
 #include <memory>
 #include <cerrno>
+#include <array>
 
 namespace card_reader {
 
@@ -896,6 +897,17 @@ protected:
 		}
 		else
 		{
+			// Fix legacy cards with an all-zero id
+			constexpr std::array<u8, 8> zero{};
+			if (!memcmp(cardData[1], zero.data(), zero.size())
+					&& !memcmp(&cardData[1][0x30], zero.data(), zero.size()))
+			{
+				NOTICE_LOG(NAOMI, "Fixing legacy WCCF card");
+				memset(cardData[1], 0xff, 8);
+				memset(&cardData[1][0x30], 0xff, 8);
+			}
+			// If card has expired, move it to slot 0 and create a blank card
+			// in slot 1 to transfer data.
 			cardExpired = cardData[1][0x28] == 0 && cardData[1][0x29] == 1;
 			if (cardExpired) {
 				memcpy(cardData[0], cardData[1], CARD_SZ);
