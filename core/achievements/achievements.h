@@ -36,12 +36,14 @@ struct Game
 struct Achievement
 {
 	Achievement() = default;
-	Achievement(const std::string& image, const std::string& title, const std::string& description, const std::string& category, const std::string& status)
-		: image(image), title(title), description(description), category(category), status(status) {}
+	Achievement(const std::string& image, const std::string& title, const std::string& description,
+			int bucketType, const std::string& subset, const std::string& status)
+		: image(image), title(title), description(description), bucketType(bucketType), subset(subset), status(status) {}
 	std::string image;
 	std::string title;
 	std::string description;
-	std::string category;
+	int bucketType;
+	std::string subset;
 	std::string status;
 };
 

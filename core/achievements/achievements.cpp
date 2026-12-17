@@ -1061,7 +1061,10 @@ std::vector<Achievement> Achievements::getAchievementList()
 	std::vector<std::string> uncachedImages;
 	for (u32 i = 0; i < list->num_buckets; i++)
 	{
-		const char *label = list->buckets[i].label;
+		std::string subsetTitle;
+		const rc_client_subset_t *subset = rc_client_get_subset_info(rc_client, list->buckets[i].subset_id);
+		if (subset != nullptr)
+			subsetTitle = std::string(" [") + subset->title + "]";
 		for (u32 j = 0; j < list->buckets[i].num_achievements; j++)
 		{
 			const rc_client_achievement_t *achievement = list->buckets[i].achievements[j];
@@ -1077,7 +1080,8 @@ std::vector<Achievement> Achievements::getAchievementList()
 			std::string status;
 			if (achievement->measured_percent)
 				status = achievement->measured_progress;
-			achievements.emplace_back(image, achievement->title, achievement->description, label, status);
+			std::string title = achievement->title;
+			achievements.emplace_back(image, title, achievement->description, list->buckets[i].bucket_type, subsetTitle, status);
 		}
 	}
 	rc_client_destroy_achievement_list(list);

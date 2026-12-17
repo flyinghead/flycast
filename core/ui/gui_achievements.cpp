@@ -26,6 +26,7 @@
 #include "IconsFontAwesome6.h"
 #include "oslib/i18n.h"
 #include "cfg/option.h"
+#include "rc_client.h"
 #include <cmath>
 #include <sstream>
 using namespace i18n;
@@ -42,6 +43,17 @@ static constexpr u64 DISPLAY_TIME = 5000;
 static constexpr u64 START_ANIM_TIME = 500;
 static constexpr u64 END_ANIM_TIME = 1000;
 static constexpr u64 NEVER_ENDS = 1000000000000;
+static constexpr const char *bucketLabels[] {
+		"?",
+		Tnop("Locked"),
+		Tnop("Unlocked"),
+		Tnop("Unsupported"),
+		Tnop("Unofficial"),
+		Tnop("Recently Unlocked"),
+		Tnop("Active Challenge"),
+		Tnop("Almost There"),
+		Tnop("Unsynced"),
+};
 
 void Notification::notify(Type type, const std::string& image, const std::string& text1,
 		const std::string& text2, const std::string& text3)
@@ -322,20 +334,23 @@ void achievementList()
 	{
 		std::vector<Achievement> achList = getAchievementList();
 		int id = 0;
-		std::string category;
+		int bucketType = -1;
 		for (const auto& ach : achList)
 		{
-			if (ach.category != category)
+			if (ach.bucketType != bucketType)
 			{
-				category = ach.category;
+				bucketType = ach.bucketType;
 				ImGui::Indent(uiScaled(10));
-				if (category == Tnop("Locked") || category == Tnop("Active Challenges") || category == Tnop("Almost There"))
+				if (bucketType == RC_CLIENT_ACHIEVEMENT_BUCKET_LOCKED || bucketType == RC_CLIENT_ACHIEVEMENT_BUCKET_ACTIVE_CHALLENGE
+						|| bucketType == RC_CLIENT_ACHIEVEMENT_BUCKET_ALMOST_THERE)
 					ImGui::Text(ICON_FA_LOCK);
-				else if (category == Tnop("Unlocked") || category == Tnop("Recently Unlocked"))
+				else if (bucketType == RC_CLIENT_ACHIEVEMENT_BUCKET_UNLOCKED
+						|| bucketType == RC_CLIENT_ACHIEVEMENT_BUCKET_RECENTLY_UNLOCKED)
 					ImGui::Text(ICON_FA_LOCK_OPEN);
 				ImGui::SameLine();
 				ImGui::PushFont(nullptr, uiLargeFontSize());
-				ImGui::Text("%s", T(category.c_str()));
+				ImGui::Text("%s", T(bucketLabels[bucketType >= 0 && bucketType < (int)std::size(bucketLabels)
+												 ? bucketType : 0]));
 				ImGui::PopFont();
 				ImGui::Unindent(uiScaled(10));
 			}
@@ -345,7 +360,7 @@ void achievementList()
 			ImGui::SameLine();
 			ImGui::BeginChild(ImGui::GetID("ach_item"), ImVec2(0, 0), ImGuiChildFlags_AutoResizeY, ImGuiWindowFlags_None);
 			ImGui::PushFont(nullptr, uiLargeFontSize());
-			ImGui::Text("%s", ach.title.c_str());
+			ImGui::Text("%s", (ach.title + ach.subset).c_str());
 			ImGui::PopFont();
 
 			{
