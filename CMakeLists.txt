@@ -1638,3 +1638,21 @@ if(${CMAKE_GENERATOR} MATCHES "^Xcode.*|^Visual Studio.*")
 	file(GLOB_RECURSE SRC_FILES *.h *.cpp *.c *.cc *.mm)
 	source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${SRC_FILES})
 endif()
+
+# Use only a user-provided, merged Clang profile for the matching source tree.
+# Do not apply it to third-party sources or other ABI builds.
+if(ANDROID AND ANDROID_ABI STREQUAL "arm64-v8a" AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+	set(FLYCAST_PGO_PROFILE "" CACHE FILEPATH "Optional llvm-profdata profile for Android ARM64")
+	if(FLYCAST_PGO_PROFILE)
+		if(NOT EXISTS "${FLYCAST_PGO_PROFILE}")
+			message(FATAL_ERROR "FLYCAST_PGO_PROFILE does not exist: ${FLYCAST_PGO_PROFILE}")
+		endif()
+		get_target_property(profile_sources ${PROJECT_NAME} SOURCES)
+		foreach(src IN LISTS profile_sources)
+			if(src MATCHES "(^|/)core/((hw|rec-ARM64|rend|audio|oslib|linux)/.*|emulator)[.]cpp$")
+				set_property(SOURCE "${src}" APPEND PROPERTY COMPILE_OPTIONS
+					"-fprofile-instr-use=${FLYCAST_PGO_PROFILE}")
+			endif()
+		endforeach()
+	endif()
+endif()
