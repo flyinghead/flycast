@@ -420,22 +420,23 @@ int fillAndSortFragmentArray(ivec2 coords)
 	{
 		float depth = PixelBuffer.pixels[idx].depth;
 		uint index = getPolyIndex(PixelBuffer.pixels[idx]);
-		int j = count - 1;
-		float jdepth = PixelBuffer.pixels[pixel_list[j]].depth;
-		uint jindex = getPolyIndex(PixelBuffer.pixels[pixel_list[j]]);
-		while (j >= 0
-			   && (jdepth > depth
-				   || (jdepth == depth && jindex > index)))
+		// Insert after equal keys to preserve traversal order.
+		int lo = 0;
+		int hi = count;
+		while (lo < hi)
 		{
-			pixel_list[j + 1] = pixel_list[j];
-			j--;
-			if (j >= 0)
-			{
-				jdepth = PixelBuffer.pixels[pixel_list[j]].depth;
-				jindex = getPolyIndex(PixelBuffer.pixels[pixel_list[j]]);
-			}
+			int mid = (lo + hi) / 2;
+			uint prevIdx = pixel_list[mid];
+			float prevDepth = PixelBuffer.pixels[prevIdx].depth;
+			uint prevIndex = getPolyIndex(PixelBuffer.pixels[prevIdx]);
+			if (prevDepth > depth || (prevDepth == depth && prevIndex > index))
+				hi = mid;
+			else
+				lo = mid + 1;
 		}
-		pixel_list[j + 1] = idx;
+		for (int k = count; k > lo; --k)
+			pixel_list[k] = pixel_list[k - 1];
+		pixel_list[lo] = idx;
 		idx = PixelBuffer.pixels[idx].next;
 	}
 	return count;
