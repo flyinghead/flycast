@@ -4,6 +4,7 @@
 #include "hw/gdrom/gdrom_if.h"
 #include "oslib/storage.h"
 #include <vector>
+#include <mutex>
 
 /*
 Mode2 Subheader:
@@ -207,6 +208,8 @@ struct Disc
 	}
 
 private:
+	friend class DiscReadAhead;
+	std::mutex sectorMutex;
 	bool readSector(u32 FAD, u8 *dst, SectorFormat *sector_type, u8 *subcode, SubcodeFormat *subcode_type);
 };
 
