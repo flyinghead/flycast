@@ -77,14 +77,15 @@ bool RZipFile::Open(const std::string& path, bool write)
 	return true;
 }
 
-void RZipFile::Close()
+bool RZipFile::CloseChecked()
 {
+	bool ok = true;
 	if (file != nullptr)
 	{
 		if (write)
 		{
-			file->seek(startOffset + sizeof(RZipHeader) + sizeof(maxChunkSize), SEEK_SET);
-			file->write(&size, sizeof(size), 1);
+			ok = file->seek(startOffset + sizeof(RZipHeader) + sizeof(maxChunkSize), SEEK_SET) == 0
+					&& file->write(&size, sizeof(size), 1) == 1;
 		}
 		delete file;
 		file = nullptr;
@@ -94,6 +95,7 @@ void RZipFile::Close()
 			chunk = nullptr;
 		}
 	}
+	return ok;
 }
 
 size_t RZipFile::Read(void *data, size_t length)
