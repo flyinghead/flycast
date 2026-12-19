@@ -167,6 +167,17 @@ void setImageLayout(vk::CommandBuffer const& commandBuffer, vk::Image image, vk:
 	commandBuffer.pipelineBarrier(sourceStage, destinationStage, {}, nullptr, nullptr, imageMemoryBarrier);
 }
 
+bool Texture::uploadPlanarYuv(const u8 *src, u32 stride)
+{
+	// Leave image creation, linear images and replacements on the regular path.
+	if (!image || !needsStaging || !commandBuffer || mipmapLevels != 1
+			|| format != vk::Format::eR8G8B8A8Unorm || extent.width != width || extent.height != height
+			|| customTextureResource || usingGpuPreloadedTexture || readOnlyImageView)
+		return false;
+	SetImage(width * height * 4, src, false, false, stride);
+	return true;
+}
+
 void Texture::UploadToGPU(int width, int height, const u8 *data, bool mipmapped, bool mipmapsIncluded)
 {
 	vulkanGpuPreloadedTexture = nullptr;
@@ -497,7 +508,7 @@ void Texture::CreateImage(vk::ImageTiling tiling, vk::ImageUsageFlags usage, vk:
 #endif
 }
 
-void Texture::SetImage(u32 srcSize, const void *srcData, bool isNew, bool genMipmaps)
+void Texture::SetImage(u32 srcSize, const void *srcData, bool isNew, bool genMipmaps, u32 yuvStride)
 {
 	verify((bool)commandBuffer);
 
@@ -519,7 +530,16 @@ void Texture::SetImage(u32 srcSize, const void *srcData, bool isNew, bool genMip
 		data = allocation.MapMemory();
 	verify(data != nullptr);
 
-	if (mipmapLevels > 1 && !genMipmaps && tex_type != TextureType::_8888)
+	if (yuvStride != 0)
+	{
+		PixelBuffer<u32> pixels(static_cast<u32 *>(data), extent.width);
+		if (yuvStride < extent.width)
+			for (u32 row = 0; row < extent.height; ++row)
+				std::fill_n(pixels.data(yuvStride, row), extent.width - yuvStride, 0u);
+		texconv32(&pixels, static_cast<const u8 *>(srcData), yuvStride, extent.height);
+		protectVRam();
+	}
+	else if (mipmapLevels > 1 && !genMipmaps && tex_type != TextureType::_8888)
 	{
 		// Each mipmap level must start at a 4-byte boundary
 		u8 *src = (u8 *)srcData;

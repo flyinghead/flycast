@@ -155,3 +155,23 @@ TEST_F(FramebufferWriteTest, Mode8888MatchesReference)
 {
 	sweep(6);
 }
+
+TEST(YuvUploadTest, BorrowedStagingPreservesPitch)
+{
+	u8 input[32 * 2];
+	for (u32 i = 0; i < sizeof(input); i++)
+		input[i] = (u8)(i * 43);
+	const auto convert = opengl::pvrTexInfo[PixelYUV].PL32;
+	ASSERT_NE(nullptr, convert);
+	PixelBuffer<u32> reference;
+	reference.init(16, 2);
+	convert(&reference, input, 16, 2);
+	u32 mapped[64]{};
+	{
+		PixelBuffer<u32> view(mapped, 32);
+		convert(&view, input, 16, 2);
+	}
+	for (u32 y = 0; y < 2; ++y)
+		for (u32 x = 0; x < 32; ++x)
+			EXPECT_EQ(x < 16 ? *reference.data(x, y) : 0u, mapped[y * 32 + x]);
+}

@@ -60,6 +60,7 @@ public:
 		std::swap(vulkanGpuPreloadedTexture, other.vulkanGpuPreloadedTexture);
 	}
 
+	bool uploadPlanarYuv(const u8 *src, u32 stride) override;
 	void UploadToGPU(int width, int height, const u8 *data, bool mipmapped, bool mipmapsIncluded = false) override;
 	bool uploadCustomTexture(const PreparedCustomTexture& texture, bool mipmapped) override;
 	bool useGpuPreloadedTexture(const GpuPreloadedTexture::Ptr& texture) override;
@@ -83,7 +84,7 @@ public:
 
 private:
 	void Init(u32 width, u32 height, vk::Format format ,u32 dataSize, bool mipmapped, bool mipmapsIncluded);
-	void SetImage(u32 size, const void *data, bool isNew, bool genMipmaps);
+	void SetImage(u32 size, const void *data, bool isNew, bool genMipmaps, u32 yuvStride = 0);
 	void CreateImage(vk::ImageTiling tiling, vk::ImageUsageFlags usage, vk::ImageLayout initialLayout,
 			vk::ImageAspectFlags aspectMask);
 	void generateMipmaps(vk::Image image, vk::Extent2D extent, u32 mipmapLevels,
