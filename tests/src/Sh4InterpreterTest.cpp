@@ -17,6 +17,7 @@
     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
  */
 #include "sh4_ops.h"
+#include "hw/sh4/dyna/idle_poll.h"
 #include "emulator.h"
 #include "hw/sh4/sh4_mem.h"
 
@@ -111,3 +112,27 @@ TEST_F(Sh4InterpreterTest, MacWTest)
 	Sh4OpTest::MacWTest();
 }
 
+TEST_F(Sh4InterpreterTest, StableRamPoll)
+{
+	ctx->pc = 0x8c001000;
+	ctx->r[1] = 0x8c002000;
+	ctx->r[2] = 0;
+	ctx->sr.T = 1;
+	addrspace::write32(ctx->r[1], 0);
+	addrspace::write16(ctx->pc, 0x6212);
+	addrspace::write16(ctx->pc + 2, 0x2228);
+	addrspace::write16(ctx->pc + 4, 0x89fc);
+	EXPECT_TRUE(sh4::stablePoll(*ctx));
+	addrspace::write32(ctx->r[1], 1);
+	EXPECT_FALSE(sh4::stablePoll(*ctx));
+	ctx->r[2] = 1;
+	EXPECT_FALSE(sh4::stablePoll(*ctx));
+	ctx->sr.T = 0;
+	addrspace::write16(ctx->pc + 4, 0x8bfc);
+	EXPECT_TRUE(sh4::stablePoll(*ctx));
+	addrspace::write16(ctx->pc + 4, 0x8ffc); // BF/S has a delay slot
+	EXPECT_FALSE(sh4::stablePoll(*ctx));
+	addrspace::write16(ctx->pc + 4, 0x8bfc);
+	ctx->r[1] = 0xa05f0000;
+	EXPECT_FALSE(sh4::stablePoll(*ctx));
+}
