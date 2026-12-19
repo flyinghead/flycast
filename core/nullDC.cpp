@@ -25,6 +25,9 @@
 #endif
 
 #include <cstdlib>
+#include <future>
+#include <mutex>
+#include <memory>
 #include <cstring>
 #include <ctime>
 
@@ -165,6 +168,7 @@ void SaveSettings()
 
 void flycast_term()
 {
+	dc_waitForSave();
 	achievements::term();
 	gui_cancel_load();
 	lua::term();
@@ -179,11 +183,59 @@ bool dc_savestateAllowed() {
 			&& !settings.naomi.multiboard && !MapleLink::StorageEnabled();
 }
 
+// The serializer, paths and thumbnails belong to the caller. Only the
+// immutable snapshot goes to the writer. There is at most one pending save.
+static std::mutex saveMutex;
+static std::future<void> pendingSave;
+
+static void drainSave()
+{
+	if (pendingSave.valid())
+		pendingSave.get();
+}
+
+void dc_waitForSave()
+{
+	std::lock_guard<std::mutex> lock(saveMutex);
+	drainSave();
+}
+
+static bool asyncSaves()
+{
+	const char *v = std::getenv("FLYCAST_ASYNC_SAVE");
+	return v && v[0] == '1' && v[1] == 0;
+}
+
+static void writeState(hostfs::File *file, void *data, size_t size,
+		const u8 *png, u32 pngSize, const SavestateHeader& header)
+{
+	std::unique_ptr<hostfs::File> owner(file);
+	RZipFile zip;
+	bool ok = file->write(&header, sizeof(header), 1) == 1
+			&& (pngSize == 0 || file->write(png, 1, pngSize) == pngSize)
+			&& zip.Open(file, true);
+	if (ok)
+	{
+		owner.release(); // ownership passed to RZipFile
+		ok = zip.Write(data, size) == size;
+		ok = zip.CloseChecked() && ok;
+	}
+	if (ok)
+		os_notify(i18n::T("State saved"), 2000);
+	else
+	{
+		WARN_LOG(SAVESTATE, "Failed to write state");
+		os_notify(i18n::T("Error saving state"), 5000);
+	}
+}
+
 void dc_savestate(int index, const u8 *pngData, u32 pngSize)
 {
 	if (!dc_savestateAllowed())
 		return;
 
+	std::lock_guard<std::mutex> lock(saveMutex);
+	drainSave();
 	lastStateFile.clear();
 
 	Serializer ser;
@@ -225,45 +277,39 @@ void dc_savestate(int index, const u8 *pngData, u32 pngSize)
     	return;
 	}
 
-	RZipFile zipFile;
+	std::shared_ptr<void> snapshot(data, std::free);
 	SavestateHeader header;
 	header.init();
 	header.pngSize = pngSize;
-	if (f->write(&header, sizeof(header), 1) != 1)
-		goto fail;
-	if (pngSize > 0 && f->write(pngData, 1, pngSize) != pngSize)
-		goto fail;
-
-#if 0
-	// Uncompressed savestate
-	f->write(data, 1, ser.size());
-	delete f;
-#else
-	if (!zipFile.Open(f, true))
-		goto fail;
-	if (zipFile.Write(data, ser.size()) != ser.size())
-		goto fail;
-	zipFile.Close();
-#endif
-
-	free(data);
-	NOTICE_LOG(SAVESTATE, "Saved state to %s size %d", filename.c_str(), (int)ser.size());
-	os_notify(i18n::T("State saved"), 2000);
-	return;
-
-fail:
-	WARN_LOG(SAVESTATE, "Failed to save state - error writing %s", filename.c_str());
-	os_notify(i18n::T("Error saving state"), 5000);
-	if (zipFile.rawFile() != nullptr)
-		zipFile.Close();
-	else
-		delete f;
-	free(data);
-	// delete failed savestate?
+	if (index != -2 && asyncSaves())
+	{
+		try
+		{
+			std::vector<u8> thumbnail;
+			if (pngSize)
+				thumbnail.assign(pngData, pngData + pngSize);
+			pendingSave = std::async(std::launch::async,
+					[f, snapshot, header, size = ser.size(), png = std::move(thumbnail)] {
+				try {
+					writeState(f, snapshot.get(), size, png.data(), (u32)png.size(), header);
+				} catch (...) {
+					WARN_LOG(SAVESTATE, "Exception writing state");
+					os_notify(i18n::T("Error saving state"), 5000);
+				}
+			});
+			return;
+		}
+		catch (const std::exception&)
+		{
+			// Failure to allocate or launch the worker: use the calling thread.
+		}
+	}
+	writeState(f, data, ser.size(), pngData, pngSize, header);
 }
 
 void dc_loadstate(int index, bool quiet)
 {
+	dc_waitForSave();
 	if (!dc_savestateAllowed() || settings.raHardcoreMode)
 		return;
 	u32 total_size = 0;
@@ -373,6 +419,7 @@ void dc_loadstate(int index, bool quiet)
 
 time_t dc_getStateCreationDate(int index)
 {
+	dc_waitForSave();
 	std::string filename = hostfs::getSavestatePath(index, false);
 	if (filename != lastStateFile)
 	{
@@ -404,6 +451,7 @@ time_t dc_getStateCreationDate(int index)
 
 void dc_getStateScreenshot(int index, std::vector<u8>& pngData)
 {
+	dc_waitForSave();
 	pngData.clear();
 	std::string filename = hostfs::getSavestatePath(index, false);
 	hostfs::File *f = hostfs::storage().openFile(filename, "rb");
