@@ -90,6 +90,17 @@ TEST_F(SerializeTest, AudioWorkerDrain)
 	// Cross a CD-DA sector boundary and drain the last partial batch.
 	for (int i = 0; i < 601; ++i)
 		aica::thread::sh4Tick();
+	{
+		aica::thread::Sync drain;
+		EXPECT_EQ(601 & 255, aica::readAicaReg<u16>(0x2890) & 255);
+		s16 sector[2352 / 2];
+		EXPECT_FALSE(aica::thread::takeSector(sector));
+		aica::thread::resync();
+	}
+	for (int i = 0; i < 588 * 3; ++i)
+		aica::thread::sh4Tick();
 	aica::thread::Sync drain;
-	EXPECT_EQ(601 & 255, aica::readAicaReg<u16>(0x2890) & 255);
+	EXPECT_EQ((601 + 588 * 3) & 255, aica::readAicaReg<u16>(0x2890) & 255);
+	s16 sector[2352 / 2];
+	EXPECT_FALSE(aica::thread::takeSector(sector));
 }

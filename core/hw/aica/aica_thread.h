@@ -12,6 +12,7 @@ bool onAicaThread();		// true on the AICA worker thread
 bool requested();
 void sh4Tick();
 void resync();
+bool takeSector(s16 *dst);
 
 // RAII: exclusive, caught-up access to AICA state from the SH4 (or any non-AICA) thread.
 // Nested and AICA-thread uses are no-ops.

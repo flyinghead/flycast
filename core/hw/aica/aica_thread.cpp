@@ -1,6 +1,9 @@
 #include "aica_thread.h"
 #include "hw/arm7/arm7.h"
 #include "sgc_if.h"
+#include "hw/gdrom/gdrom_if.h"
+#include <cstring>
+#include <algorithm>
 #include "cfg/option.h"
 #include "oslib/oslib.h"
 
@@ -25,7 +28,21 @@ static std::atomic<u64> g_done { 0 };		// samples computed (written under g_mute
 static thread_local bool t_onAica = false;
 static thread_local int t_depth = 0;		// Sync nesting on this thread
 
-static std::atomic<bool> needSector { false };
+// Single producer (SH4), single consumer (worker or synchronous catch-up).
+// Fetch at guest sample time, before publishing that target. Fetching one
+// sector earlier would advance GD-ROM state before the guest asked for it.
+static s16 nextSector[2352 / 2];
+static std::atomic<bool> sectorReady { false };
+static u32 remaining;
+
+bool takeSector(s16 *dst)
+{
+	if (!sectorReady.load(std::memory_order_acquire))
+		return false;
+	std::memcpy(dst, nextSector, sizeof(nextSector));
+	sectorReady.store(false, std::memory_order_release);
+	return true;
+}
 
 bool requested()
 {
@@ -50,13 +67,8 @@ static void computeUpTo(u64 target, u32 limit)
 	u32 n = 0;
 	while (done < target && n < limit)
 	{
-		// The GD-ROM state belongs to the SH4. Leave the sector boundary
-		// and subsequent samples for the next catch-up on that thread.
-		if (t_onAica && sgc::needsSector())
-		{
-			needSector.store(true, std::memory_order_release);
+		if (t_onAica && sgc::samplesLeft() == 0 && !sectorReady.load(std::memory_order_acquire))
 			break;
-		}
 		arm::run(1);	// one sample: ARM7 slice + timeStep (timers, mixer/DSP, interrupts)
 		done++;
 		n++;
@@ -70,15 +82,20 @@ static void threadFunc()
 {
 	ThreadName _("Flycast-aica");
 	t_onAica = true;
+	int idleUs = 100;
 	while (!g_stop.load(std::memory_order_acquire))
 	{
 		const u64 done = g_done.load(std::memory_order_acquire);
-		const u64 target = g_target.load(std::memory_order_acquire);
-		if (target - done < wakeSamples || needSector.load(std::memory_order_acquire))
+		const u64 pending = g_target.load(std::memory_order_acquire) - done;
+		if (pending < wakeSamples)
 		{
-			std::this_thread::sleep_for(std::chrono::microseconds(250));
+			// A sample takes about 22.7 us. Back off further when paused.
+			const int wait = std::max(100, int(wakeSamples - pending) * 22);
+			idleUs = pending == 0 ? std::min(2000, std::max(wait, idleUs * 2)) : wait;
+			std::this_thread::sleep_for(std::chrono::microseconds(idleUs));
 			continue;
 		}
+		idleUs = 100;
 		std::lock_guard<std::mutex> lock(g_mutex);
 		computeUpTo(g_target.load(std::memory_order_acquire), BATCH);
 	}
@@ -95,7 +112,6 @@ Sync::Sync()
 	locked = true;
 	t_depth++;
 	computeUpTo(g_target.load(std::memory_order_acquire), ~0u);
-	needSector.store(false, std::memory_order_release);
 }
 
 Sync::~Sync()
@@ -108,9 +124,20 @@ Sync::~Sync()
 void sh4Tick()
 {
 	const u64 target = g_target.load(std::memory_order_relaxed) + 1;
+	if (remaining == 0)
+	{
+		if (sectorReady.load(std::memory_order_acquire))
+		{
+			Sync drain;
+		}
+		libCore_CDDA_Sector(nextSector);
+		sectorReady.store(true, std::memory_order_release);
+		remaining = sizeof(nextSector) / sizeof(nextSector[0]) / 2;
+	}
+	--remaining;
 	g_target.store(target, std::memory_order_release);
 	const u64 lag = target - g_done.load(std::memory_order_acquire);
-	if (lag > MAX_LAG || needSector.load(std::memory_order_acquire))
+	if (lag > MAX_LAG)
 	{
 		Sync catchUp;
 	}
@@ -118,7 +145,9 @@ void sh4Tick()
 
 void resync()
 {
-	needSector.store(false, std::memory_order_release);
+	// Called with the worker stopped or under Sync after loading the mixer.
+	sectorReady.store(false, std::memory_order_release);
+	remaining = sgc::samplesLeft();
 }
 
 void start()
