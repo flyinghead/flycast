@@ -30037,8 +30037,8 @@ struct retro_core_options_v2 options_eo = {
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_ES "Ayuda cuando las texturas muestren bordes sangrados al escalarlas. Desactivar esta opción puede ser útil si hay distorsión de píxeles al escalar juegos 2D (MVC2, CVS, KOF, etcétera)."
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_ES "Renderizado multihilo"
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_ES "Ejecuta la GPU y la CPU en hilos distintos. Muy recomendado."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_ES NULL
-#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_ES NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_ES "Ritmo de VBLANKs"
+#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_ES "Cada fotograma ejecutado por el front-end emulará exactamente una interrupción vertical (VBLANK), tanto si el juego ha dibujado en ella como si no. Para aquellos front-ends que calculan el ritmo del núcleo según su velocidad de fotogramas en vez de por los bloques de audio; sin esta opción, las pantallas de carga que no dibujan nada ejecutarán varios VBLANK por fotograma y su sonido se reproducirá por ráfagas, y si se utiliza el Renderizado multihilo, todo juego que se dibuje a 30 FPS se ejecutará al doble de su velocidad normal."
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_ES "Omisión automática de fotogramas"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_ES "Omite fotogramas de forma automática cuando el emulador se esté ejecutando lentamente. Nota: este ajuste solo se aplicará cuando el renderizado multihilo esté activado."
 #define OPTION_VAL_SOME_ES NULL
@@ -55524,8 +55524,8 @@ struct retro_core_options_v2 options_ja = {
 #define CORE_OPTION_NAME_ALLOW_SERVICE_BUTTONS_INFO_0_KO "아케이드 게임에서 캐비넷 설정에 들어가기 위한 서비스 버튼을 활성화합니다."
 #define CORE_OPTION_NAME_FORCE_FREEPLAY_LABEL_KO "NAOMI 게임을 무료 플레이로 설정"
 #define CORE_OPTION_NAME_FORCE_FREEPLAY_INFO_0_KO "무료 플레이를 위해 게임의 코인 설정을 수정합니다."
-#define CORE_OPTION_NAME_COIN_LIMIT_LABEL_KO NULL
-#define CORE_OPTION_NAME_COIN_LIMIT_INFO_0_KO NULL
+#define CORE_OPTION_NAME_COIN_LIMIT_LABEL_KO "코인 제한"
+#define CORE_OPTION_NAME_COIN_LIMIT_INFO_0_KO "지정된 개수를 초과하는 코인 투입을 차단합니다."
 #define CORE_OPTION_NAME_EMULATE_BBA_LABEL_KO "브로드밴드 어댑터 에뮬레이션"
 #define CORE_OPTION_NAME_EMULATE_BBA_INFO_0_KO "모뎀 대신 이더넷 브로드밴드 어댑터를 에뮬레이트합니다. (재시작 필요)"
 #define CORE_OPTION_NAME_UPNP_LABEL_KO "UPnP 활성화"
@@ -55621,8 +55621,8 @@ struct retro_core_options_v2 options_ja = {
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_KO "업스케일 시 텍스처 블리딩 문제를 완화합니다. 비활성화할 경우 일부 2D 게임(MVC2, CVS, KOF 등)에서 픽셀이 뒤틀리는 현상이 해결될 수 있습니다."
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_KO "스레드 렌더링"
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_KO "GPU와 CPU를 별도의 스레드에서 실행합니다. 사용하는 것이 매우 권장됩니다."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_KO NULL
-#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_KO NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_KO "Vblank 페이싱"
+#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_KO "게임이 화면을 그렸는지 여부와 상관없이, 프론트엔드가 실행하는 프레임 당 정확히 한 번의 vblank까지만 에뮬레이트합니다. 오디오 블로킹 대신 코어의 프레임레이트를 페이싱 기준으로 잡는 프론트엔드를 위한 기능입니다. 이러한 프론트엔드에서 이 옵션을 비활성화할 경우, 아무것도 그리지 않는 로딩 화면은 프레임 당 여러 번의 vblank를 실행하여 소리가 한 번에 몰려 재생되고, 스레드 렌더링 사용 시 30fps로 실행되는 게임은 2배 속도로 실행될 것입니다."
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_KO "자동 프레임 건너뛰기"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_KO "에뮬레이터 실행이 느려질 경우 자동으로 프레임을 건너뜁니다. 주의: 이 설정은 '스레드 렌더링'이 활성화되어 있어야 적용됩니다."
 #define OPTION_VAL_SOME_KO "보통"
@@ -55686,8 +55686,8 @@ struct retro_core_options_v2 options_ja = {
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_KO "커스텀 텍스처를 게임 시작 시에 미리 불러옵니다. 성능이 향상될 수 있지만 메모리 사용량이 늘어납니다."
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_KO "텍스쳐 덤프하기"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_KO "게임이 새로운 텍스처를 사용할 때마다, 'system/dc/texdump/<game-id>/' 폴더 안에 .png 파일로 저장되게 합니다."
-#define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_KO NULL
-#define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_INFO_0_KO NULL
+#define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_KO "비디오 및 애니메이션 텍스쳐 무시하기"
+#define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_INFO_0_KO "비디오(YUV) 텍스쳐와 이미 갱신된 텍스쳐를 덤프하지 않습니다."
 #define CORE_OPTION_NAME_DUMP_REPLACED_TEXTURES_LABEL_KO "교체된 텍스처 덤프하기"
 #define CORE_OPTION_NAME_DUMP_REPLACED_TEXTURES_INFO_0_KO "커스텀 텍스처로 교체된 텍스처를 항상 덤프합니다."
 #define CORE_OPTION_NAME_ANALOG_STICK_DEADZONE_LABEL_KO "아날로그 스틱 데드존"
@@ -72677,8 +72677,8 @@ struct retro_core_options_v2 options_ru = {
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_SK "Pomáha s presakovaním textúr pri zväčšení. Zakázanie môže pomôcť, ak sa pixely deformujú pri zväčšení v 2D hrách (MVC2, CVS, KOF atď.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_SK "Viacvláknové vykresľovanie"
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_SK "Spúšťa GPU a CPU v rôznych vláknach. Veľmi odporúčané."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_SK NULL
-#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_SK NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_SK "Časovanie podľa VBlank"
+#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_SK "Každá snímka, ktorú frontend spustí, emuluje presne jeden VBlank, či hra kreslila alebo nie. Pre frontendy, ktoré časujú jadro podľa jeho snímkovej frekvencie, a nie blokovaním na zvuku; bez toho obrazovky načítania, ktoré nič nekreslia, spúšťajú niekoľko VBlankov za snímku a ich zvuk prichádza v dávkach, a s Viacvláknovým vykresľovaním beží hra kresliaca 30 fps dvojnásobnou rýchlosťou."
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_SK "Automatické preskakovanie snímok"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_SK "Automaticky preskakuje snímky, keď emulátor beží pomaly. Poznámka: Toto nastavenie sa použije, len keď je povolené 'Viacvláknové vykresľovanie'."
 #define OPTION_VAL_SOME_SK "Normálne"
@@ -76941,8 +76941,8 @@ struct retro_core_options_v2 options_sr = {
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_SV "Hjälper till med texturblödning vid uppskalning. Att inaktivera funktionen kan hjälpa om bildpunkter förvrängs vid uppskalning i 2D-spel (MVC2, CVS, KOF osv.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_SV "Trådad rendering"
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_SV "Kör GPU och CPU på olika trådar. Starkt rekommenderat."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_SV NULL
-#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_SV NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_SV "Vblank-takt"
+#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_SV "Gränssnittet simulerar exakt ett vertikalt blankningsintervall per bildruta, oavsett om spelet ritade något. Avsett för gränssnitt som synkroniserar kärnan efter dess bildfrekvens i stället för att vänta på ljudet. Utan detta kör laddningsskärmar som inte ritar något flera blankningsintervall per bildruta, vilket gör att ljudet kommer i stötar. Med trådad rendering kör ett spel som ritar i 30 fps dessutom dubbelt så snabbt."
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_SV "Hoppa över bildrutor automatiskt"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_SV "Hoppa automatiskt över bildrutor när emuleringen går långsamt. Observera!: Denna inställning gäller endast när \"Trådad Rendering\" är aktiverad."
 #define OPTION_VAL_SOME_SV NULL
@@ -89611,8 +89611,8 @@ struct retro_core_options_v2 options_val = {
 #define CATEGORY_HACKS_INFO_0_VN "Cấu hình chế độ màn hình rộng, tốc độ tải GD-ROM và thay thế họa tiết."
 #define CATEGORY_INPUT_LABEL_VN "Đều khiển"
 #define CATEGORY_INPUT_INFO_0_VN "Cấu hình tay cầm và Súng quang."
-#define CATEGORY_EXPANSIONS_LABEL_VN "Khe mở rộng tay cầm"
-#define CATEGORY_EXPANSIONS_INFO_0_VN "Chọn thiết bị (VMU, thiết bị rung) cắm vào mỗi khe mở rộng tay cầm."
+#define CATEGORY_EXPANSIONS_LABEL_VN "Vị trí mở rộng tay cầm"
+#define CATEGORY_EXPANSIONS_INFO_0_VN "Chọn thiết bị (VMU, thiết bị rung) cắm vào mỗi Vị trí mở rộng tay cầm."
 #define CATEGORY_VMU_LABEL_VN "Bộ nhớ trực quan Vmu"
 #define CATEGORY_VMU_INFO_0_VN "Cấu hình tệp lưu VMU theo game và hiển thị VMU trên màn hình."
 #define CORE_OPTION_NAME_REGION_LABEL_VN "Khu vực"
@@ -89854,26 +89854,26 @@ struct retro_core_options_v2 options_val = {
 #define CORE_OPTION_NAME_LIGHTGUN2_CROSSHAIR_LABEL_VN "Hiển thị Tâm ngắm 2"
 #define CORE_OPTION_NAME_LIGHTGUN3_CROSSHAIR_LABEL_VN "Hiển thị Tâm ngắm 3"
 #define CORE_OPTION_NAME_LIGHTGUN4_CROSSHAIR_LABEL_VN "Hiển thị Tâm ngắm 4"
-#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_LABEL_VN "Thiết bị ở khe mở rộng A1"
-#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_INFO_0_VN "Chọn thiết bị cắm ở khe mở rộng A1 (cổng A, khe 1)."
+#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_LABEL_VN "Thiết bị ở Vị trí mở rộng A1"
+#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_INFO_0_VN "Chọn thiết bị cắm ở Vị trí mở rộng A1 (cổng A, Vị trí 1)."
 #define OPTION_VAL_VMU_VN NULL
 #define OPTION_VAL_PURUPURU_VN "Gói rung tay cầm"
 #define OPTION_VAL_DREAMPOTATO_VN NULL
 #define OPTION_VAL_NONE_VN "Không"
-#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_LABEL_VN "Thiết bị trong khe mở rộng A2"
-#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào khe mở rộng A2 (cổng A khe 2)."
-#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_LABEL_VN "Thiết bị trong khe mở rộng B1"
-#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_INFO_0_VN "Chọn thiết bị cắm vào khe mở rộng B1 (cổng B khe 1)."
-#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_LABEL_VN "Thiết bị trong khe mở rộng B2"
-#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào khe mở rộng B2 (cổng B khe 2)."
-#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_LABEL_VN "Thiết bị trong khe mở rộng C1"
-#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_INFO_0_VN "Chọn thiết bị cắm vào khe mở rộng C1 (cổng C khe 1)."
-#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_LABEL_VN "Thiết bị trong khe mở rộng C2"
-#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào khe mở rộng C2 (cổng C khe 2)."
-#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_LABEL_VN "Thiết bị trong khe mở rộng D1"
-#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_INFO_0_VN "Chọn thiết bị cắm vào khe mở rộng D1 (cổng D khe 1)."
-#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT2_LABEL_VN "Thiết bị trong khe mở rộng D2"
-#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào khe mở rộng D2 (cổng D khe 2)."
+#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_LABEL_VN "Thiết bị trong Vị trí mở rộng A2"
+#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào Vị trí mở rộng A2 (cổng A Vị trí 2)."
+#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_LABEL_VN "Thiết bị trong Vị trí mở rộng B1"
+#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_INFO_0_VN "Chọn thiết bị cắm vào Vị trí mở rộng B1 (cổng B Vị trí 1)."
+#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_LABEL_VN "Thiết bị trong Vị trí mở rộng B2"
+#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào Vị trí mở rộng B2 (cổng B Vị trí 2)."
+#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_LABEL_VN "Thiết bị trong Vị trí mở rộng C1"
+#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_INFO_0_VN "Chọn thiết bị cắm vào Vị trí mở rộng C1 (cổng C Vị trí 1)."
+#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_LABEL_VN "Thiết bị trong Vị trí mở rộng C2"
+#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào Vị trí mở rộng C2 (cổng C Vị trí 2)."
+#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_LABEL_VN "Thiết bị trong Vị trí mở rộng D1"
+#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_INFO_0_VN "Chọn thiết bị cắm vào Vị trí mở rộng D1 (cổng D Vị trí 1)."
+#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT2_LABEL_VN "Thiết bị trong Vị trí mở rộng D2"
+#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào Vị trí mở rộng D2 (cổng D Vị trí 2)."
 #define CORE_OPTION_NAME_PER_CONTENT_VMUS_LABEL_VN "Đơn vị/ Hệ thống Bộ Nhớ Hình Ảnh theo từng trò chơi (VMU)"
 #define CORE_OPTION_NAME_PER_CONTENT_VMUS_LABEL_CAT_VN "VMU theo trò chơi"
 #define CORE_OPTION_NAME_PER_CONTENT_VMUS_INFO_0_VN "Khi tắt, tất cả trò chơi chia sẻ tối đa 8 tệp lưu VMU (A1/A2/B1/B2/C1/C2/D1/D2) nằm trong thư mục hệ thống của RetroArch..\nCài đặt 'VMU A1' tạo một tệp VMU riêng 'A1' trong thư mục lưu của RetroArch cho mỗi trò chơi được khởi chạy.\nCài đặt 'Tất cả VMU' tạo tối đa 8 tệp VMU riêng (A1/A2/B1/B2/C1/C2/D1/D2) cho mỗi trò chơi được khởi chạy."
