@@ -4,6 +4,7 @@
 namespace aica::sgc
 {
 
+bool needsSector();
 void AICA_Sample();
 
 void WriteChannelReg(u32 channel, u32 reg, int size);
