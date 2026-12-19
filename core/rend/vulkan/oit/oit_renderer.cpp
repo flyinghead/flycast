@@ -23,6 +23,7 @@
 #include "oit_drawer.h"
 #include "oit_shaders.h"
 #include "oit_buffer.h"
+#include <cstdlib>
 
 class OITVulkanRenderer final : public BaseVulkanRenderer
 {
@@ -31,6 +32,7 @@ public:
 	{
 		NOTICE_LOG(RENDERER, "OITVulkanRenderer::Init");
 		try {
+			oitShaderManager.setFastDepth(useFastDepth());
 			oitBuffers.Init(viewport.width, viewport.height);
 			textureDrawer.Init(&samplerManager, &oitShaderManager, &textureCache, &oitBuffers);
 			textureDrawer.SetCommandPool(&texCommandPool);
@@ -67,6 +69,13 @@ public:
 	void Process(TA_context* ctx) override
 	{
 		try {
+			// A frontend can reuse this renderer across game changes.
+			if (oitShaderManager.usesFastDepth() != useFastDepth())
+			{
+				Term();
+				if (!Init())
+					throw RendererException("Vulkan depth setup failed");
+			}
 			if (emulateFramebuffer != config::EmulateFramebuffer)
 			{
 				screenDrawer.EndFrame();
@@ -147,6 +156,16 @@ protected:
 	}
 
 private:
+	bool useFastDepth()
+	{
+		static const bool requested = [] {
+			const char *value = std::getenv("FLYCAST_OIT_FAST_DEPTH");
+			return value != nullptr && value[0] == '1' && value[1] == 0;
+		}();
+		return requested && settings.platform.isConsole() && !settings.content.windowsCE
+				&& !config::ScaleVertexPos && GetContext()->GetDepthFormat() == vk::Format::eD32SfloatS8Uint;
+	}
+
 	OITBuffers oitBuffers;
 	SamplerManager samplerManager;
 	OITShaderManager oitShaderManager;

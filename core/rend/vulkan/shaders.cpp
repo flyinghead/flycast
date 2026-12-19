@@ -320,7 +320,13 @@ void main()
 		depth *= s;
 	#else
 		vpos.w = 1.0;
-		vpos.z = 0.0;
+#if FAST_DEPTH == 1
+	// Continuous at 65536. The tail trades depth precision for range.
+	float iw = max(0.0, vpos.z);
+	vpos.z = iw <= 65536.0 ? iw / 131072.0 : 1.0 - 32768.0 / iw;
+#else
+	vpos.z = 0.0;
+#endif
 	#endif
 	gl_Position = vpos;
 }

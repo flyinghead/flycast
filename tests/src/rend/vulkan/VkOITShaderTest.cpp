@@ -136,3 +136,22 @@ TEST_F(VulkanOITShaderTest, ClearFinalShader)
 	params.useBDA = true;
 	mgr.GetFinalShader(params);
 }
+
+TEST_F(VulkanOITShaderTest, FastDepth)
+{
+	mgr.setFastDepth(true);
+	mgr.GetVertexShader({});
+	for (Pass pass : { Pass::Depth, Pass::Color, Pass::OIT })
+	{
+		OITShaderManager::FragmentShaderParams params{};
+		params.pass = pass;
+		params.texture = true;
+		params.alphaTest = true;
+		mgr.GetFragmentShader(params);
+	}
+	mgr.GetModVolVertexShader({});
+	mgr.GetModVolShader(false);
+	OITShaderManager::TrModVolShaderParams volume{};
+	volume.mode = ModVolMode::Or;
+	mgr.GetTrModVolShader(volume);
+}
