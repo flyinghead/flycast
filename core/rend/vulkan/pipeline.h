@@ -27,6 +27,7 @@
 #include "desc_set.h"
 #include <array>
 #include <unordered_map>
+#include "pipeline_history.h"
 
 class BaseDescriptorSets
 {
@@ -127,6 +128,18 @@ public:
 		const auto &pipeline = pipelines.find(pipehash);
 		if (pipeline != pipelines.end())
 			return pipeline->second.get();
+
+		if (pipeline_history::on() && !pp.isNaomi2())
+		{
+			history.warm(false, [&](const pipeline_history::Rec& r, const PolyParam& p) {
+				if (!pipelines.count(hash(r.listType, r.sort, &p, r.gpuPalette, r.dithering)))
+					CreatePipeline(r.listType, r.sort, p, r.gpuPalette, r.dithering);
+			});
+			auto warmed = pipelines.find(pipehash);
+			if (warmed != pipelines.end())
+				return warmed->second.get();
+			history.record(false, pipeline_history::fromPoly(listType, sortTriangles, 0, gpuPalette, dithering, pp));
+		}
 
 		CreatePipeline(listType, sortTriangles, pp, gpuPalette, dithering);
 
@@ -244,6 +257,7 @@ private:
 
 	void CreatePipeline(u32 listType, bool sortTriangles, const PolyParam& pp, int gpuPalette, bool dithering);
 
+	pipeline_history::History history;
 	std::map<u64, vk::UniquePipeline> pipelines;
 	std::map<u32, vk::UniquePipeline> modVolPipelines;
 	std::map<u32, vk::UniquePipeline> depthPassPipelines;
