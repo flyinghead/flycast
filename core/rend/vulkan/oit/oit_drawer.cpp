@@ -18,6 +18,7 @@
     You should have received a copy of the GNU General Public License
     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
 */
+#include <cstdlib>
 #include "oit_drawer.h"
 #include "hw/pvr/pvr_mem.h"
 #include "rend/sorter.h"
@@ -403,18 +404,29 @@ bool OITDrawer::Draw(const Texture *fogTexture, const Texture *paletteTexture)
     					targetFramebuffer, viewport, clear_colors),
     			vk::SubpassContents::eInline);
 
-		// Depth + stencil subpass
-		DrawList(cmdBuffer, ListType_Opaque, false, Pass::Depth, rendContext->global_param_op, previous_pass.op_count, current_pass.op_count);
-		DrawList(cmdBuffer, ListType_Punch_Through, false, Pass::Depth, rendContext->global_param_pt, previous_pass.pt_count, current_pass.pt_count);
+		// An unsorted translucent list depth-tests against the second depth
+		// attachment. Never leave it empty in that case.
+		static const bool combine = [] {
+			const char *v = std::getenv("FLYCAST_VK_COLOR_DEPTH");
+			return v && v[0] == '1' && v[1] == 0;
+		}();
+		const bool combined = combine && initialPass && finalPass && !rendContext->isRTT
+				&& settings.platform.isConsole() && current_pass.mvo_count == previous_pass.mvo_count
+				&& (current_pass.autosort || current_pass.tr_count == previous_pass.tr_count);
+		const Pass firstPass = combined ? Pass::ColorDepth : Pass::Depth;
+		DrawList(cmdBuffer, ListType_Opaque, false, firstPass, rendContext->global_param_op, previous_pass.op_count, current_pass.op_count);
+		DrawList(cmdBuffer, ListType_Punch_Through, false, firstPass, rendContext->global_param_pt, previous_pass.pt_count, current_pass.pt_count);
 
 		DrawModifierVolumes<false>(cmdBuffer, previous_pass.mvo_count, current_pass.mvo_count - previous_pass.mvo_count, rendContext->global_param_mvo.data());
 
 		// Color subpass
 		cmdBuffer.nextSubpass(vk::SubpassContents::eInline);
 
-		// OP + PT
-		DrawList(cmdBuffer, ListType_Opaque, false, Pass::Color, rendContext->global_param_op, previous_pass.op_count, current_pass.op_count);
-		DrawList(cmdBuffer, ListType_Punch_Through, false, Pass::Color, rendContext->global_param_pt, previous_pass.pt_count, current_pass.pt_count);
+		if (!combined)
+		{
+			DrawList(cmdBuffer, ListType_Opaque, false, Pass::Color, rendContext->global_param_op, previous_pass.op_count, current_pass.op_count);
+			DrawList(cmdBuffer, ListType_Punch_Through, false, Pass::Color, rendContext->global_param_pt, previous_pass.pt_count, current_pass.pt_count);
+		}
 
 		// TR
 		if (firstFrameAfterInit)
