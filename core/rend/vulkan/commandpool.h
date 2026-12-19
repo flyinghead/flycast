@@ -29,7 +29,7 @@ class CommandPool : public FlightManager
 public:
 	void Init(size_t chainSize = 2);
 	void Term();
-	void BeginFrame();
+	void BeginFrame(vk::CommandPoolResetFlags resetFlags = vk::CommandPoolResetFlagBits::eReleaseResources);
 	void EndFrame();
 	void EndFrameAndWait();
 	void abortFrame() { frameStarted = false; }
