@@ -77,6 +77,8 @@ void DescriptorSets::updateUniforms(vk::Buffer buffer, u32 vertexUniformOffset, 
 {
 	perFrameDescSet = perFrameAlloc.alloc();
 	perPolyDescSets.clear();
+	textureSets.clear();
+	beginDrawList();
 
 	std::vector<vk::DescriptorBufferInfo> bufferInfos;
 	bufferInfos.emplace_back(buffer, vertexUniformOffset, sizeof(VertexShaderUniforms));
@@ -130,19 +132,27 @@ void DescriptorSets::bindPerPolyDescriptorSets(vk::CommandBuffer cmdBuffer, cons
 	auto it = perPolyDescSets.find(&poly);
 	if (it == perPolyDescSets.end())
 	{
+		const bool share = reuseDrawState() && !poly.isNaomi2();
+		PolyTextureKey key{};
+		const auto imageInfo0 = poly.texture != nullptr
+				? vk::DescriptorImageInfo{ samplerManager->GetSampler(poly, punchThrough),
+						((Texture *)poly.texture)->GetReadOnlyImageView(), vk::ImageLayout::eShaderReadOnlyOptimal }
+				: getEmptyImageInfo();
+		key.s0 = (uint64_t)(VkSampler)imageInfo0.sampler;
+		key.v0 = (uint64_t)(VkImageView)imageInfo0.imageView;
+		if (share)
+		{
+			auto found = textureSets.find(key);
+			if (found != textureSets.end())
+			{
+				perPolyDescSets[&poly] = found->second;
+				bindPolygon(cmdBuffer, pipelineLayout, found->second);
+				return;
+			}
+		}
 		perPolyDescSet = perPolyAlloc.alloc();
 		std::vector<vk::WriteDescriptorSet> writeDescriptorSets;
-
-		vk::DescriptorImageInfo imageInfo;
-		if (poly.texture != nullptr)
-		{
-			imageInfo = vk::DescriptorImageInfo(samplerManager->GetSampler(poly, punchThrough),
-					((Texture *)poly.texture)->GetReadOnlyImageView(), vk::ImageLayout::eShaderReadOnlyOptimal);
-			writeDescriptorSets.emplace_back(perPolyDescSet, 0, 0, vk::DescriptorType::eCombinedImageSampler, imageInfo);
-		}
-		else {
-			writeDescriptorSets.emplace_back(perPolyDescSet, 0, 0, vk::DescriptorType::eCombinedImageSampler, getEmptyImageInfo());
-		}
+		writeDescriptorSets.emplace_back(perPolyDescSet, 0, 0, vk::DescriptorType::eCombinedImageSampler, imageInfo0);
 
 		vk::DescriptorBufferInfo uniBufferInfo;
 		vk::DescriptorBufferInfo lightBufferInfo;
@@ -164,11 +174,13 @@ void DescriptorSets::bindPerPolyDescriptorSets(vk::CommandBuffer cmdBuffer, cons
 
 		getContext()->GetDevice().updateDescriptorSets(writeDescriptorSets, nullptr);
 		perPolyDescSets[&poly] = perPolyDescSet;
+		if (share)
+			textureSets.emplace(key, perPolyDescSet);
 	}
 	else {
 		perPolyDescSet = it->second;
 	}
-	cmdBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, pipelineLayout, 1, perPolyDescSet, nullptr);
+	bindPolygon(cmdBuffer, pipelineLayout, perPolyDescSet);
 }
 
 void DescriptorSets::bindPerPolyDescriptorSets(vk::CommandBuffer cmdBuffer, const ModifierVolumeParam& mvParam, int polyNumber, vk::Buffer buffer,
@@ -177,6 +189,7 @@ void DescriptorSets::bindPerPolyDescriptorSets(vk::CommandBuffer cmdBuffer, cons
 	if (!mvParam.isNaomi2())
 		return;
 	vk::DescriptorSet perPolyDescSet;
+	beginDrawList();
 	auto it = perPolyDescSets.find(&mvParam);
 	if (it == perPolyDescSets.end())
 	{
@@ -206,6 +219,8 @@ void DescriptorSets::nextFrame()
 	perPolyAlloc.nextFrame();
 	perFrameDescSet = vk::DescriptorSet{};
 	perPolyDescSets.clear();
+	textureSets.clear();
+	beginDrawList();
 }
 
 void DescriptorSets::term()
