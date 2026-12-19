@@ -373,7 +373,11 @@ void main()
 		FragColor = color;
 	#elif PASS == PASS_OIT
 		ivec2 coords = ivec2(gl_FragCoord.xy);
-		uint idx =  getNextPixelIndex();
+		uint idx;
+		if (pushConstants.blend_mode0.z != 0)
+			idx = uint(coords.x) + uint(coords.y) * 640u;
+		else
+			idx = getNextPixelIndex();
 		
 		Pixel pixel;
 		pixel.color = packColors(clamp(color, vec4(0.0), vec4(1.0)));
@@ -407,8 +411,73 @@ layout (location = 0) out vec4 FragColor;
 uint pixel_list[MAX_PIXELS_PER_FRAGMENT];
 
 
-int fillAndSortFragmentArray(ivec2 coords)
+int fillAndSortFragmentArray(ivec2 coords, out bool plain)
 {
+	plain = false;
+    // Single accumulation buffer and SRC_ALPHA/INV_SRC_ALPHA for every draw.
+    // Preserve the original limit on visited nodes, even if a node is discarded.
+    uint node=abufferPointer.pointers[coords.x + coords.y * uniformBuffer.viewportWidth];
+    if (node==EOL) return 0;
+    if ((TrPolyParam.tr_poly_params[0].tsp_isp_pcw & 2) != 0)
+    {
+        plain = true;
+        int kept=0;
+        bool covered=false;
+        float cutDepth=0.0;
+        uint cutIndex=0u;
+        float lastDepth=0.0;
+        uint lastIndex=0u;
+        for (int seen=0; node!=EOL && seen<MAX_PIXELS_PER_FRAGMENT; ++seen)
+        {
+            uint here=node;
+            Pixel p=PixelBuffer.pixels[here];
+            node=p.next;
+            uint alpha=p.color & 255u;
+            if (alpha==0u) continue;
+            uint index=getPolyIndex(p);
+            if (covered && (p.depth<cutDepth || (p.depth==cutDepth && index<cutIndex))) continue;
+            int lo=0;
+            int hi=kept;
+            if (kept==0 || p.depth>lastDepth || (p.depth==lastDepth && index>=lastIndex)) {
+                lastDepth=p.depth;
+                lastIndex=index;
+                if (alpha==255u) {
+                    covered=true;
+                    cutDepth=p.depth;
+                    cutIndex=index;
+                    kept=0;
+                }
+                pixel_list[kept++]=here;
+                continue;
+            }
+            while (lo<hi)
+            {
+                int m=(lo+hi)/2;
+                Pixel q=PixelBuffer.pixels[pixel_list[m]];
+                if (q.depth>p.depth || (q.depth==p.depth && getPolyIndex(q)>index))
+                    hi=m;
+                else
+                    lo=m+1;
+            }
+            if (alpha==255u) {
+                covered=true;
+                cutDepth=p.depth;
+                cutIndex=index;
+            }
+            if (alpha==255u && lo>0) {
+                // Remove only the prefix preceding this new opaque layer.
+                if (lo>1)
+                    for (int j=lo;j<kept;++j) pixel_list[j-lo+1]=pixel_list[j];
+                kept-=lo;
+                lo=0;
+            } else {
+                for (int j=kept;j>lo;--j)pixel_list[j]=pixel_list[j-1];
+            }
+            pixel_list[lo]=here;
+            ++kept;
+        }
+        return kept;
+    }
 	// Load fragments into a local memory array for sorting
 	uint idx = abufferPointer.pointers[coords.x + coords.y * uniformBuffer.viewportWidth];
 	if (idx == EOL)
@@ -446,11 +515,25 @@ int fillAndSortFragmentArray(ivec2 coords)
 vec4 resolveAlphaBlend(ivec2 coords) {
 	
 	// Copy and sort fragments into a local array
-	int num_frag = fillAndSortFragmentArray(coords);
+	bool plain;
+	int num_frag = fillAndSortFragmentArray(coords, plain);
 	
 	vec4 finalColor = subpassLoad(tex);
 	vec4 secondaryBuffer = vec4(0.0); // Secondary accumulation buffer
 	
+    // Same 0x94 guard as the visible-list pass. Shadows affect RGB only.
+    if (plain)
+    {
+        for (int j = 0; j < num_frag; ++j)
+        {
+            const Pixel p = PixelBuffer.pixels[pixel_list[j]];
+            vec4 source = unpackColors(p.color);
+            if (isShadowed(p))
+                source.rgb *= uniformBuffer.shade_scale_factor;
+            finalColor = clamp(finalColor * vec4(1.0 - source.a) + source * vec4(source.a), 0.0, 1.0);
+        }
+    }
+    else
 	for (int i = 0; i < num_frag; i++)
 	{
 		const Pixel pixel = PixelBuffer.pixels[pixel_list[i]];
