@@ -838,6 +838,8 @@ GLuint gl_CompileAndLink(const char *vertexShader, const char *fragmentShader)
 	return program;
 }
 
+u64 glesUniformGeneration = 1;
+
 PipelineShader *GetProgram(bool cp_AlphaTest, bool pp_InsideClipping,
 		bool pp_Texture, bool pp_UseAlpha, bool pp_IgnoreTexA, u32 pp_ShadInstr, bool pp_Offset,
 		u32 pp_FogCtrl, bool pp_Gouraud, bool pp_BumpMap, bool fog_clamping, bool trilinear,
@@ -1318,12 +1320,9 @@ bool OpenGLRenderer::renderFrame(int width, int height)
 		ShaderUniforms.dithering = false;
 	}
 
-	for (auto& it : gl.shaders)
-	{
-		glcache.UseProgram(it.second.program);
-		ShaderUniforms.Set(&it.second);
-		resetN2UniformCache(&it.second);
-	}
+	// Update per-pass uniforms lazily when a program is actually used. Each RTT
+	// and screen pass gets its own generation, even within one emulated frame.
+	++glesUniformGeneration;
 #ifndef GLES2
 	if (gl.prim_restart_fixed_supported)
 		glEnable(GL_PRIMITIVE_RESTART_FIXED_INDEX);
