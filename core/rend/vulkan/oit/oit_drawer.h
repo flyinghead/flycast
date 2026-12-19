@@ -44,6 +44,7 @@ public:
 	virtual void EndFrame() = 0;
 
 protected:
+	bool fastDepth = false;
 	void Init(SamplerManager *samplerManager, OITPipelineManager *pipelineManager, OITBuffers *oitBuffers)
 	{
 		this->pipelineManager = pipelineManager;
@@ -138,6 +139,7 @@ public:
 	void Init(SamplerManager *samplerManager, OITShaderManager *shaderManager, OITBuffers *oitBuffers,
 			const vk::Extent2D& viewport)
 	{
+		fastDepth = shaderManager->usesFastDepth();
 		emulateFramebuffer = config::EmulateFramebuffer;
 		if (!screenPipelineManager) {
 			screenPipelineManager = std::make_unique<OITPipelineManager>();
@@ -210,6 +212,7 @@ public:
 	void Init(SamplerManager *samplerManager, OITShaderManager *shaderManager,
 			TextureCache *textureCache, OITBuffers *oitBuffers)
 	{
+		fastDepth = shaderManager->usesFastDepth();
 		if (!rttPipelineManager)
 			rttPipelineManager = std::make_unique<RttOITPipelineManager>();
 		rttPipelineManager->Init(shaderManager, oitBuffers);

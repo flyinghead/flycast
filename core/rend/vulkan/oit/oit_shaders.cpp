@@ -81,7 +81,13 @@ void main()
 	#endif
 #else
 	vpos.w = 1.0;
+#if FAST_DEPTH == 1
+	// Continuous at 65536. The tail trades depth precision for range.
+	float iw = max(0.0, vpos.z);
+	vpos.z = iw <= 65536.0 ? iw / 131072.0 : 1.0 - 32768.0 / iw;
+#else
 	vpos.z = 0.0;
+#endif
 #endif
 	gl_Position = vpos;
 }
@@ -90,6 +96,13 @@ void main()
 static const char OITShaderHeader[] = R"(
 #extension GL_EXT_buffer_reference : enable
 #extension GL_EXT_buffer_reference_uvec2 : enable
+#if FAST_DEPTH == 1
+#define OIT_DEPTH gl_FragCoord.z
+#define OIT_SET_DEPTH(z)
+#else
+#define OIT_DEPTH gl_FragDepth
+#define OIT_SET_DEPTH(z) setFragDepth(z)
+#endif
 
 precision highp float;
 
@@ -225,12 +238,12 @@ void main()
 	#else
 		#define fragDepth vtx_uv.z
 	#endif
-	setFragDepth(fragDepth);
+	OIT_SET_DEPTH(fragDepth);
 
 	#if PASS == PASS_OIT
 		// Manual depth testing
 		float frontDepth = subpassLoad(DepthTex).r;
-		if (gl_FragDepth < frontDepth)
+		if (OIT_DEPTH < frontDepth)
 			discard;
 	#endif
 
@@ -377,7 +390,7 @@ void main()
 		
 		Pixel pixel;
 		pixel.color = packColors(clamp(color, vec4(0.0), vec4(1.0)));
-		pixel.depth = gl_FragDepth;
+		pixel.depth = OIT_DEPTH;
 		pixel.seq_num = vtx_index;
 		pixel.next = atomicExchange(abufferPointer.pointers[coords.x + coords.y * uniformBuffer.viewportWidth], idx);
 		PixelBuffer.pixels[idx] = pixel;
@@ -392,9 +405,9 @@ layout (location = 0) in highp float depth;
 void main()
 {
 #if SCALE_POS == 1
-	setFragDepth(depth * gl_FragCoord.w);
+	OIT_SET_DEPTH(depth * gl_FragCoord.w);
 #else
-	setFragDepth(depth);
+	OIT_SET_DEPTH(depth);
 #endif
 }
 )";
@@ -590,9 +603,9 @@ void main()
 {
 #if MV_MODE == MV_XOR || MV_MODE == MV_OR
 	#if SCALE_POS == 1
-		setFragDepth(depth * gl_FragCoord.w);
+		OIT_SET_DEPTH(depth * gl_FragCoord.w);
 	#else
-		setFragDepth(depth);
+		OIT_SET_DEPTH(depth);
 	#endif
 #endif
 	ivec2 coords = ivec2(gl_FragCoord.xy);
@@ -606,10 +619,10 @@ void main()
 		if (getShadowEnable(pp))
 		{
 #if MV_MODE == MV_XOR
-			if (gl_FragDepth >= pixel.depth)
+			if (OIT_DEPTH >= pixel.depth)
 				atomicXor(PixelBuffer.pixels[idx].seq_num, SHADOW_STENCIL);
 #elif MV_MODE == MV_OR
-			if (gl_FragDepth >= pixel.depth)
+			if (OIT_DEPTH >= pixel.depth)
 				atomicOr(PixelBuffer.pixels[idx].seq_num, SHADOW_STENCIL);
 #elif MV_MODE == MV_INCLUSION
 			uint prev_val = atomicAnd(PixelBuffer.pixels[idx].seq_num, ~(SHADOW_STENCIL));
@@ -751,6 +764,7 @@ vk::UniqueShaderModule OITShaderManager::compileShader(const VertexShaderParams&
 	VulkanSource src;
 	src.addConstant("pp_Gouraud", (int)params.gouraud)
 		.addConstant("SCALE_POS", (int)params.scalePos)
+		.addConstant("FAST_DEPTH", (int)fastDepth)
 		.addSource(GouraudSource);
 	if (params.naomi2)
 		src.addConstant("pp_TwoVolumes", (int)params.twoVolume)
@@ -780,6 +794,7 @@ vk::UniqueShaderModule OITShaderManager::compileShader(const FragmentShaderParam
 		.addConstant("ColorClamping", (int)params.clamping)
 		.addConstant("pp_Palette", params.palette)
 		.addConstant("SCALE_POS", (int)params.scalePos)
+		.addConstant("FAST_DEPTH", (int)fastDepth)
 		.addConstant("PASS", (int)params.pass)
 		.addConstant("USE_BDA", (int)params.useBDA)
 		.addSource(GouraudSource)
@@ -821,6 +836,7 @@ vk::UniqueShaderModule OITShaderManager::compileShader(const ModVolShaderParams&
 		src.addSource(N2ModVolVertexShaderSource);
 	else
 		src.addConstant("SCALE_POS", (int)params.scalePos)
+		.addConstant("FAST_DEPTH", (int)fastDepth)
 			.addSource(ModVolVertexShaderSource);
 	return ShaderCompiler::Compile(vk::ShaderStageFlagBits::eVertex, src.generate());
 }
@@ -828,6 +844,7 @@ vk::UniqueShaderModule OITShaderManager::compileModVolFragmentShader(bool scaleP
 {
 	VulkanSource src;
 	src.addConstant("SCALE_POS", (int)scalePos)
+		.addConstant("FAST_DEPTH", (int)fastDepth)
 		.addSource(OITShaderHeader)
 		.addSource(OITModifierVolumeShader);
 	return ShaderCompiler::Compile(vk::ShaderStageFlagBits::eFragment, src.generate());
@@ -838,6 +855,7 @@ vk::UniqueShaderModule OITShaderManager::compileShader(const TrModVolShaderParam
 	src.addConstant("MAX_PIXELS_PER_FRAGMENT", maxLayers)
 		.addConstant("MV_MODE", (int)params.mode)
 		.addConstant("SCALE_POS", (int)params.scalePos)
+		.addConstant("FAST_DEPTH", (int)fastDepth)
 		.addConstant("USE_BDA", (int)params.useBDA)
 		.addSource(OITShaderHeader)
 		.addSource(OITTranslucentModvolShaderSource);
