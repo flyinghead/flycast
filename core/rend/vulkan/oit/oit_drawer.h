@@ -124,6 +124,7 @@ private:
 
 	OITPipelineManager *pipelineManager = nullptr;
 	SamplerManager *samplerManager = nullptr;
+	const PolyParam *reservedQuad = nullptr;
 	OITBuffers *oitBuffers = nullptr;
 	bool needAttachmentTransition = false;
 	OITDescriptorSets descriptorSets;
