@@ -3,18 +3,18 @@
 
 	This file is part of reicast.
 
-    reicast is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 2 of the License, or
-    (at your option) any later version.
+	reicast is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
 
-    reicast is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	reicast is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with reicast.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with reicast.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include "types.h"
@@ -78,12 +78,12 @@ static DynaCode *writeStoreQueue64;
 static void jitWriteProtect(Sh4CodeBuffer &codeBuffer, bool enable)
 {
 #ifdef TARGET_IPHONE
-    if (enable)
+	if (enable)
     	virtmem::region_set_exec(codeBuffer.getBase(), codeBuffer.getSize());
-    else
+	else
     	virtmem::region_unlock(codeBuffer.getBase(), codeBuffer.getSize());
 #else
-    JITWriteProtect(enable);
+	JITWriteProtect(enable);
 #endif
 }
 
@@ -165,7 +165,14 @@ public:
 		Operand op3 = Operand(0);
 		if (op->rs2.is_imm())
 		{
-			op3 = Operand(op->rs2._imm);
+			// Add/Sub operate on 32-bit registers with LeaveFlags. Sign extending
+			// a SHIL u32 constant preserves the modulo-2^32 result and lets VIXL
+			// encode add(-n) as sub(n), instead of materialising a large u32.
+			if (arm_op == nullptr)
+				op3 = Operand(static_cast<s64>(op->rs2._imm) -
+					((op->rs2._imm & 0x80000000U) ? 0x100000000LL : 0));
+			else
+				op3 = Operand(op->rs2._imm);
 		}
 		else if (op->rs2.is_r32i())
 		{
@@ -909,6 +916,14 @@ public:
 				}
 				break;
 
+			case shop_fipr:
+				GenFipr(regalloc.MapVRegister(op.rd), op.rs1.reg_offset(), op.rs2.reg_offset());
+				break;
+
+			case shop_ftrv:
+				GenFtrv(op.rd.reg_offset(), op.rs1.reg_offset(), op.rs2.reg_offset());
+				break;
+
 			/* fall back to the canonical implementations for better precision
 			case shop_fipr:
 				Add(x9, x28, op.rs1.reg_offset());
@@ -988,6 +1003,75 @@ public:
 		jitWriteProtect(codeBuffer, true);
 	}
 
+
+	void GenContextPointer(const Register& target, u32 offset)
+	{
+		Add(target, x28, offset);
+	}
+
+	void GenFipr(const VRegister& result, u32 aOffset, u32 bOffset)
+	{
+		// Input vectors were written back by the register allocator before
+		// this vector operation. Only caller-scratch FP registers are used.
+		Ldp(s0, s1, MemOperand(x28, aOffset));
+		Ldp(s2, s3, MemOperand(x28, aOffset + 8));
+		Ldp(s4, s5, MemOperand(x28, bOffset));
+		Ldp(s6, s7, MemOperand(x28, bOffset + 8));
+		Fcvt(d0, s0); Fcvt(d1, s1); Fcvt(d2, s2); Fcvt(d3, s3);
+		Fcvt(d4, s4); Fcvt(d5, s5); Fcvt(d6, s6); Fcvt(d7, s7);
+		// Match the original GCC helper's contraction order, including NaNs.
+		// Products of two float inputs are exact in double precision.
+		Fmul(d1, d1, d5);
+		Fmadd(d0, d0, d4, d1);
+		Fmadd(d0, d2, d6, d0);
+		Fmadd(d0, d3, d7, d0);
+		Fcvt(result, d0);
+#ifdef STRICT_MODE
+		Label notNaN;
+		Fcmp(result, result);
+		B(vc, &notNaN);
+		Mov(w0, 0x7fbfffff);
+		Fmov(result, w0);
+		Bind(&notNaN);
+#endif
+	}
+
+
+	void GenFtrv(u32 outputOffset, u32 inputOffset, u32 matrixOffset)
+	{
+		Ldr(q0, MemOperand(x28, inputOffset));
+		Fcvtl(v16.V2D(), v0.V2S());
+		Fcvtl2(v17.V2D(), v0.V4S());
+		// Match the original helper's first contracted pair, then rows 2/3.
+		const int rows[] = {1, 0, 2, 3};
+		for (int k = 0; k < 4; ++k) {
+			int row = rows[k];
+			Ldr(q1, MemOperand(x28, matrixOffset + row * 16));
+			Fcvtl(v2.V2D(), v1.V2S());
+			Fcvtl2(v3.V2D(), v1.V4S());
+			const VRegister& input = row < 2 ? d16 : d17;
+			if (k == 0) {
+				Fmul(v4.V2D(), v2.V2D(), input, row & 1);
+				Fmul(v5.V2D(), v3.V2D(), input, row & 1);
+			} else {
+				Fmla(v4.V2D(), v2.V2D(), input, row & 1);
+				Fmla(v5.V2D(), v3.V2D(), input, row & 1);
+			}
+		}
+		Fcvtn(v4.V2S(), v4.V2D());
+		Fcvtn(v5.V2S(), v5.V2D());
+#ifdef STRICT_MODE
+		Mov(w0, 0x7fbfffff);
+		Dup(v7.V2S(), w0);
+		Fcmeq(v6.V2S(), v4.V2S(), v4.V2S());
+		Bif(v4.V8B(), v7.V8B(), v6.V8B());
+		Fcmeq(v6.V2S(), v5.V2S(), v5.V2S());
+		Bif(v5.V8B(), v7.V8B(), v6.V8B());
+#endif
+		// All inputs have been consumed, so output/input aliases are safe.
+		Stp(d4, d5, MemOperand(x28, outputOffset));
+	}
+
 	void canonStart(const shil_opcode *op)
 	{
 		CC_pars.clear();
@@ -1054,11 +1138,11 @@ public:
 			case CPT_ptr:
 				verify(prm.is_reg());
 				// push the ptr itself
-				Mov(*call_regs64[regused++], reinterpret_cast<uintptr_t>(prm.reg_ptr(sh4ctx)));
+				GenContextPointer(*call_regs64[regused++], prm.reg_offset());
 				break;
 
 			case CPT_sh4ctx:
-				Mov(*call_regs64[regused++], reinterpret_cast<uintptr_t>(&sh4ctx));
+				GenContextPointer(*call_regs64[regused++], 0);
 				break;
 
 			case CPT_u32rv:
