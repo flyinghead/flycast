@@ -74,6 +74,8 @@ static DynaCode *linkBlockBranchStub;
 static DynaCode *linkBlockNextStub;
 static DynaCode *writeStoreQueue32;
 static DynaCode *writeStoreQueue64;
+static DynaCode *memoryReadStub[4];
+static DynaCode *memoryWriteStub[4];
 
 static void jitWriteProtect(Sh4CodeBuffer &codeBuffer, bool enable)
 {
@@ -1186,19 +1188,19 @@ public:
 		switch (size)
 		{
 		case 1:
-			GenCallRuntime(addrspace::read8SX32);
+			GenCall(memoryReadStub[0]);
 			break;
 
 		case 2:
-			GenCallRuntime(addrspace::read16SX32);
+			GenCall(memoryReadStub[1]);
 			break;
 
 		case 4:
-			GenCallRuntime(addrspace::read32);
+			GenCall(memoryReadStub[2]);
 			break;
 
 		case 8:
-			GenCallRuntime(addrspace::read64);
+			GenCall(memoryReadStub[3]);
 			break;
 
 		default:
@@ -1208,28 +1210,29 @@ public:
 		EnsureCodeSize(start_instruction, read_memory_rewrite_size);
 	}
 
-	void GenWriteMemorySlow(u32 size)
+	void GenWriteMemorySlow(u32 size, bool zeroValue = false)
 	{
 		Instruction *start_instruction = GetCursorAddress<Instruction *>();
 
+		if (zeroValue) Mov(w1, wzr);
 		switch (size)
 		{
 		case 1:
-			Uxtb(w1, w1);
-			GenCallRuntime(addrspace::write8);
+			if (!zeroValue) Uxtb(w1, w1);
+			GenCall(memoryWriteStub[0]);
 			break;
 
 		case 2:
-			Uxth(w1, w1);
-			GenCallRuntime(addrspace::write16);
+			if (!zeroValue) Uxth(w1, w1);
+			GenCall(memoryWriteStub[1]);
 			break;
 
 		case 4:
-			GenCallRuntime(addrspace::write32);
+			GenCall(memoryWriteStub[2]);
 			break;
 
 		case 8:
-			GenCallRuntime(addrspace::write64);
+			GenCall(memoryWriteStub[3]);
 			break;
 
 		default:
@@ -1541,8 +1544,10 @@ public:
 		}
 		else
 		{
-			// Use x28 as sh4 context pointer
+			// Use x28 as sh4 context pointer. x27 is callee-saved and
+			// otherwise unused without MMU: keep the direct memory base here.
 			Mov(x28, x0);
+			Add(x27, x28, sizeof(Sh4Context));
 		}
 		Label do_interrupts;
 
@@ -1701,6 +1706,25 @@ public:
 		Str(x1, MemOperand(x28, x0));
 		Ret();
 
+
+		// Shared tail-call stubs keep fault-rewrite slots to three instructions.
+		memoryReadStub[0] = GetCursorAddress<DynaCode *>();
+		GenBranchRuntime(addrspace::read8SX32);
+		memoryReadStub[1] = GetCursorAddress<DynaCode *>();
+		GenBranchRuntime(addrspace::read16SX32);
+		memoryReadStub[2] = GetCursorAddress<DynaCode *>();
+		GenBranchRuntime(addrspace::read32);
+		memoryReadStub[3] = GetCursorAddress<DynaCode *>();
+		GenBranchRuntime(addrspace::read64);
+		memoryWriteStub[0] = GetCursorAddress<DynaCode *>();
+		GenBranchRuntime(addrspace::write8);
+		memoryWriteStub[1] = GetCursorAddress<DynaCode *>();
+		GenBranchRuntime(addrspace::write16);
+		memoryWriteStub[2] = GetCursorAddress<DynaCode *>();
+		GenBranchRuntime(addrspace::write32);
+		memoryWriteStub[3] = GetCursorAddress<DynaCode *>();
+		GenBranchRuntime(addrspace::write64);
+
 		FinalizeCode();
 		codeBuffer.advance(GetBuffer()->GetSizeInBytes());
 
@@ -1719,10 +1743,11 @@ public:
 			GetBuffer()->GetStartAddress<void*>(), GetBuffer()->GetEndAddress<void*>());
 	}
 
-	void GenWriteStoreQueue(u32 size)
+	void GenWriteStoreQueue(u32 size, bool zeroValue = false)
 	{
 		Instruction *start_instruction = GetCursorAddress<Instruction *>();
 
+		if (zeroValue) Mov(w1, wzr);
 		if (size == 4)
 			GenCall(writeStoreQueue32);
 		else
@@ -1835,11 +1860,22 @@ private:
 		if (GenReadMemoryImmediate(op))
 			return;
 
-		GenMemAddr(op, &w0);
-		genMmuLookup(op, 0);
-
-		if (!optimise || !GenReadMemoryFast(op, opid))
-			GenReadMemorySlow(op.size);
+		if (optimise && addrspace::virtmemEnabled() && !mmu::enabled())
+		{
+			// Preserve an allocated address register until the rewrite prefix.
+			const Register& address = GenMemAddr(op);
+			// This move must survive replacing the entire fast-access slot.
+			if (address.GetCode() != w0.GetCode())
+				Mov(w0, address);
+			GenReadMemoryFast(op, opid, &address);
+		}
+		else
+		{
+			GenMemAddr(op, &w0);
+			genMmuLookup(op, 0);
+			if (!optimise || !GenReadMemoryFast(op, opid))
+				GenReadMemorySlow(op.size);
+		}
 
 		if (op.size < 8)
 			host_reg_to_shil_param(op.rd, w0);
@@ -1976,7 +2012,7 @@ private:
 		return true;
 	}
 
-	bool GenReadMemoryFast(const shil_opcode& op, size_t opid)
+	bool GenReadMemoryFast(const shil_opcode& op, size_t opid, const Register *directAddress = nullptr)
 	{
 		// Direct memory access. Need to handle SIGSEGV and rewrite block as needed. See rewrite()
 		if (!addrspace::virtmemEnabled())
@@ -1986,25 +2022,36 @@ private:
 
 		// WARNING: the rewrite code relies on having 2 ops before the memory access
 		// Update rewrite (and perhaps read_memory_rewrite_size) if adding or removing code
-		Ubfx(x1, x0, 0, 29);
-		Add(x1, x1, sizeof(Sh4Context), LeaveFlags);
+		if (directAddress != nullptr)
+		{
+			// Exactly two instructions precede the faulting access. x0 must
+			// hold the original guest address for slow-handler/SQ rewriting.
+			Ubfx(x1, directAddress->X(), 0, 29);
+			// Guest address preparation is outside this replaceable slot.
+			Nop();
+		}
+		else
+		{
+			Ubfx(x1, x0, 0, 29);
+			Add(x1, x1, sizeof(Sh4Context), LeaveFlags);
+		}
 
 		switch (op.size)
 		{
 		case 1:
-			Ldrsb(w0, MemOperand(x28, x1));
+			Ldrsb(w0, MemOperand(directAddress != nullptr ? x27 : x28, x1));
 			break;
 
 		case 2:
-			Ldrsh(w0, MemOperand(x28, x1));
+			Ldrsh(w0, MemOperand(directAddress != nullptr ? x27 : x28, x1));
 			break;
 
 		case 4:
-			Ldr(w0, MemOperand(x28, x1));
+			Ldr(w0, MemOperand(directAddress != nullptr ? x27 : x28, x1));
 			break;
 
 		case 8:
-			Ldr(x0, MemOperand(x28, x1));
+			Ldr(x0, MemOperand(directAddress != nullptr ? x27 : x28, x1));
 			break;
 		}
 		EnsureCodeSize(start_instruction, read_memory_rewrite_size);
@@ -2017,14 +2064,23 @@ private:
 		if (GenWriteMemoryImmediate(op))
 			return;
 
-		GenMemAddr(op, &w0);
+		const Register *directAddress = nullptr;
+		if (optimise && addrspace::virtmemEnabled() && !mmu::enabled())
+		{
+			directAddress = &GenMemAddr(op);
+			if (directAddress->GetCode() != w0.GetCode())
+				Mov(w0, *directAddress);
+		}
+		else
+			GenMemAddr(op, &w0);
 		genMmuLookup(op, 1);
 
-		if (op.size != 8)
-			shil_param_to_host_reg(op.rs2, w1);
-		else
-			shil_param_to_host_reg(op.rs2, x1);
-		if (optimise && GenWriteMemoryFast(op, opid))
+		const bool zeroValue = directAddress != nullptr && op.rs2.is_imm() && op.rs2._imm == 0;
+		if (!zeroValue) {
+			if (op.size != 8) shil_param_to_host_reg(op.rs2, w1);
+			else shil_param_to_host_reg(op.rs2, x1);
+		}
+		if (optimise && GenWriteMemoryFast(op, opid, directAddress, zeroValue))
 			return;
 
 		GenWriteMemorySlow(op.size);
@@ -2118,7 +2174,7 @@ private:
 		return true;
 	}
 
-	bool GenWriteMemoryFast(const shil_opcode& op, size_t opid)
+	bool GenWriteMemoryFast(const shil_opcode& op, size_t opid, const Register *directAddress = nullptr, bool zeroValue = false)
 	{
 		// Direct memory access. Need to handle SIGSEGV and rewrite block as needed. See rewrite()
 		if (!addrspace::virtmemEnabled())
@@ -2128,25 +2184,36 @@ private:
 
 		// WARNING: the rewrite code relies on having 2 ops before the memory access
 		// Update rewrite (and perhaps write_memory_rewrite_size) if adding or removing code
-		Ubfx(x7, x0, 0, 29);
-		Add(x7, x7, sizeof(Sh4Context), LeaveFlags);
+		if (directAddress != nullptr)
+		{
+			// Exactly two instructions precede the faulting access. x0 must
+			// hold the original guest address for slow-handler/SQ rewriting.
+			Ubfx(x7, directAddress->X(), 0, 29);
+			// Guest address preparation is outside this replaceable slot.
+			Nop();
+		}
+		else
+		{
+			Ubfx(x7, x0, 0, 29);
+			Add(x7, x7, sizeof(Sh4Context), LeaveFlags);
+		}
 
 		switch(op.size)
 		{
 		case 1:
-			Strb(w1, MemOperand(x28, x7));
+			Strb(zeroValue ? wzr : w1, MemOperand(directAddress != nullptr ? x27 : x28, x7));
 			break;
 
 		case 2:
-			Strh(w1, MemOperand(x28, x7));
+			Strh(zeroValue ? wzr : w1, MemOperand(directAddress != nullptr ? x27 : x28, x7));
 			break;
 
 		case 4:
-			Str(w1, MemOperand(x28, x7));
+			Str(zeroValue ? wzr : w1, MemOperand(directAddress != nullptr ? x27 : x28, x7));
 			break;
 
 		case 8:
-			Str(x1, MemOperand(x28, x7));
+			Str(zeroValue ? xzr : x1, MemOperand(directAddress != nullptr ? x27 : x28, x7));
 			break;
 		}
 		EnsureCodeSize(start_instruction, write_memory_rewrite_size);
@@ -2313,8 +2380,8 @@ private:
 	std::vector<const VRegister*> call_fregs;
 	Arm64RegAlloc regalloc;
 	RuntimeBlockInfo* block = NULL;
-	const int read_memory_rewrite_size = 5;	// ubfx, add, ldr for fast access. calling a handler can use more than 3 depending on offset
-	const int write_memory_rewrite_size = 5; // ubfx, add, str
+	const int read_memory_rewrite_size = 3;	// two address instructions and access; slow handlers use nearby stubs
+	const int write_memory_rewrite_size = 3; // ubfx, add, str
 	Sh4Context& sh4ctx;
 	Sh4CodeBuffer& codeBuffer;
 };
@@ -2488,15 +2555,18 @@ public:
 		}
 		verify(found);
 
-		// Skip the preceding ops (add, ubfx)
+		// Skip the two-instruction address prefix (MMU: ubfx/add;
+		// direct base: ubfx/nop). Guest-address preparation stays outside
+		// this slot so repeated slow accesses still receive the right x0.
 		u32 *code_rewrite = code_ptr - 2;
 		Arm64Assembler *assembler = new Arm64Assembler(*sh4ctx, *codeBuffer, code_rewrite);
+		const bool zeroValue = !is_read && (armv8_op & 31) == 31;
 		if (is_read)
 			assembler->GenReadMemorySlow(size);
 		else if (!is_read && size >= 4 && (context.x0 >> 26) == 0x38)
-			assembler->GenWriteStoreQueue(size);
+			assembler->GenWriteStoreQueue(size, zeroValue);
 		else
-			assembler->GenWriteMemorySlow(size);
+			assembler->GenWriteMemorySlow(size, zeroValue);
 		assembler->Finalize(true);
 		delete assembler;
 		context.pc = (uintptr_t)CC_RW2RX(code_rewrite);
