@@ -38,17 +38,24 @@ static constexpr std::array<eFReg, 8> alloc_fregs = { S8, S9, S10, S11, S12, S13
 
 class Arm64Assembler;
 
-struct Arm64RegAlloc : RegAlloc<eReg, eFReg, ALLOC_F64>
+struct Arm64RegAlloc : RegAlloc<eReg, eFReg, ALLOC_F64, true, true>
 {
 	Arm64RegAlloc(Arm64Assembler *assembler) : assembler(assembler) {}
 
-	void DoAlloc(RuntimeBlockInfo* block)
+	void DoAlloc(RuntimeBlockInfo* block, bool pin)
 	{
-		RegAlloc::DoAlloc(block, alloc_regs, alloc_fregs);
+		// X18 belongs to the platform on Android. T is kept in W7.
+		static constexpr std::array<eReg, 3> pool = {W4, W5, W6};
+		pinGprs = pin;
+		if (pin)
+			RegAlloc::DoAlloc(block, pool, alloc_fregs);
+		else
+			RegAlloc::DoAlloc(block, alloc_regs, alloc_fregs);
 	}
 
 	void Preload(u32 reg, eReg nreg) override;
 	void Writeback(u32 reg, eReg nreg) override;
+	bool WritebackPair(u32 reg1, eReg host1, u32 reg2, eReg host2) override;
 	void Preload_FPU(u32 reg, eFReg nreg) override;
 	void Writeback_FPU(u32 reg, eFReg nreg) override;
 
