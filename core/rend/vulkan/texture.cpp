@@ -19,6 +19,8 @@
     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
 */
 #include "texture.h"
+#include "rend/yuv_region.h"
+#include <new>
 
 #include <algorithm>
 #include <memory>
@@ -169,17 +171,77 @@ void setImageLayout(vk::CommandBuffer const& commandBuffer, vk::Image image, vk:
 
 bool Texture::uploadPlanarYuv(const u8 *src, u32 stride)
 {
-	// Leave image creation, linear images and replacements on the regular path.
-	if (!image || !needsStaging || !commandBuffer || mipmapLevels != 1
-			|| format != vk::Format::eR8G8B8A8Unorm || extent.width != width || extent.height != height
-			|| customTextureResource || usingGpuPreloadedTexture || readOnlyImageView)
+	// New images, unsupported sizes and additional uploads use the normal path.
+	if (!yuvCache || yuvCache->busy || !commandBuffer || !image || !needsStaging
+			|| format != vk::Format::eR8G8B8A8Unorm || mipmapLevels != 1
+			|| extent.width != width || extent.height != height || width > 512 || height > 256
+			|| !height || !stride || stride > width || customTextureResource
+			|| usingGpuPreloadedTexture || readOnlyImageView)
 		return false;
-	SetImage(width * height * 4, src, false, false, stride);
+
+	// Compare and convert the same copy, even while the guest is running.
+	const u32 pitch = stride * 2;
+	std::unique_ptr<u8[]> pixels(new (std::nothrow) u8[pitch * height]);
+	if (!pixels)
+		return false;
+	std::memcpy(pixels.get(), src, pitch * height);
+	auto& cache = *yuvCache;
+	YuvUploadCache::Snapshot *old = nullptr;
+	for (auto& entry : cache.previous)
+		if (yuvStamp != 0 && entry.stamp == yuvStamp && entry.stride == stride && entry.height == height)
+			old = &entry;
+	const auto region = changedYuvRows(old ? old->pixels.get() : nullptr, pixels.get(), pitch, height);
+	if (region.count == 0)
+	{
+		protectVRam();
+		return true;
+	}
+
+	auto& buffer = cache.transfer[cache.slot];
+	u32 *mapped;
+	try
+	{
+		if (!buffer)
+			buffer = std::make_unique<BufferData>(512 * 256 * 4, vk::BufferUsageFlagBits::eTransferSrc);
+		mapped = static_cast<u32 *>(buffer->MapMemory());
+	}
+	catch (const std::bad_alloc&) { return false; }
+	catch (const vk::SystemError&) { return false; }
+	if (!mapped)
+		return false;
+
+	cache.busy = true;
+	// Initialize any right-hand padding on a complete upload. Subsequent
+	// copies only cover the active columns of the changed row span.
+	const u32 copyWidth = old ? stride : width;
+	PixelBuffer<u32> view(mapped, copyWidth);
+	if (stride < copyWidth)
+		for (u32 row = 0; row < region.count; ++row)
+			std::fill_n(view.data(stride, row), copyWidth - stride, 0u);
+	texconv32(&view, pixels.get() + region.first * pitch, stride, region.count);
+	buffer->UnmapMemory();
+	protectVRam();
+
+	setImageLayout(commandBuffer, image.get(), format, 1, vk::ImageLayout::eShaderReadOnlyOptimal,
+			vk::ImageLayout::eTransferDstOptimal);
+	vk::BufferImageCopy copy(0, copyWidth, region.count,
+			vk::ImageSubresourceLayers(vk::ImageAspectFlagBits::eColor, 0, 0, 1),
+			vk::Offset3D(0, static_cast<int>(region.first), 0), vk::Extent3D(copyWidth, region.count, 1));
+	commandBuffer.copyBufferToImage(buffer->buffer.get(), image.get(), vk::ImageLayout::eTransferDstOptimal, copy);
+	setImageLayout(commandBuffer, image.get(), format, 1, vk::ImageLayout::eTransferDstOptimal,
+			vk::ImageLayout::eShaderReadOnlyOptimal);
+
+	auto& slot = old ? *old : cache.previous[cache.victim++ % 2];
+	slot.pixels = std::move(pixels);
+	slot.stride = stride;
+	slot.height = height;
+	yuvStamp = slot.stamp = ++cache.serial;
 	return true;
 }
 
 void Texture::UploadToGPU(int width, int height, const u8 *data, bool mipmapped, bool mipmapsIncluded)
 {
+	yuvStamp = 0;
 	vulkanGpuPreloadedTexture = nullptr;
 	gpuPreloadedTexture.reset();
 	usingGpuPreloadedTexture = false;
@@ -265,6 +327,7 @@ vk::Format customVkFormat(NativeTextureFormat format)
 
 bool Texture::uploadCustomTexture(const PreparedCustomTexture& customTexture, bool mipmapped)
 {
+	yuvStamp = 0;
 	vulkanGpuPreloadedTexture = nullptr;
 	gpuPreloadedTexture.reset();
 	usingGpuPreloadedTexture = false;
@@ -368,6 +431,7 @@ void Texture::releaseGpuPreloadStaging(const GpuPreloadedTexture::Ptr& texture)
 
 bool Texture::useGpuPreloadedTexture(const GpuPreloadedTexture::Ptr& texture)
 {
+	yuvStamp = 0;
 	auto vulkanTexture = std::dynamic_pointer_cast<VulkanGpuPreloadedTexture>(texture);
 	if (!vulkanTexture)
 		return false;
@@ -390,6 +454,7 @@ bool Texture::useGpuPreloadedTexture(const GpuPreloadedTexture::Ptr& texture)
 
 bool Texture::Delete()
 {
+	yuvStamp = 0;
 	vulkanGpuPreloadedTexture = nullptr;
 	return BaseTextureCacheData::Delete();
 }
@@ -442,6 +507,7 @@ CustomTextureCapabilities Texture::getCustomTextureCapabilities()
 
 void Texture::Init(u32 width, u32 height, vk::Format format, u32 dataSize, bool mipmapped, bool mipmapsIncluded)
 {
+	yuvStamp = 0;
 	this->extent = vk::Extent2D(width, height);
 	this->format = format;
 	mipmapLevels = 1;
@@ -508,7 +574,7 @@ void Texture::CreateImage(vk::ImageTiling tiling, vk::ImageUsageFlags usage, vk:
 #endif
 }
 
-void Texture::SetImage(u32 srcSize, const void *srcData, bool isNew, bool genMipmaps, u32 yuvStride)
+void Texture::SetImage(u32 srcSize, const void *srcData, bool isNew, bool genMipmaps)
 {
 	verify((bool)commandBuffer);
 
@@ -530,16 +596,7 @@ void Texture::SetImage(u32 srcSize, const void *srcData, bool isNew, bool genMip
 		data = allocation.MapMemory();
 	verify(data != nullptr);
 
-	if (yuvStride != 0)
-	{
-		PixelBuffer<u32> pixels(static_cast<u32 *>(data), extent.width);
-		if (yuvStride < extent.width)
-			for (u32 row = 0; row < extent.height; ++row)
-				std::fill_n(pixels.data(yuvStride, row), extent.width - yuvStride, 0u);
-		texconv32(&pixels, static_cast<const u8 *>(srcData), yuvStride, extent.height);
-		protectVRam();
-	}
-	else if (mipmapLevels > 1 && !genMipmaps && tex_type != TextureType::_8888)
+	if (mipmapLevels > 1 && !genMipmaps && tex_type != TextureType::_8888)
 	{
 		// Each mipmap level must start at a 4-byte boundary
 		u8 *src = (u8 *)srcData;
@@ -677,6 +734,7 @@ void Texture::generateMipmaps(vk::Image image, vk::Extent2D extent, u32 mipmapLe
 
 void Texture::deferDeleteResource(FlightManager *manager)
 {
+	yuvStamp = 0;
 	class ResourceDeleter : public Deletable
 	{
 	public:

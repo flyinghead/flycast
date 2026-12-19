@@ -35,6 +35,34 @@ void setImageLayout(vk::CommandBuffer const& commandBuffer, vk::Image image, vk:
 
 class VulkanGpuPreloadedTexture;
 
+// Renderer-owned, independent of the number of textures. Transfer slots track
+// the two texture command-pool fences. No slot is rewritten within a frame.
+struct YuvUploadCache
+{
+	struct Snapshot
+	{
+		u64 stamp = 0;
+		u32 stride = 0;
+		u32 height = 0;
+		std::unique_ptr<u8[]> pixels;
+	};
+	Snapshot previous[2];
+	std::unique_ptr<BufferData> transfer[2];
+	u64 serial = 0;
+	unsigned victim = 0;
+	int slot = -1;
+	bool busy = true;
+
+	void begin(int index)
+	{
+		if (slot != index)
+		{
+			slot = index;
+			busy = index < 0 || index >= 2;
+		}
+	}
+};
+
 class Texture final : public BaseTextureCacheData
 {
 public:
@@ -60,6 +88,7 @@ public:
 		std::swap(vulkanGpuPreloadedTexture, other.vulkanGpuPreloadedTexture);
 	}
 
+	void setYuvCache(YuvUploadCache *cache) { yuvCache = cache; }
 	bool uploadPlanarYuv(const u8 *src, u32 stride) override;
 	void UploadToGPU(int width, int height, const u8 *data, bool mipmapped, bool mipmapsIncluded = false) override;
 	bool uploadCustomTexture(const PreparedCustomTexture& texture, bool mipmapped) override;
@@ -84,7 +113,7 @@ public:
 
 private:
 	void Init(u32 width, u32 height, vk::Format format ,u32 dataSize, bool mipmapped, bool mipmapsIncluded);
-	void SetImage(u32 size, const void *data, bool isNew, bool genMipmaps, u32 yuvStride = 0);
+	void SetImage(u32 size, const void *data, bool isNew, bool genMipmaps);
 	void CreateImage(vk::ImageTiling tiling, vk::ImageUsageFlags usage, vk::ImageLayout initialLayout,
 			vk::ImageAspectFlags aspectMask);
 	void generateMipmaps(vk::Image image, vk::Extent2D extent, u32 mipmapLevels,
@@ -94,6 +123,8 @@ private:
 	vk::Extent2D extent;
 	u32 mipmapLevels = 1;
 	vk::ImageUsageFlags usageFlags;
+	YuvUploadCache *yuvCache = nullptr;
+	u64 yuvStamp = 0;
 	bool needsStaging = false;
 	std::unique_ptr<BufferData> stagingBufferData;
 	vk::CommandBuffer commandBuffer;
