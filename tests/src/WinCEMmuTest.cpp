@@ -155,3 +155,37 @@ TEST_F(WinCEMmuTest, TestErrors)
 	// unaligned address
 	EXPECT_THROW(IReadMem16(0xFF00008B), SH4ThrownException);
 }
+
+TEST_F(WinCEMmuTest, AlternatingPagesAndRemap)
+{
+	auto mapPage = [](u32 va, u32 pa, u32 asid) {
+		UTLB[0] = {};
+		UTLB[0].Address.VPN = va >> 10;
+		UTLB[0].Address.ASID = asid;
+		UTLB[0].Data.SZ0 = 1;
+		UTLB[0].Data.V = 1;
+		UTLB[0].Data.PR = 3;
+		UTLB[0].Data.D = 1;
+		UTLB[0].Data.PPN = pa >> 10;
+		mmu::UTLBSync(0);
+	};
+	auto expectPage = [](u32 va, u32 pa, u32 asid) {
+		CCN_PTEH.ASID = asid;
+		u32 result = 0;
+		ASSERT_EQ(MmuError::NONE, mmu::translateData<MMU_TT_DREAD>(va, result));
+		EXPECT_EQ(pa, result);
+	};
+	mapPage(0x02000000, 0x0c000000, 1);
+	mapPage(0x02000000, 0x0c001000, 2);
+	mapPage(0x02001000, 0x0c002000, 1);
+	for (int i = 0; i < 3; i++)
+	{
+		expectPage(0x02000044, 0x0c000044, 1);
+		expectPage(0x02001088, 0x0c002088, 1);
+	}
+	expectPage(0x02000044, 0x0c001044, 2);
+	mapPage(0x02000000, 0x0c003000, 2);
+	mapPage(0x02001000, 0x0c002000, 1);
+	expectPage(0x02000088, 0x0c003088, 2);
+	CCN_PTEH.ASID = 0;
+}

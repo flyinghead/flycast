@@ -21,6 +21,7 @@
 #include "hw/sh4/sh4_core.h"
 #include "types.h"
 #include "stdclass.h"
+#include <algorithm>
 #include "hw/sh4/sh4_mem.h"
 
 //#define TRACE_WINCE_SYSCALLS
@@ -43,6 +44,16 @@ struct TLB_LinkedEntry {
 static TLB_LinkedEntry full_table[65536];
 static u32 full_table_size;
 static TLB_LinkedEntry *entry_buckets[NBUCKETS];
+
+// Only cache pointers to the append-only table, never to mutable UTLB slots.
+// An append can shadow an earlier entry (including a shared mapping).
+struct PageHit
+{
+	u32 tag;
+	u32 tableSize;
+	const TLB_Entry *entry;
+};
+static PageHit pageHits[256];
 
 static u16 bucket_index(u32 address, int size, u32 asid)
 {
@@ -67,6 +78,7 @@ static void cache_entry(const TLB_Entry &entry)
 static void flush_cache()
 {
 	full_table_size = 0;
+	std::fill_n(pageHits, std::size(pageHits), PageHit{});
 	memset(entry_buckets, 0, sizeof(entry_buckets));
 }
 
@@ -97,15 +109,21 @@ bool find_entry_by_page_size(u32 address, const TLB_Entry **ret_entry)
 
 static bool find_entry(u32 address, const TLB_Entry **ret_entry)
 {
-	// 4k
-	if (find_entry_by_page_size<1>(address, ret_entry))
+	// A 4 KiB tag is also sufficient for hits within larger mappings.
+	const u32 tag = (address & ~0xfffu) | CCN_PTEH.ASID;
+	PageHit& hit = pageHits[((address >> 12) ^ (address >> 20)) & 255];
+	if (hit.tag == tag && hit.tableSize == full_table_size && hit.entry != nullptr)
+	{
+		*ret_entry = hit.entry;
 		return true;
-	// 64k
-	if (find_entry_by_page_size<2>(address, ret_entry))
+	}
+	if (find_entry_by_page_size<1>(address, ret_entry)
+			|| find_entry_by_page_size<2>(address, ret_entry)
+			|| find_entry_by_page_size<3>(address, ret_entry))
+	{
+		hit = { tag, full_table_size, *ret_entry };
 		return true;
-	// 1m
-	if (find_entry_by_page_size<3>(address, ret_entry))
-		return true;
+	}
 	return false;
 }
 
