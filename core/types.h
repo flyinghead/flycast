@@ -283,6 +283,10 @@ constexpr u32 RAM_SIZE_MAX = 32_MB;
 constexpr u32 VRAM_SIZE_MAX = 16_MB;
 constexpr u32 ARAM_SIZE_MAX = 8_MB;
 
+static_assert((RAM_SIZE_MAX & (RAM_SIZE_MAX - 1)) == 0, "RAM_SIZE_MAX must be a power of 2");
+static_assert((VRAM_SIZE_MAX & (VRAM_SIZE_MAX - 1)) == 0, "VRAM_SIZE_MAX must be a power of 2");
+static_assert((ARAM_SIZE_MAX & (ARAM_SIZE_MAX - 1)) == 0, "ARAM_SIZE_MAX must be a power of 2");
+
 constexpr unsigned operator""_sh4ms(unsigned long long t) {
 	return SH4_MAIN_CLOCK / 1'000 * t;
 }

@@ -423,6 +423,9 @@ protected:
 	}
 };
 
+// EntryPoints has one entry per 32-bit word of sound RAM: the dispatchers index it with this many bits of pc >> 2
+constexpr u32 EntryPointBits = [] { u32 n = 0; while ((1u << n) < ARAM_SIZE_MAX / 4) n++; return n; }();
+
 namespace recompiler {
 
 void init();
