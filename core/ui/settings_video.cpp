@@ -134,11 +134,17 @@ void gui_settings_video()
 		const bool has_per_pixel = GraphicsContext::Instance()->hasPerPixel();
     	int renderer = perPixel ? 2 : config::PerStripSorting ? 1 : 0;
     	ImGui::Columns(has_per_pixel ? 3 : 2, "renderers", false);
-    	ImGui::RadioButton(T("Per Triangle"), &renderer, 0);
+    	{
+    		DisabledScope _(config::PerStripSorting.isReadOnly() && config::PerStripSorting);
+        	ImGui::RadioButton(T("Per Triangle"), &renderer, 0);
+    	}
         ImGui::SameLine();
         ShowHelpMarker(T("Sort transparent polygons per triangle. Fast but may produce graphical glitches"));
     	ImGui::NextColumn();
-    	ImGui::RadioButton(T("Per Strip"), &renderer, 1);
+    	{
+    		DisabledScope _(config::PerStripSorting.isReadOnly() && !config::PerStripSorting);
+        	ImGui::RadioButton(T("Per Strip"), &renderer, 1);
+    	}
         ImGui::SameLine();
         ShowHelpMarker(T("Sort transparent polygons per strip. Faster but may produce graphical glitches"));
         if (has_per_pixel)

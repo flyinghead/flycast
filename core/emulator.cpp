@@ -483,6 +483,9 @@ static void loadSpecialSettings()
 		if (prod_id == "SEGA STRIKE FIGHTER IN JPN-SLAVE")
 			// slave 1 left channel is connected to a bass shaker, which produces an annoying buzzing sound on regular speakers
 			settings.aica.muteAudio = true;
+		if (settings.platform.isNaomi2())
+			// Disable per-triangle sorting with Naomi 2 because of performance
+			config::PerStripSorting.override(true);
 	}
 }
 
