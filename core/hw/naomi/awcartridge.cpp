@@ -169,7 +169,10 @@ enum { EPR, MPR_RECORD, MPR_FILE };
 
 u32 AWCartridge::ReadMem(u32 address, u32 size)
 {
-	verify(size != 1);
+	if (size == 1) {
+		INFO_LOG(NAOMI, "awcart: read of size 1 @ %X", address);
+		return 0xff;
+	}
 	switch (address)
 	{
 	case AW_PIO_DATA_addr:
