@@ -696,7 +696,7 @@ public:
 		Ldr(w3, arm_reg_operand(CYCL_CNT));			// load cycle counter
 		Ldp(w0, w1, arm_reg_operand(R15_ARM_NEXT));	// load Next PC, interrupt
 		Tbnz(w3, 31, &arm_exit);					// exit if cycle counter negative
-		Ubfx(w2, w0, 2, 21);						// w2 = pc >> 2. Note: assuming address space == 8 MB (23 bits)
+		Ubfx(w2, w0, 2, EntryPointBits);			// w2 = pc >> 2, inside the EntryPoints table
 		Cbnz(w1, &arm_dofiq);						// if interrupt pending, handle it
 
 		Add(x2, x26, Operand(x2, Shift::LSL, 3));	// x2 = EntryPoints + pc << 1
