@@ -130,7 +130,8 @@ void BaseVulkanRenderer::Process(TA_context* ctx)
 		resetTextureCache = false;
 	}
 
-	texCommandPool.BeginFrame();
+	// Let the driver reuse pool allocations for texture uploads on subsequent frames.
+	texCommandPool.BeginFrame({});
 	textureCache.SetCurrentIndex(texCommandPool.GetIndex());
 	textureCache.Cleanup();
 

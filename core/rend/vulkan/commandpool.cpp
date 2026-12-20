@@ -66,7 +66,7 @@ void CommandPool::Term()
 	frameStarted = false;
 }
 
-void CommandPool::BeginFrame()
+void CommandPool::BeginFrame(vk::CommandPoolResetFlags resetFlags)
 {
 	if (frameStarted)
 		return;
@@ -86,7 +86,7 @@ void CommandPool::BeginFrame()
 	std::vector<vk::UniqueCommandBuffer>& freeBuf = freeBuffers[index];
 	std::move(inFlightBuf.begin(), inFlightBuf.end(), std::back_inserter(freeBuf));
 	inFlightBuf.clear();
-	device.resetCommandPool(*commandPools[index], vk::CommandPoolResetFlagBits::eReleaseResources);
+	device.resetCommandPool(*commandPools[index], resetFlags);
 	inFlightObjects[index].clear();
 	lastBuffers.clear();
 }
