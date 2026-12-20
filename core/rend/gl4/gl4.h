@@ -134,6 +134,7 @@ struct gl4PipelineShader
 	bool naomi2;
 	bool scalePos;
 	bool secAccum;
+	u32 uniformSerialId;
 };
 
 class Gl4MainVertexArray final : public GlVertexArray
@@ -259,11 +260,6 @@ extern struct gl4ShaderUniforms_t
 	float ps_FOG_COL_RAM[3];
 	float ps_FOG_COL_VERT[3];
 	int poly_number;
-	float trilinear_alpha;
-	TSP tsp0;
-	TSP tsp1;
-	TCW tcw0;
-	TCW tcw1;
 	float fog_clamp_min[4];
 	float fog_clamp_max[4];
 	glm::mat4 ndcMat;
@@ -274,8 +270,7 @@ extern struct gl4ShaderUniforms_t
 		int width;
 		int height;
 	} base_clipping;
-	int palette_index;
-	float ditherDivisor[4];
+	u32 serialId;
 
 	void setUniformArray(GLint location, int v0, int v1)
 	{
@@ -283,30 +278,27 @@ extern struct gl4ShaderUniforms_t
 		glUniform1iv(location, 2, array);
 	}
 
-	void Set(gl4PipelineShader* s)
-	{
-		glUniform1f(s->cp_AlphaTestValue,PT_ALPHA);
-		glUniform1f( s->sp_FOG_DENSITY,fog_den_float);
-		glUniform3fv( s->sp_FOG_COL_RAM, 1, ps_FOG_COL_RAM);
-		glUniform3fv( s->sp_FOG_COL_VERT, 1, ps_FOG_COL_VERT);
-		glUniform1f(s->shade_scale_factor, FPU_SHAD_SCALE.scale_factor / 256.f);
+	void Set(gl4PipelineShader* s);
 
+	void setTrilinearAlpha(gl4PipelineShader *s, float alpha) {
+		glUniform1f(s->trilinear_alpha, alpha);
+	}
+	void setPaletteIndex(gl4PipelineShader *s, int index) {
+		glUniform1i(s->palette_index, index);
+	}
+	void setTexParam(gl4PipelineShader *s, TSP tsp0, TSP tsp1)
+	{
 		if (s->blend_mode != -1) {
 			u32 blend_mode[] = { tsp0.SrcInstr, tsp0.DstInstr, tsp1.SrcInstr, tsp1.DstInstr };
 			glUniform2iv(s->blend_mode, 2, (GLint *)blend_mode);
 		}
-
 		setUniformArray(s->use_alpha, tsp0.UseAlpha, tsp1.UseAlpha);
 		setUniformArray(s->ignore_tex_alpha, tsp0.IgnoreTexA, tsp1.IgnoreTexA);
 		setUniformArray(s->shading_instr, tsp0.ShadInstr, tsp1.ShadInstr);
 		setUniformArray(s->fog_control, tsp0.FogCtrl, tsp1.FogCtrl);
+	}
+	void setPolyNumber(gl4PipelineShader *s) {
 		glUniform1i(s->pp_Number, poly_number);
-		glUniform1f(s->trilinear_alpha, trilinear_alpha);
-		glUniform4fv(s->fog_clamp_min, 1, fog_clamp_min);
-		glUniform4fv(s->fog_clamp_max, 1, fog_clamp_max);
-		glUniformMatrix4fv(s->ndcMat, 1, GL_FALSE, &ndcMat[0][0]);
-		glUniform1i(s->palette_index, palette_index);
-		glUniform4fv(s->ditherDivisor, 1, ditherDivisor);
 	}
 
 } gl4ShaderUniforms;

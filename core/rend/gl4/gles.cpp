@@ -600,6 +600,23 @@ bool gl4CompilePipelineShader(gl4PipelineShader* s, const char *fragment_source 
 	return glIsProgram(s->program)==GL_TRUE;
 }
 
+void gl4ShaderUniforms_t::Set(gl4PipelineShader* s)
+{
+	if (s->uniformSerialId == serialId)
+		return;
+	s->uniformSerialId = serialId;
+	glUniform1f(s->cp_AlphaTestValue,PT_ALPHA);
+	glUniform1f(s->sp_FOG_DENSITY,fog_den_float);
+	glUniform3fv(s->sp_FOG_COL_RAM, 1, ps_FOG_COL_RAM);
+	glUniform3fv(s->sp_FOG_COL_VERT, 1, ps_FOG_COL_VERT);
+	glUniform1f(s->shade_scale_factor, FPU_SHAD_SCALE.scale_factor / 256.f);
+
+	glUniform4fv(s->fog_clamp_min, 1, fog_clamp_min);
+	glUniform4fv(s->fog_clamp_max, 1, fog_clamp_max);
+	glUniformMatrix4fv(s->ndcMat, 1, GL_FALSE, &ndcMat[0][0]);
+	resetN2UniformCache(s);
+}
+
 static void gl4_delete_shaders()
 {
 	for (auto it : gl4.shaders)
@@ -814,9 +831,8 @@ bool OpenGL4Renderer::renderFrame(int rendering_width, int rendering_height)
 		glcache.UseProgram(gl4.n2ModVolShader.program);
 		glUniformMatrix4fv(gl4.n2ModVolShader.ndcMat, 1, GL_FALSE, &gl4ShaderUniforms.ndcMat[0][0]);
 	}
-	for (auto& it : gl4.shaders)
-		resetN2UniformCache(&it.second);
 	gl4ShaderUniforms.PT_ALPHA=(PT_ALPHA_REF&0xFF)/255.0f;
+	gl4ShaderUniforms.serialId++;
 
 	glEnable(GL_PRIMITIVE_RESTART_FIXED_INDEX);
 

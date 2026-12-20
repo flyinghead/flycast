@@ -151,29 +151,13 @@ void OpenGLRenderer::setGPState(const PolyParam *gp, u32 cflip)
 	bool color_clamp = gp->tsp.ColorClamp && (gl.rendContext->fog_clamp_min.full != 0 || gl.rendContext->fog_clamp_max.full != 0xffffffff);
 	int fog_ctrl = config::Fog ? gp->tsp.FogCtrl : 2;
 
-	if (gp->tsp.DstSelect == 1)
+	if (gp->tsp.DstSelect == 1 && !renderingToSecAccum)
 	{
-		if (!renderingToSecAccum)
-		{
-			renderingToSecAccum = true;
-			glActiveTexture(GL_TEXTURE3);
-			glBindTexture(GL_TEXTURE_2D, 0);
-			glActiveTexture(GL_TEXTURE0);
-			getSecondaryAccum()->bind();
-		}
-	}
-	else if (renderingToSecAccum)
-	{
-		renderingToSecAccum = false;
-		outputFB->bind();
-		const GlFramebuffer *sec = getSecondaryAccum();
+		renderingToSecAccum = true;
 		glActiveTexture(GL_TEXTURE3);
-		glBindTexture(GL_TEXTURE_2D, sec->getTexture());
-		if (CurrentShader->secAccumSize != -1) {
-			float texSize[] { (float)sec->getWidth(), (float)sec->getHeight() };
-			glUniform2fv(CurrentShader->secAccumSize, 1, texSize);
-		}
+		glBindTexture(GL_TEXTURE_2D, 0);
 		glActiveTexture(GL_TEXTURE0);
+		getSecondaryAccum()->bind();
 	}
 
 	Rect clip_rect;
@@ -207,6 +191,7 @@ void OpenGLRenderer::setGPState(const PolyParam *gp, u32 cflip)
 								  gp->tsp.SrcSelect == 1);
 	
 	glcache.UseProgram(CurrentShader->program);
+	ShaderUniforms.Set(CurrentShader);
 	if (CurrentShader->trilinear_alpha != -1)
 		glUniform1f(CurrentShader->trilinear_alpha, trilinear_alpha);
 	if (gpuPalette != 0)
@@ -227,6 +212,19 @@ void OpenGLRenderer::setGPState(const PolyParam *gp, u32 cflip)
 	if (clipmode == TileClipping::Inside)
 		glUniform4f(CurrentShader->pp_ClipTest, (float)clip_rect.origin.x, (float)clip_rect.origin.y,
 				(float)clip_rect.bottomRight().x, (float)clip_rect.bottomRight().y);
+	if (gp->tsp.DstSelect == 0 && renderingToSecAccum)
+	{
+		renderingToSecAccum = false;
+		outputFB->bind();
+		const GlFramebuffer *sec = getSecondaryAccum();
+		glActiveTexture(GL_TEXTURE3);
+		glBindTexture(GL_TEXTURE_2D, sec->getTexture());
+		if (CurrentShader->secAccumSize != -1) {
+			float texSize[] { (float)sec->getWidth(), (float)sec->getHeight() };
+			glUniform2fv(CurrentShader->secAccumSize, 1, texSize);
+		}
+		glActiveTexture(GL_TEXTURE0);
+	}
 
 	if (config::ModifierVolumes)
 	{

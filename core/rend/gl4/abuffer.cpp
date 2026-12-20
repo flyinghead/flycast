@@ -591,23 +591,25 @@ void renderABuffer(bool lastPass)
 	if (lastPass && config::EmulateFramebuffer && gl.rendContext->fb_W_CTRL.fb_dither && gl.rendContext->fb_W_CTRL.fb_packmode <= 3)
 	{
 		glcache.UseProgram(g_abuffer_final_shader[1].program);
+		float ditherDivisor[4];
 		switch (gl.rendContext->fb_W_CTRL.fb_packmode)
 		{
 		case 0: // 0555 KRGB 16 bit
 		case 3: // 1555 ARGB 16 bit
-			gl4ShaderUniforms.ditherDivisor[0] = gl4ShaderUniforms.ditherDivisor[1] = gl4ShaderUniforms.ditherDivisor[2] = 2.f;
+			ditherDivisor[0] = ditherDivisor[1] = ditherDivisor[2] = 2.f;
 			break;
 		case 1: // 565 RGB 16 bit
-			gl4ShaderUniforms.ditherDivisor[0] = gl4ShaderUniforms.ditherDivisor[2] = 2.f;
-			gl4ShaderUniforms.ditherDivisor[1] = 4.f;
+			ditherDivisor[0] = ditherDivisor[2] = 2.f;
+			ditherDivisor[1] = 4.f;
 			break;
 		case 2: // 4444 ARGB 16 bit
-			gl4ShaderUniforms.ditherDivisor[0] = gl4ShaderUniforms.ditherDivisor[1] = gl4ShaderUniforms.ditherDivisor[2] = 1.f;
+			ditherDivisor[0] = ditherDivisor[1] = ditherDivisor[2] = 1.f;
 			break;
 		default:
 			break;
 		}
-		gl4ShaderUniforms.ditherDivisor[3] = 1.f;
+		ditherDivisor[3] = 1.f;
+		glUniform4fv(g_abuffer_final_shader[1].ditherDivisor, 1, ditherDivisor);
 		gl4ShaderUniforms.Set(&g_abuffer_final_shader[1]);
 	}
 	else {

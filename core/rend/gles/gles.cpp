@@ -525,6 +525,7 @@ void main()
 )";
 
 void os_VideoRoutingTermGL();
+static bool CompilePipelineShader(PipelineShader* s);
 
 GLCache glcache;
 gl_ctx gl;
@@ -750,7 +751,7 @@ void findGLVersion()
 
 struct ShaderUniforms_t ShaderUniforms;
 
-GLuint gl_CompileShader(const char* shader,GLuint type)
+static GLuint gl_CompileShader(const char* shader,GLuint type)
 {
 	GLint result;
 	GLint compile_log_len;
@@ -826,7 +827,6 @@ GLuint gl_CompileAndLink(const char *vertexShader, const char *fragmentShader)
 		INFO_LOG(RENDERER, "// VERTEX SHADER\n%s\n// END", vertexShader);
 		INFO_LOG(RENDERER, "// FRAGMENT SHADER\n%s\n// END", fragmentShader);
 		throw RendererException(i18n::T("OpenGL shader compilation failed"));
-		// FIXME MINIDUMP-8A1, MINIDUMP-8A2, MINIDUMP-7YE
 	}
 	glDetachShader(program, vs);
 	glDetachShader(program, ps);
@@ -883,10 +883,44 @@ PipelineShader *GetProgram(bool cp_AlphaTest, bool pp_InsideClipping,
 		shader->scalePos = !settings.platform.isNaomi2() && config::ScaleVertexPos;
 		shader->dithering = dithering;
 		shader->secAccum = secAccum;
+		shader->uniformSerialId = 0;
 		CompilePipelineShader(shader);
 	}
 
 	return shader;
+}
+
+void ShaderUniforms_t::Set(PipelineShader* s)
+{
+	if (s->uniformSerialId == serialId)
+		return;
+	s->uniformSerialId = serialId;
+	if (s->cp_AlphaTestValue!=-1)
+		glUniform1f(s->cp_AlphaTestValue,PT_ALPHA);
+
+	if (s->depth_scale!=-1)
+		glUniform4fv( s->depth_scale, 1, depth_coefs);
+
+	if (s->sp_FOG_DENSITY!=-1)
+		glUniform1f( s->sp_FOG_DENSITY,fog_den_float);
+
+	if (s->sp_FOG_COL_RAM!=-1)
+		glUniform3fv( s->sp_FOG_COL_RAM, 1, ps_FOG_COL_RAM);
+
+	if (s->sp_FOG_COL_VERT!=-1)
+		glUniform3fv( s->sp_FOG_COL_VERT, 1, ps_FOG_COL_VERT);
+
+	if (s->fog_clamp_min != -1)
+		glUniform4fv(s->fog_clamp_min, 1, fog_clamp_min);
+	if (s->fog_clamp_max != -1)
+		glUniform4fv(s->fog_clamp_max, 1, fog_clamp_max);
+
+	if (s->ndcMat != -1)
+		glUniformMatrix4fv(s->ndcMat, 1, GL_FALSE, &ndcMat[0][0]);
+
+	if (s->ditherDivisor != -1)
+		glUniform4fv(s->ditherDivisor, 1, ditherDivisor);
+	resetN2UniformCache(s);
 }
 
 class VertexSource : public OpenGlSource
@@ -1002,8 +1036,6 @@ bool CompilePipelineShader(PipelineShader* s)
 
 	if (s->naomi2)
 		initN2Uniforms(s);
-
-	ShaderUniforms.Set(s);
 
 	return true;
 }
@@ -1317,13 +1349,8 @@ bool OpenGLRenderer::renderFrame(int width, int height)
 	{
 		ShaderUniforms.dithering = false;
 	}
+	ShaderUniforms.serialId++;
 
-	for (auto& it : gl.shaders)
-	{
-		glcache.UseProgram(it.second.program);
-		ShaderUniforms.Set(&it.second);
-		resetN2UniformCache(&it.second);
-	}
 #ifndef GLES2
 	if (gl.prim_restart_fixed_supported)
 		glEnable(GL_PRIMITIVE_RESTART_FIXED_INDEX);
