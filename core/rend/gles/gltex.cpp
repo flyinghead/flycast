@@ -478,14 +478,17 @@ GlFramebuffer *BindRTT(bool withDepthBuffer)
 	DEBUG_LOG(RENDERER, "RTT packmode=%d stride=%d - %d x %d @ %06x", gl.rendContext->fb_W_CTRL.fb_packmode, gl.rendContext->fb_W_LINESTRIDE * 8,
 			fbw, fbh, texAddress);
 
-	gl.rtt.framebuffer.reset();
-
 	// Create a texture for rendering to
 	GLuint texture = glcache.GenTexture();
 	glcache.BindTexture(GL_TEXTURE_2D, texture);
 	glTexImage2D(GL_TEXTURE_2D, 0, channels, fbw, fbh, 0, channels, format, 0);
 
-	gl.rtt.framebuffer = std::make_unique<GlFramebuffer>((int)fbw, (int)fbh, withDepthBuffer, texture);
+	if (gl.rtt.framebuffer != nullptr
+			&& gl.rtt.framebuffer->getWidth() == (int)fbw && gl.rtt.framebuffer->getHeight() == (int)fbh
+			&& (gl.rtt.framebuffer->getDepthBuffer() != 0) == withDepthBuffer)
+		gl.rtt.framebuffer->attachTexture(texture);
+	else
+		gl.rtt.framebuffer = std::make_unique<GlFramebuffer>((int)fbw, (int)fbh, withDepthBuffer, texture);
 
 	glViewport(0, 0, fbw, fbh);
 
@@ -788,6 +791,15 @@ GlFramebuffer::GlFramebuffer(int width, int height, bool withDepth, bool withTex
 	}
 
 	makeFramebuffer(withDepth);
+}
+
+void GlFramebuffer::attachTexture(GLuint newTexture)
+{
+	if (texture != 0)
+		glcache.DeleteTextures(1, &texture);
+	texture = newTexture;
+	bind();
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
 }
 
 GlFramebuffer::~GlFramebuffer()

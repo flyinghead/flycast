@@ -183,6 +183,8 @@ public:
 		texture = 0;
 		return t;
 	}
+	// Replace the color texture, keeping the framebuffer and its depth buffer
+	void attachTexture(GLuint newTexture);
 	GLuint getFramebuffer() const { return framebuffer; }
 	GLuint getDepthBuffer() const { return depthBuffer; }
 
