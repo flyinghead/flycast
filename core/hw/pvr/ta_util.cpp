@@ -28,9 +28,10 @@
 static bool is_vertex_inf(const Vertex& vtx)
 {
 	// manic panic ghosts needs 1.0e25f for x and y
-	return std::isnan(vtx.x) || fabsf(vtx.x) > 1e25f
-			|| std::isnan(vtx.y) || fabsf(vtx.y) > 1e25f
-			|| std::isnan(vtx.z) || vtx.z > 3.4e37f;
+	// Ordered comparisons also reject NaNs.
+	return !(fabsf(vtx.x) <= 1e25f
+			&& fabsf(vtx.y) <= 1e25f
+			&& vtx.z <= 3.4e37f);
 }
 
 struct IndexTrig
