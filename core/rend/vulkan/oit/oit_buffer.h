@@ -82,7 +82,7 @@ public:
 		}
 	}
 
-	void ResetPixelCounter(vk::CommandBuffer commandBuffer)
+	void ResetPixelCounter(vk::CommandBuffer commandBuffer, u32 firstFree = 0)
 	{
 		// Previous render passes and frames in flight must be done with the counter
 		vk::BufferMemoryBarrier barrier(vk::AccessFlagBits::eShaderWrite, vk::AccessFlagBits::eTransferWrite,
@@ -90,7 +90,10 @@ public:
 		commandBuffer.pipelineBarrier(vk::PipelineStageFlagBits::eFragmentShader, vk::PipelineStageFlagBits::eTransfer,
 				{}, nullptr, barrier, nullptr);
     	vk::BufferCopy copy(0, 0, sizeof(int));
-    	commandBuffer.copyBuffer(*pixelCounterReset->buffer, *pixelCounter->buffer, copy);
+		if (firstFree)
+			commandBuffer.fillBuffer(*pixelCounter->buffer, 0, sizeof(u32), firstFree);
+		else
+			commandBuffer.copyBuffer(*pixelCounterReset->buffer, *pixelCounter->buffer, copy);
 		// The reset must be visible to the fragment shaders of the next render pass
 		barrier.srcAccessMask = vk::AccessFlagBits::eTransferWrite;
 		barrier.dstAccessMask = vk::AccessFlagBits::eShaderRead | vk::AccessFlagBits::eShaderWrite;
