@@ -483,10 +483,10 @@ void gui_start_game(const std::string& path)
 void gui_stop_game(const std::string& message)
 {
 	const LockGuard lock(guiMutex);
+	emu.unloadGame();
 	if (!commandLineStart)
 	{
 		// Exit to main menu
-		emu.unloadGame();
 		gui_setState(GuiState::Main);
 		reset_vmus();
 		if (!message.empty())
