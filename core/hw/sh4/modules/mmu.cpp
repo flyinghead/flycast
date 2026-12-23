@@ -1,4 +1,5 @@
 #include "mmu.h"
+#include "emulator.h"
 #include "hw/mem/addrspace.h"
 #include "hw/sh4/sh4_if.h"
 #include "hw/sh4/sh4_interrupts.h"
@@ -76,6 +77,8 @@ void MMU::UTLBSync(u32 entry)
 		mmuOn = true;
 		NOTICE_LOG(SH4, "Enabling on-demand Full MMU support");
 		setState();
+		// The code compiled so far doesn't translate addresses
+		emu.getSh4Executor()->ResetCache();
 	}
 }
 

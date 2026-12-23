@@ -199,7 +199,10 @@ DynarecCodeEntryPtr DYNACALL rdv_FailedToFindBlock(u32 pc)
 {
 	//DEBUG_LOG(DYNAREC, "rdv_FailedToFindBlock %08x", pc);
 	Sh4cntx.pc=pc;
-	DynarecCodeEntryPtr code = compilePC(0);
+	DynarecCodeEntryPtr code = sh4Dynarec->leaveMainLoop();
+	if (code != nullptr)
+		return code;
+	code = compilePC(0);
 	if (code == NULL)
 		code = bm_GetCodeByVAddr(Sh4cntx.pc);
 	else
@@ -286,7 +289,10 @@ void* DYNACALL rdv_LinkBlock(u8* code,u32 dpc)
 			Sh4cntx.pc = rbi->NextBlock;
 	}
 
-	DynarecCodeEntryPtr rv = findOrCompile();  // Returns rx ptr
+	DynarecCodeEntryPtr rv = sh4Dynarec->leaveMainLoop();
+	if (rv != nullptr)
+		return (void *)rv;
+	rv = findOrCompile();  // Returns rx ptr
 
 	if (mmu::enabled())
 		return (void *)rv;
