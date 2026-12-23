@@ -63,6 +63,8 @@ private:
 void InitAudio();
 void TermAudio();
 void WriteSample(s16 right, s16 left);
+bool StartAudioCapture(const std::string& path, std::string& error);
+void StopAudioCapture();
 
 void StartAudioRecording(bool eight_khz);
 u32 RecordAudio(void *buffer, u32 samples);

@@ -53,6 +53,7 @@
 #include "settings.h"
 #include "oslib/i18n.h"
 #include "gui_font.h"
+#include <nowide/cstdio.hpp>
 using namespace i18n;
 
 #ifdef _WIN32
@@ -1723,6 +1724,23 @@ void gui_takeScreenshot()
 			}
 		}
 	});
+}
+
+bool gui_saveScreenshot(const std::string& path)
+{
+	std::vector<u8> data;
+	getScreenshot(data);
+	if (data.empty())
+		return false;
+	FILE *f = nowide::fopen(path.c_str(), "wb");
+	if (f == nullptr)
+		return false;
+	bool success = std::fwrite(&data[0], data.size(), 1, f) == 1;
+	if (std::fclose(f) != 0)
+		success = false;
+	if (!success)
+		nowide::remove(path.c_str());
+	return success;
 }
 
 #ifdef TARGET_UWP
