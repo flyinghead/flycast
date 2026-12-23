@@ -421,62 +421,90 @@ static int uiButton(lua_State *L)
 	return 0;
 }
 
+// Script callbacks such as vblank run on the emulation thread when rendering is threaded.
+// That thread can't stop the emulator: Emulator::stop() would wait for itself.
+// Functions that stop or restart the emulator run on the UI thread instead.
+static std::atomic<int> pendingTasks;
+// Set when resume() is called from the pause callback, before the pause has completed
+static bool resumeRequested;
+
+static void runOnUiThread(std::function<void()> func)
+{
+	pendingTasks++;
+	gui_runOnUiThread([func]() {
+		try {
+			func();
+		} catch (const FlycastException& e) {
+			gui_stop_game(e.what());
+		}
+		pendingTasks--;
+	});
+}
+
+static bool statePending() {
+	return pendingTasks > 0;
+}
+
+// Stops the emulator if it's running, calls func and restarts the emulator
+static void runStopped(std::function<void()> func)
+{
+	runOnUiThread([func]() {
+		bool restart = false;
+		if (gui_state == GuiState::Closed) {
+			gui_open_settings();
+			restart = true;
+		}
+		func();
+		if (restart)
+			gui_open_settings();
+	});
+}
+
 static void luaRegister(lua_State *L)
 {
 	getGlobalNamespace(L)
 		.beginNamespace ("flycast")
 	  		.beginNamespace("emulator")
 				.addFunction("startGame", gui_start_game)	// FIXME threading!
-				.addFunction("stopGame", std::function<void()>([]() { gui_stop_game(""); }))
+				.addFunction("stopGame", std::function<void()>([]() {
+					runOnUiThread([]() { gui_stop_game(""); });
+				}))
 				.addFunction("openGdrom", std::function<void()>([]() {
-					bool restart = false;
-					if (gui_state == GuiState::Closed) {
-						gui_open_settings();
-						restart = true;
-					}
-					emu.openGdrom();
-					if (restart)
-						gui_open_settings();
+					runStopped([]() { emu.openGdrom(); });
 				}))
 				.addFunction("insertGdrom", std::function<void(const std::string&)>([](const std::string& path) {
-					bool restart = false;
-					if (gui_state == GuiState::Closed) {
-						gui_open_settings();
-						restart = true;
-					}
-					emu.insertGdrom(path);
-					if (restart)
-						gui_open_settings();
+					runStopped([path]() { emu.insertGdrom(path); });
 				}))
 				.addFunction("pause", std::function<void()>([]() {
-					if (gui_state == GuiState::Closed)
+					runOnUiThread([]() {
+						if (gui_state != GuiState::Closed)
+							return;
+						resumeRequested = false;
 						gui_open_settings();
+						if (resumeRequested) {
+							resumeRequested = false;
+							gui_open_settings();
+						}
+					});
 				}))
 				.addFunction("resume", std::function<void()>([]() {
-					if (gui_state == GuiState::Commands)
-						gui_open_settings();
+					runOnUiThread([]() {
+						if (gui_state == GuiState::Commands)
+							gui_open_settings();
+						else if (gui_state == GuiState::Closed && !emu.running())
+							resumeRequested = true;
+					});
 				}))
 				.addFunction("saveState", std::function<void(int)>([](int index) {
-					bool restart = false;
-					if (gui_state == GuiState::Closed) {
-						gui_open_settings();
-						restart = true;
-					}
-					dc_savestate(index);
-					if (restart)
-						gui_open_settings();
+					runStopped([index]() { dc_savestate(index); });
 				}))
 				.addFunction("loadState", std::function<void(int)>([](int index) {
-					bool restart = false;
-					if (gui_state == GuiState::Closed) {
-						gui_open_settings();
-						restart = true;
-					}
-					dc_loadstate(index);
-					if (restart)
-						gui_open_settings();
+					runStopped([index]() { dc_loadstate(index); });
 				}))
-				.addFunction("exit", dc_exit)
+				.addFunction("statePending", statePending)
+				.addFunction("exit", std::function<void()>([]() {
+					runOnUiThread(dc_exit);
+				}))
 				.addFunction("displayNotification", os_notify)
 			.endNamespace()
 
