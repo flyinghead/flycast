@@ -72,6 +72,7 @@
 #include "oslib/i18n.h"
 #include "input/dreampotato.h"
 #include "storage.h"
+#include "av_timing.h"
 
 // SMB support does not work when the path contains a back-slash, so just stick to using the portable forward-slash instead.
 constexpr char slash = '/';
@@ -179,14 +180,12 @@ unsigned per_content_vmus = 0;
 static bool first_run = true;
 static bool rotate_screen;
 static bool rotate_game;
-static bool is_pal;
 static int framebufferWidth;
 static int framebufferHeight;
 static int maxFramebufferWidth;
 static int maxFramebufferHeight;
 static float framebufferAspectRatio = 4.f / 3.f;
-static double fps_current;
-static double fps_spg;
+static libretro::AvTimingState avTiming;
 
 float libretro_expected_audio_samples_per_run;
 unsigned libretro_vsync_swap_interval = 1;
@@ -236,8 +235,6 @@ static bool disc_tray_open = false;
 static void retro_keyboard_event(bool down, unsigned keycode, uint32_t character, uint16_t key_modifiers);
 static bool set_variable_visibility(void);
 
-static bool double_is_equal(double a, double b) { return fabs(a - b) < 1e-5; }
-
 /* LED interface */
 extern GD_StatusT get_gd_status(void);
 static retro_set_led_state_t led_state_cb = NULL;
@@ -267,6 +264,23 @@ static void retro_led_interface(void)
 unsigned coin_inserted = 0;
 unsigned coin_limit    = 0;
 static bool select_pressed[4] = {false};
+
+static void reset_av_state()
+{
+	first_run = true;
+	rotate_screen = false;
+	rotate_game = false;
+	framebufferWidth = 0;
+	framebufferHeight = 0;
+	maxFramebufferWidth = 0;
+	maxFramebufferHeight = 0;
+	framebufferAspectRatio = 4.f / 3.f;
+	avTiming.reset();
+	libretro_expected_audio_samples_per_run = 0.f;
+	libretro_vsync_swap_interval = 1;
+	coin_inserted = 0;
+	memset(select_pressed, 0, sizeof(select_pressed));
+}
 
 void retro_set_video_refresh(retro_video_refresh_t cb)
 {
@@ -364,7 +378,7 @@ void retro_set_environment(retro_environment_t cb)
 // Now comes the interesting stuff
 void retro_init()
 {
-	first_run = true;
+	reset_av_state();
 	memset(device_type, -1, sizeof(device_type));
 	
 	// Logging
@@ -414,7 +428,7 @@ void retro_init()
 void retro_deinit()
 {
 	INFO_LOG(COMMON, "retro_deinit");
-	first_run = true;
+	reset_av_state();
 	memset(device_type, -1, sizeof(device_type));
 
 	//When auto-save states are enabled this is needed to prevent the core from shutting down before
@@ -730,33 +744,29 @@ static void setGameGeometry(retro_game_geometry& geometry)
 bool setAVInfo(retro_system_av_info& avinfo)
 {
 	double sample_rate = 44100.0;
-	double fps = (fps_spg) ? fps_spg : SPG_CONTROL.isPAL() ? 50.0 : 59.945300;
+	double fps = 0.0;
+	double baseFps = 0.0;
+	bool changed = avTiming.applyTiming(SPG_CONTROL.isPAL(), libretro_vsync_swap_interval, fps, baseFps);
 
 	setGameGeometry(avinfo.geometry);
 	avinfo.timing.sample_rate = sample_rate;
-	avinfo.timing.fps = fps / (double)libretro_vsync_swap_interval;
+	avinfo.timing.fps = fps;
 
-	libretro_expected_audio_samples_per_run = sample_rate / fps;
+	libretro_expected_audio_samples_per_run = sample_rate / baseFps;
 
-	// Avoid video reinit with same timings
-	if (double_is_equal(avinfo.timing.fps, fps_current))
-		return false;
-
-	fps_current = avinfo.timing.fps;
-	return true;
+	return changed;
 }
 
 void retro_setfps(double fps)
 {
-	if (fps > 0 && fps < 100)
-		fps_spg = fps;
+	avTiming.setSpgFps(fps);
 }
 
 static bool retro_refresh_av_info()
 {
 	retro_system_av_info avinfo;
 
-	if (first_run || game_data.empty())
+	if (first_run)
 		return false;
 
 	if (setAVInfo(avinfo))
@@ -1334,16 +1344,9 @@ void retro_run()
 	if (led_state_cb)
 		retro_led_interface();
 
-	// Unless VGA cable is selected, We need to update
-	// the refresh rate for PAL games with a 60Hz mode
-	bool pal_check = SPG_CONTROL.isPAL();
-	if (is_pal != pal_check)
-	{
-		retro_system_av_info avinfo;
-		is_pal = pal_check;
-		setAVInfo(avinfo);
-		environ_cb(RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO, &avinfo);
-	}
+	// Update AV info when the emulated SPG refresh rate or PAL mode changes
+	if (avTiming.shouldRefreshOnFrame(SPG_CONTROL.isPAL(), libretro_vsync_swap_interval, first_run, is_dupe))
+		retro_refresh_av_info();
 
 	video_cb(is_dupe ? 0 : RETRO_HW_FRAME_BUFFER_VALID, framebufferWidth, framebufferHeight, 0);
 
@@ -1386,7 +1389,10 @@ void retro_reset()
 	environ_cb(RETRO_ENVIRONMENT_SET_GEOMETRY, &geometry);
 	blankVmus();
 	retro_audio_flush_buffer();
+	avTiming.resetForSoftReset();
+	libretro_vsync_swap_interval = 1;
 	coin_inserted = 0;
+	memset(select_pressed, 0, sizeof(select_pressed));
 
 	first_run = true;
 }
@@ -2229,6 +2235,7 @@ static bool set_dx11_hw_render()
 // Loading/unloading games
 bool retro_load_game(const struct retro_game_info *game)
 {
+	reset_av_state();
 #if defined(IOS)
 	bool can_jit;
 	if (environ_cb(RETRO_ENVIRONMENT_GET_JIT_CAPABLE, &can_jit) && !can_jit) {
@@ -2465,6 +2472,7 @@ void retro_unload_game()
 	disk_paths.clear();
 	disk_labels.clear();
 	blankVmus();
+	reset_av_state();
 }
 
 
