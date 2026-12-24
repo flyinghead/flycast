@@ -262,7 +262,12 @@ static constexpr Mapping arcadeButtons_src[] = {
 	{ DC_BTN_Z, Tnop("Button 6") },
 	{ DC_DPAD2_LEFT, Tnop("Button 7") },
 	{ DC_DPAD2_RIGHT, Tnop("Button 8") },
-//	{ DC_DPAD2_RIGHT, Tnop("Button 9") }, // TODO
+	{ DC_BTN_9, Tnop("Button 9") },
+	{ DC_BTN_10, Tnop("Button 10") },
+	{ DC_BTN_11, Tnop("Button 11") },
+	{ DC_BTN_12, Tnop("Button 12") },
+	{ DC_BTN_13, Tnop("Button 13") },
+	{ DC_BTN_14, Tnop("Button 14") },
 
 	{ EMU_BTN_NONE, Tnop("Triggers") },
 	{ DC_AXIS_LT, Tnop("Left Trigger") },

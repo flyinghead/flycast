@@ -1684,8 +1684,8 @@ static const char *get_button_name(unsigned device, unsigned id, const char *def
 	uint32_t mask = map_gamepad_button(device, id);
 	if (mask == 0)
 		return NULL;
-	for (int i = 0; NaomiGameInputs->buttons[i].source != 0; i++)
-		if (NaomiGameInputs->buttons[i].source == mask)
+	for (size_t i = 0; i < std::size(NaomiGameInputs->buttons) && NaomiGameInputs->buttons[i].source != 0; i++)
+		if (NaomiGameInputs->buttons[i].source == mask && NaomiGameInputs->buttons[i].target != 0xffffffff)
 		{
 			if (NaomiGameInputs->buttons[i].name[0] != '\0')
 				return NaomiGameInputs->buttons[i].name;

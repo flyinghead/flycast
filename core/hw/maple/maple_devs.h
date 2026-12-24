@@ -92,10 +92,14 @@ enum NAOMI_KEYS
 
 	// Not actual JVS buttons
 	NAOMI_BTN8_KEY = 1 << 16,
-
+	NAOMI_RELOAD_KEY = 1 << 17,
 	NAOMI_TEST_KEY = 1 << 18,
 	NAOMI_COIN_KEY = 1 << 19,
-	NAOMI_RELOAD_KEY = 1 << 17,
+	NAOMI_BTN9_KEY = 1 << 20,
+	NAOMI_BTN10_KEY = 1 << 21,
+	NAOMI_BTN11_KEY = 1 << 22,
+	NAOMI_BTN12_KEY = 1 << 23,
+	NAOMI_BTN13_KEY = 1 << 24,
 };
 
 enum AWAVE_KEYS

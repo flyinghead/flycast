@@ -211,8 +211,9 @@ using namespace std::chrono;
 constexpr int MAX_PLAYERS = 2;
 constexpr int SERVER_PORT = 19713;
 
-constexpr u32 BTN_TRIGGER_LEFT	= DC_BTN_BITMAPPED_LAST << 1;
-constexpr u32 BTN_TRIGGER_RIGHT	= DC_BTN_BITMAPPED_LAST << 2;
+constexpr u32 BASE_KCODE_MASK	= (1u << 18) - 1;
+constexpr u32 BTN_TRIGGER_LEFT	= 1u << 18;
+constexpr u32 BTN_TRIGGER_RIGHT	= 1u << 19;
 
 #pragma pack(push, 1)
 struct VerificationData
@@ -265,8 +266,7 @@ static int timesyncOccurred;
 struct Inputs
 {
 	u32 kcode:20;
-	u32 mouseButtons:4;
-	u32 kbModifiers:8;
+	u32 extra:12; // mouseButtons (bits 0..3), kbModifiers (bits 4..11), or extra kcode bits (>= 1<<18)
 
 	union {
 		struct {
@@ -286,7 +286,7 @@ struct Inputs
 	} u;
 };
 static_assert(sizeof(Inputs) == 10, "wrong Inputs size");
-static_assert(BTN_TRIGGER_RIGHT < (1 << 20));
+static_assert((DC_BTN_BITMAPPED_LAST >> 18) < (1u << 12));
 
 struct GameEvent
 {
@@ -777,7 +777,10 @@ void getInput(MapleInputState inputState[4])
 	{
 		MapleInputState& state = inputState[player];
 		const Inputs *inputs = (Inputs *)&inputData[player * inputSize];
-		state.kcode = ~inputs->kcode;
+		u32 pressed = inputs->kcode & BASE_KCODE_MASK;
+		if (!keyboardGame && !mouseGame)
+			pressed |= (u32)inputs->extra << 18;
+		state.kcode = ~pressed;
 		if (analogAxes > 0)
 		{
 			state.fullAxes[PJAI_X1] = inputs->u.analog.x << 8;
@@ -792,17 +795,17 @@ void getInput(MapleInputState inputState[4])
 		else if (keyboardGame)
 		{
 			memcpy(state.keyboard.key, inputs->u.keys, sizeof(state.keyboard.key));
-			state.keyboard.shift = inputs->kbModifiers;
+			state.keyboard.shift = (inputs->extra >> 4) & 0xff;
 		}
 		else if (mouseGame)
 		{
 			state.relPos.x = inputs->u.relPos.x;
 			state.relPos.y = inputs->u.relPos.y;
 			state.relPos.wheel = inputs->u.relPos.wheel;
-			state.mouseButtons = ~inputs->mouseButtons;
+			state.mouseButtons = ~(inputs->extra & 0xf);
 		}
-		state.halfAxes[PJTI_R] = (state.kcode & BTN_TRIGGER_RIGHT) == 0 ? 0xffff : 0;
-		state.halfAxes[PJTI_L] = (state.kcode & BTN_TRIGGER_LEFT) == 0 ? 0xffff : 0;
+		state.halfAxes[PJTI_R] = (inputs->kcode & BTN_TRIGGER_RIGHT) != 0 ? 0xffff : 0;
+		state.halfAxes[PJTI_L] = (inputs->kcode & BTN_TRIGGER_LEFT) != 0 ? 0xffff : 0;
 	}
 }
 
@@ -845,18 +848,14 @@ bool nextFrame()
 	do {
 		if (!config::ThreadedRendering)
 			os_UpdateInputState();
-		Inputs inputs;
-		inputs.kcode = ~kcode[0];
+		Inputs inputs{};
+		u32 pressed = ~kcode[0];
+		inputs.kcode = pressed & BASE_KCODE_MASK;
 		if (rt[0] >= 0x4000)
 			inputs.kcode |= BTN_TRIGGER_RIGHT;
-		else
-			inputs.kcode &= ~BTN_TRIGGER_RIGHT;
 		if (lt[0] >= 0x4000)
 			inputs.kcode |= BTN_TRIGGER_LEFT;
-		else
-			inputs.kcode &= ~BTN_TRIGGER_LEFT;
-		inputs.mouseButtons = 0;
-		inputs.kbModifiers = 0;
+		inputs.extra = (pressed >> 18) & 0xfff;
 		if (analogAxes > 0)
 		{
 			inputs.u.analog.x = joyx[0] >> 8;
@@ -870,13 +869,13 @@ bool nextFrame()
 		}
 		else if (keyboardGame)
 		{
-			inputs.kbModifiers = kb_shift[0];
+			inputs.extra = (u32)kb_shift[0] << 4;
 			memcpy(inputs.u.keys, kb_key[0], sizeof(kb_key[0]));
 		}
 		else if (mouseGame)
 		{
 			std::lock_guard<std::mutex> lock(relPosMutex);
-			inputs.mouseButtons = ~mo_buttons[0];
+			inputs.extra = (~mo_buttons[0]) & 0xf;
 			inputs.u.relPos.x = std::round(mo_x_delta[0]);
 			inputs.u.relPos.y = std::round(mo_y_delta[0]);
 			inputs.u.relPos.wheel = std::round(mo_wheel_delta[0]);

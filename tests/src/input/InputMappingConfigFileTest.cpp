@@ -225,3 +225,48 @@ version = 4)";
     inputMapping->clear_axis(0, DreamcastKey::DC_AXIS_UP);
     EXPECT_TRUE(inputMapping->is_dirty());
 }
+
+TEST_F(InputMappingConfigFileTest, extra_buttons_roundtrip_all_ports)
+{
+    InputMapping::ClearMappings();
+    InputMapping inputMapping;
+    inputMapping.name = "extra buttons test";
+    // Port 0: verify keys ending in '1', '2', '3' (btn_11..btn_13) are not misparsed as ports
+    inputMapping.set_button(0, DreamcastKey::DC_BTN_9, 109);
+    inputMapping.set_button(0, DreamcastKey::DC_BTN_10, 110);
+    inputMapping.set_button(0, DreamcastKey::DC_BTN_11, 111);
+    inputMapping.set_button(0, DreamcastKey::DC_BTN_12, 112);
+    inputMapping.set_button(0, DreamcastKey::DC_BTN_13, 113);
+    inputMapping.set_button(0, DreamcastKey::DC_BTN_14, 114);
+    // Ports 1..3: verify multi-port suffix parsing still works for all extra buttons
+    inputMapping.set_button(1, DreamcastKey::DC_BTN_9, 209);
+    inputMapping.set_button(1, DreamcastKey::DC_BTN_11, 211);
+    inputMapping.set_button(2, DreamcastKey::DC_BTN_12, 312);
+    inputMapping.set_button(3, DreamcastKey::DC_BTN_13, 413);
+    inputMapping.set_button(3, DreamcastKey::DC_BTN_14, 414);
+    // Axis mapped to extra button on port 0 and port 2
+    inputMapping.set_axis(0, DreamcastKey::DC_BTN_11, 5, true);
+    inputMapping.set_axis(2, DreamcastKey::DC_BTN_12, 6, false);
+
+    ASSERT_TRUE(inputMapping.save(CONFIG_FILE_NAME));
+
+    InputMapping::ClearMappings();
+    std::shared_ptr<InputMapping> loaded = InputMapping::LoadMapping(CONFIG_FILE_NAME);
+    ASSERT_NE(loaded, nullptr);
+
+    EXPECT_EQ(loaded->get_button_code(0, DreamcastKey::DC_BTN_9), 109u);
+    EXPECT_EQ(loaded->get_button_code(0, DreamcastKey::DC_BTN_10), 110u);
+    EXPECT_EQ(loaded->get_button_code(0, DreamcastKey::DC_BTN_11), 111u);
+    EXPECT_EQ(loaded->get_button_code(0, DreamcastKey::DC_BTN_12), 112u);
+    EXPECT_EQ(loaded->get_button_code(0, DreamcastKey::DC_BTN_13), 113u);
+    EXPECT_EQ(loaded->get_button_code(0, DreamcastKey::DC_BTN_14), 114u);
+
+    EXPECT_EQ(loaded->get_button_code(1, DreamcastKey::DC_BTN_9), 209u);
+    EXPECT_EQ(loaded->get_button_code(1, DreamcastKey::DC_BTN_11), 211u);
+    EXPECT_EQ(loaded->get_button_code(2, DreamcastKey::DC_BTN_12), 312u);
+    EXPECT_EQ(loaded->get_button_code(3, DreamcastKey::DC_BTN_13), 413u);
+    EXPECT_EQ(loaded->get_button_code(3, DreamcastKey::DC_BTN_14), 414u);
+
+    EXPECT_EQ(loaded->get_axis_code(0, DreamcastKey::DC_BTN_11), (std::pair<u32, bool>(5, true)));
+    EXPECT_EQ(loaded->get_axis_code(2, DreamcastKey::DC_BTN_12), (std::pair<u32, bool>(6, false)));
+}
