@@ -47,7 +47,7 @@ public:
 // for JVS command 0x20 (read digital inputs for 2 players, 2 bytes each).
 void readJvsDigitalInputs(maple_base& mie, u16& p1, u16& p2)
 {
-	u8 txBuf[20] {};
+	alignas(u32) u8 txBuf[20] {};
 	txBuf[0] = MDC_JVSCommand;	// Maple command (header word)
 	txBuf[4 + 0] = 0x17;		// Transmit without repeat
 	txBuf[4 + 5] = 0;			// channel 0
@@ -62,7 +62,7 @@ void readJvsDigitalInputs(maple_base& mie, u16& p1, u16& p2)
 	ASSERT_GE(outLen, 4u);
 	ASSERT_EQ(outBuf[0] & 0xff, MDRS_JVSReply);
 
-	u8 rxBuf[12] {};
+	alignas(u32) u8 rxBuf[12] {};
 	rxBuf[0] = MDC_JVSCommand;	// Maple command (header word)
 	rxBuf[4 + 0] = 0x15;		// Receive JVS data
 	rxBuf[4 + 1] = 0;			// channel 0

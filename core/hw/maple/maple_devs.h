@@ -163,12 +163,12 @@ static_assert(sizeof(MapleMsg) == 1024);
 
 struct maple_device : public std::enable_shared_from_this<maple_device>
 {
-	u8 maple_port;          //raw maple port
-	u8 bus_port;            //0 .. 5
-	u8 bus_id;              //0 .. 3
-	u8 player_num;			// for Atomiswave
-	char logical_port[3];  //A0, etc
-	MapleConfigMap* config;
+	u8 maple_port = 0;          //raw maple port
+	u8 bus_port = 0;            //0 .. 5
+	u8 bus_id = 0;              //0 .. 3
+	u8 player_num = 0;			// for Atomiswave
+	char logical_port[3] {};  //A0, etc
+	MapleConfigMap* config = nullptr;
 
 	//fill in the info
 	void Setup(u32 bus, u32 port = 5, int playerNum = -1);
