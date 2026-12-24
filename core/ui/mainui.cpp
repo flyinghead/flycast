@@ -32,6 +32,8 @@
 #include "profiler/fc_profiler.h"
 #include "oslib/i18n.h"
 #include "gui_util.h"
+#include "network/ggpo.h"
+#include "util/frame_pacer.h"
 
 #include <chrono>
 #include <thread>
@@ -127,6 +129,7 @@ void mainui_loop(bool forceStart)
 		mainui_enabled = true;
 	mainui_init();
 	RenderType currentRenderer = config::RendererType;
+	FramePacer framePacer;
 
 	while (mainui_enabled)
 	{
@@ -134,11 +137,21 @@ void mainui_loop(bool forceStart)
 
 		if (mainui_rend_frame() && imguiDriver != nullptr)
 		{
+			if (FramePacer::shouldPace(gui_is_open(), config::VSync, config::LimitFPS,
+					settings.input.fastForwardMode, ggpo::active()))
+				framePacer.pace(rend_get_last_present_time(), rend_get_present_epoch());
+			else
+				framePacer.reset();
+
 			try {
 				imguiDriver->present();
 			} catch (const FlycastException& e) {
 				forceReinit = true;
 			}
+		}
+		else if (gui_is_open() || !emu.running())
+		{
+			framePacer.reset();
 		}
 		if (imguiDriver == nullptr)
 			forceReinit = true;
@@ -180,6 +193,7 @@ void mainui_loop(bool forceStart)
 			}
 			forceReinit = false;
 			currentRenderer = config::RendererType;
+			framePacer.reset();
 		}
 
 		fc_profiler::endThread(config::ProfilerFrameWarningTime);

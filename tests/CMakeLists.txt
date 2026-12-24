@@ -51,6 +51,7 @@ target_sources(${PROJECT_NAME} PRIVATE
         src/rend/opengl/GlOITShaderTest.cpp
         src/rend/vulkan/VkShaderTest.cpp
         src/rend/vulkan/VkOITShaderTest.cpp
+        src/util/FramePacerTest.cpp
         src/util/Md5SumTest.cpp
         src/util/PeriodicThreadTest.cpp
         src/util/TsQueueTest.cpp
