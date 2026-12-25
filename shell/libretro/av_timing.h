@@ -15,8 +15,8 @@
     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
  */
 #pragma once
-#include <atomic>
 #include <cmath>
+#include <mutex>
 
 namespace libretro
 {
@@ -27,11 +27,16 @@ struct AvTimingState
 	static constexpr double DEFAULT_PAL_FPS = 50.0;
 	static constexpr unsigned STABLE_FRAMES_REQUIRED = 2;
 
-	std::atomic<double> fpsSpg{0.0};
+	mutable std::mutex observedMutex;
+	double fpsObserved = 0.0;
+	bool palObserved = false;
+
+	// Main-thread confirmed timing state used by all AV updates
+	double fpsAccepted = 0.0;
+	bool palAccepted = false;
 	double fpsCurrent = 0.0;
 	double fpsPending = 0.0;
 	unsigned fpsPendingFrames = 0;
-	bool isPal = false;
 
 	static bool fpsEqual(double a, double b)
 	{
@@ -40,72 +45,89 @@ struct AvTimingState
 
 	void reset()
 	{
-		fpsSpg.store(0.0, std::memory_order_relaxed);
+		{
+			std::lock_guard<std::mutex> lock(observedMutex);
+			fpsObserved = 0.0;
+			palObserved = false;
+		}
+		fpsAccepted = 0.0;
+		palAccepted = false;
 		fpsCurrent = 0.0;
 		fpsPending = 0.0;
 		fpsPendingFrames = 0;
-		isPal = false;
 	}
 
 	void resetForSoftReset()
 	{
-		fpsSpg.store(0.0, std::memory_order_relaxed);
+		{
+			std::lock_guard<std::mutex> lock(observedMutex);
+			fpsObserved = 0.0;
+			palObserved = false;
+		}
 		fpsPending = 0.0;
 		fpsPendingFrames = 0;
-		isPal = false;
 	}
 
-	void setSpgFps(double fps)
+	// Called from the emulation thread whenever SPG timing or PAL mode changes.
+	void setSpgTiming(double fps, bool pal)
 	{
+		std::lock_guard<std::mutex> lock(observedMutex);
+		palObserved = pal;
 		if (fps >= 0.0 && fps < 100.0)
-			fpsSpg.store(fps, std::memory_order_relaxed);
+			fpsObserved = fps;
 	}
 
-	double effectiveBaseFps(bool pal) const
+	void loadObserved(double& outFps, bool& outPal) const
 	{
-		double spg = fpsSpg.load(std::memory_order_relaxed);
-		return (spg > 0.0) ? spg : (pal ? DEFAULT_PAL_FPS : DEFAULT_NTSC_FPS);
+		std::lock_guard<std::mutex> lock(observedMutex);
+		outFps = fpsObserved;
+		outPal = palObserved;
 	}
 
-	// Computes output/base FPS, updates fpsCurrent, and returns true if the
-	// frontend FPS changed.
-	bool applyTiming(bool pal, unsigned swapInterval, double& outFps, double& outBaseFps)
+	double acceptedBaseFps() const
+	{
+		return (fpsAccepted > 0.0) ? fpsAccepted : (palAccepted ? DEFAULT_PAL_FPS : DEFAULT_NTSC_FPS);
+	}
+
+	// Computes output/base FPS from the accepted stable timing, updates
+	// fpsCurrent, and returns true if the frontend FPS changed.
+	bool applyTiming(unsigned swapInterval, double& outFps, double& outBaseFps)
 	{
 		if (swapInterval == 0)
 			swapInterval = 1;
-		outBaseFps = effectiveBaseFps(pal);
+		outBaseFps = acceptedBaseFps();
 		outFps = outBaseFps / (double)swapInterval;
 
 		if (fpsEqual(outFps, fpsCurrent))
 			return false;
 
 		fpsCurrent = outFps;
-		fpsPending = 0.0;
-		fpsPendingFrames = 0;
 		return true;
 	}
 
-	// Called once per retro_run() on the main thread. Returns true once a new
-	// SPG refresh rate has remained stable across rendered frames (or when PAL
-	// mode flips without an explicit SPG rate).
-	bool shouldRefreshOnFrame(bool pal, unsigned swapInterval, bool firstRun, bool isDupe)
+	// Called once per retro_run() on the main thread. Promotes a new observed
+	// SPG refresh rate into fpsAccepted once it remains stable across rendered
+	// frames (or promotes a PAL fallback flip when no explicit SPG rate exists),
+	// returning true if an AV info refresh is needed.
+	bool shouldRefreshOnFrame(unsigned swapInterval, bool firstRun, bool isDupe)
 	{
 		if (firstRun)
 			return false;
 
-		bool palChanged = (isPal != pal);
-		if (palChanged)
-			isPal = pal;
-
 		if (swapInterval == 0)
 			swapInterval = 1;
 
-		double spg = fpsSpg.load(std::memory_order_relaxed);
+		double spg = 0.0;
+		bool pal = false;
+		loadObserved(spg, pal);
+
 		if (spg > 0.0)
 		{
 			double targetFps = spg / (double)swapInterval;
 			if (fpsEqual(targetFps, fpsCurrent))
 			{
+				fpsAccepted = spg;
+				palAccepted = pal;
 				fpsPending = 0.0;
 				fpsPendingFrames = 0;
 				return false;
@@ -123,14 +145,23 @@ struct AvTimingState
 				fpsPending = spg;
 				fpsPendingFrames = 1;
 			}
-			return fpsPendingFrames >= STABLE_FRAMES_REQUIRED;
+			if (fpsPendingFrames >= STABLE_FRAMES_REQUIRED)
+			{
+				fpsAccepted = spg;
+				palAccepted = pal;
+				fpsPending = 0.0;
+				fpsPendingFrames = 0;
+				return true;
+			}
+			return false;
 		}
 
 		fpsPending = 0.0;
 		fpsPendingFrames = 0;
-		if (palChanged)
+		if (fpsAccepted == 0.0 && palAccepted != pal)
 		{
-			double targetFps = (pal ? DEFAULT_PAL_FPS : DEFAULT_NTSC_FPS) / (double)swapInterval;
+			palAccepted = pal;
+			double targetFps = acceptedBaseFps() / (double)swapInterval;
 			return !fpsEqual(targetFps, fpsCurrent);
 		}
 		return false;

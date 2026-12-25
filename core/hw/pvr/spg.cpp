@@ -38,7 +38,7 @@ static u32 lightgun_hpos;
 static bool maple_int_pending;
 
 #ifdef LIBRETRO
-extern void retro_setfps(double fps);
+extern void retro_setfps(double fps, bool isPal);
 #endif
 
 double spg_getRefreshRate()
@@ -68,7 +68,7 @@ static void calculateSync(bool notifyHost)
 
 #ifdef LIBRETRO
 	if (notifyHost)
-		retro_setfps(spg_getRefreshRate());
+		retro_setfps(spg_getRefreshRate(), SPG_CONTROL.isPAL());
 #else
 	(void)notifyHost;
 #endif
@@ -289,7 +289,7 @@ void spg_Reset()
 {
 	calculateSync(false);
 #ifdef LIBRETRO
-	retro_setfps(0.0);
+	retro_setfps(0.0, SPG_CONTROL.isPAL());
 #endif
 
 	SH4FastEnough = false;
@@ -349,6 +349,6 @@ void spg_Deserialize(Deserializer& deser)
 		sh4_sched_deserialize(deser, render_end_schid);
 	}
 #ifdef LIBRETRO
-	retro_setfps(spg_getRefreshRate());
+	retro_setfps(spg_getRefreshRate(), SPG_CONTROL.isPAL());
 #endif
 }

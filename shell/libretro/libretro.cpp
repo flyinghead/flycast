@@ -746,7 +746,7 @@ bool setAVInfo(retro_system_av_info& avinfo)
 	double sample_rate = 44100.0;
 	double fps = 0.0;
 	double baseFps = 0.0;
-	bool changed = avTiming.applyTiming(SPG_CONTROL.isPAL(), libretro_vsync_swap_interval, fps, baseFps);
+	bool changed = avTiming.applyTiming(libretro_vsync_swap_interval, fps, baseFps);
 
 	setGameGeometry(avinfo.geometry);
 	avinfo.timing.sample_rate = sample_rate;
@@ -757,9 +757,9 @@ bool setAVInfo(retro_system_av_info& avinfo)
 	return changed;
 }
 
-void retro_setfps(double fps)
+void retro_setfps(double fps, bool isPal)
 {
-	avTiming.setSpgFps(fps);
+	avTiming.setSpgTiming(fps, isPal);
 }
 
 static bool retro_refresh_av_info()
@@ -1345,7 +1345,7 @@ void retro_run()
 		retro_led_interface();
 
 	// Update AV info when the emulated SPG refresh rate or PAL mode changes
-	if (avTiming.shouldRefreshOnFrame(SPG_CONTROL.isPAL(), libretro_vsync_swap_interval, first_run, is_dupe))
+	if (avTiming.shouldRefreshOnFrame(libretro_vsync_swap_interval, first_run, is_dupe))
 		retro_refresh_av_info();
 
 	video_cb(is_dupe ? 0 : RETRO_HW_FRAME_BUFFER_VALID, framebufferWidth, framebufferHeight, 0);

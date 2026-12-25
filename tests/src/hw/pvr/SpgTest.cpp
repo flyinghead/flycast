@@ -113,21 +113,21 @@ TEST(LibretroAvTimingTest, ReloadCycleLaunch1MatchesLaunch2For480pVga)
 	double fps = 0.0;
 	double baseFps = 0.0;
 
-	// Launch 1: spg_Init/spg_Reset clears fpsSpg to 0.0 so retro_get_system_av_info
-	// reports the clean NTSC/VGA default (59.945300 Hz = 59.95 Hz).
+	// Launch 1: spg_Init/spg_Reset clears observed SPG rate to 0.0 so
+	// retro_get_system_av_info reports the clean NTSC/VGA default (59.945300 Hz).
 	state.reset();
-	EXPECT_TRUE(state.applyTiming(false, 1, fps, baseFps));
+	EXPECT_TRUE(state.applyTiming(1, fps, baseFps));
 	EXPECT_NEAR(fps, 59.945300, 1e-6);
 
 	// Guest programs 480p VGA (59.945300 Hz). No AV info reinit should occur.
-	state.setSpgFps(200000000.0 / (6355.0 * 525.0));
-	EXPECT_FALSE(state.shouldRefreshOnFrame(false, 1, true, false));
-	EXPECT_FALSE(state.shouldRefreshOnFrame(false, 1, false, false));
-	EXPECT_FALSE(state.shouldRefreshOnFrame(false, 1, false, false));
+	state.setSpgTiming(200000000.0 / (6355.0 * 525.0), false);
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, true, false));
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, false, false));
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, false, false));
 
 	// Close content and relaunch: Launch 2 must report the exact same 59.95 Hz.
 	state.reset();
-	EXPECT_TRUE(state.applyTiming(false, 1, fps, baseFps));
+	EXPECT_TRUE(state.applyTiming(1, fps, baseFps));
 	EXPECT_NEAR(fps, 59.945300, 1e-6);
 }
 
@@ -139,12 +139,12 @@ TEST(LibretroAvTimingTest, StaleRateFromPreviousGameDoesNotLeakAcrossCloseConten
 
 	// Launch 1: game sets 240p (59.826628 Hz) or PAL (50.0 Hz).
 	state.reset();
-	ASSERT_TRUE(state.applyTiming(false, 1, fps, baseFps));
-	state.setSpgFps(200000000.0 / (12711.0 * 263.0));
-	EXPECT_FALSE(state.shouldRefreshOnFrame(false, 1, true, false));
-	EXPECT_FALSE(state.shouldRefreshOnFrame(false, 1, false, false));
-	EXPECT_TRUE(state.shouldRefreshOnFrame(false, 1, false, false));
-	EXPECT_TRUE(state.applyTiming(false, 1, fps, baseFps));
+	ASSERT_TRUE(state.applyTiming(1, fps, baseFps));
+	state.setSpgTiming(200000000.0 / (12711.0 * 263.0), false);
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, true, false));
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, false, false));
+	EXPECT_TRUE(state.shouldRefreshOnFrame(1, false, false));
+	EXPECT_TRUE(state.applyTiming(1, fps, baseFps));
 	EXPECT_NEAR(fps, 59.826628, 1e-5);
 
 	// Close content (retro_unload_game / retro_deinit / retro_init) resets state.
@@ -152,7 +152,7 @@ TEST(LibretroAvTimingTest, StaleRateFromPreviousGameDoesNotLeakAcrossCloseConten
 
 	// Launch 2: fresh game before guest SPG writes must start at 59.945300 Hz,
 	// not leak Launch 1's 59.826628 Hz.
-	EXPECT_TRUE(state.applyTiming(false, 1, fps, baseFps));
+	EXPECT_TRUE(state.applyTiming(1, fps, baseFps));
 	EXPECT_NEAR(fps, 59.945300, 1e-6);
 }
 
@@ -166,23 +166,23 @@ TEST(LibretroAvTimingTest, GuestSpgChangeDuringFirstRunPropagatesOnAllLaunches)
 	for (int launch = 0; launch < 3; launch++)
 	{
 		state.reset();
-		ASSERT_TRUE(state.applyTiming(false, 1, fps, baseFps));
+		ASSERT_TRUE(state.applyTiming(1, fps, baseFps));
 		EXPECT_NEAR(fps, 59.945300, 1e-6);
 
 		// Guest configures NAOMI 31 kHz during frame 1 while first_run == true.
-		state.setSpgFps(naomiFps);
-		EXPECT_FALSE(state.shouldRefreshOnFrame(false, 1, true, false));
+		state.setSpgTiming(naomiFps, false);
+		EXPECT_FALSE(state.shouldRefreshOnFrame(1, true, false));
 
 		// First non-dupe frame after first_run latches pending; second confirms.
-		EXPECT_FALSE(state.shouldRefreshOnFrame(false, 1, false, false));
+		EXPECT_FALSE(state.shouldRefreshOnFrame(1, false, false));
 		// Dupe frames in between must not reset or prematurely trigger stability.
-		EXPECT_FALSE(state.shouldRefreshOnFrame(false, 1, false, true));
-		EXPECT_TRUE(state.shouldRefreshOnFrame(false, 1, false, false));
+		EXPECT_FALSE(state.shouldRefreshOnFrame(1, false, true));
+		EXPECT_TRUE(state.shouldRefreshOnFrame(1, false, false));
 
-		EXPECT_TRUE(state.applyTiming(false, 1, fps, baseFps));
+		EXPECT_TRUE(state.applyTiming(1, fps, baseFps));
 		EXPECT_NEAR(fps, naomiFps, 1e-6);
 		// Subsequent frames with the same rate do not re-trigger.
-		EXPECT_FALSE(state.shouldRefreshOnFrame(false, 1, false, false));
+		EXPECT_FALSE(state.shouldRefreshOnFrame(1, false, false));
 	}
 }
 
@@ -193,17 +193,75 @@ TEST(LibretroAvTimingTest, TransientHalfRateWriteDoesNotTriggerSpuriousReinit)
 	double baseFps = 0.0;
 
 	state.reset();
-	ASSERT_TRUE(state.applyTiming(false, 1, fps, baseFps));
+	ASSERT_TRUE(state.applyTiming(1, fps, baseFps));
 
 	// Transient 29.97 Hz between SPG_LOAD and FB_R_CTRL.vclk_div write
-	state.setSpgFps(200000000.0 / (12711.0 * 525.0));
-	EXPECT_FALSE(state.shouldRefreshOnFrame(false, 1, false, false));
+	state.setSpgTiming(200000000.0 / (12711.0 * 525.0), false);
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, false, false));
 
 	// Guest finishes mode setup to 59.945300 Hz on the next frame
-	state.setSpgFps(200000000.0 / (6355.0 * 525.0));
-	EXPECT_FALSE(state.shouldRefreshOnFrame(false, 1, false, false));
-	EXPECT_FALSE(state.shouldRefreshOnFrame(false, 1, false, false));
+	state.setSpgTiming(200000000.0 / (6355.0 * 525.0), false);
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, false, false));
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, false, false));
 	EXPECT_NEAR(state.fpsCurrent, 59.945300, 1e-6);
+}
+
+TEST(LibretroAvTimingTest, TransientHalfRateCoincidingWithResizeOrSwapIntervalDoesNotLeak)
+{
+	libretro::AvTimingState state;
+	double fps = 0.0;
+	double baseFps = 0.0;
+	const double halfRateFps = 200000000.0 / (12711.0 * 525.0);
+
+	state.reset();
+	ASSERT_TRUE(state.applyTiming(1, fps, baseFps));
+	ASSERT_NEAR(fps, 59.945300, 1e-6);
+
+	// Emulation thread writes a 1-frame transient half-rate (29.97 Hz)
+	state.setSpgTiming(halfRateFps, false);
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, false, false));
+
+	// retro_resize_renderer() calls setAVInfo() / retro_refresh_av_info():
+	// must keep the accepted 59.945300 Hz and report no timing change so
+	// geometry can update immediately without publishing unconfirmed timing.
+	EXPECT_FALSE(state.applyTiming(1, fps, baseFps));
+	EXPECT_NEAR(fps, 59.945300, 1e-6);
+	EXPECT_NEAR(baseFps, 59.945300, 1e-6);
+
+	// audiostream.cpp automatic swap-interval change to 2 while the 1-frame
+	// transient write is still unconfirmed: must divide the accepted 59.945300 Hz,
+	// not halfRateFps / 2 (~14.985 Hz).
+	EXPECT_TRUE(state.applyTiming(2, fps, baseFps));
+	EXPECT_NEAR(baseFps, 59.945300, 1e-6);
+	EXPECT_NEAR(fps, 59.945300 / 2.0, 1e-6);
+
+	// Guest restores 59.945300 Hz on the next frame: no spurious refresh.
+	state.setSpgTiming(200000000.0 / (6355.0 * 525.0), false);
+	EXPECT_FALSE(state.shouldRefreshOnFrame(2, false, false));
+	EXPECT_NEAR(state.fpsCurrent, 59.945300 / 2.0, 1e-6);
+}
+
+TEST(LibretroAvTimingTest, ConcurrentObservedChangeAfterValidationPublishesValidatedRate)
+{
+	libretro::AvTimingState state;
+	double fps = 0.0;
+	double baseFps = 0.0;
+	const double rate240p = 200000000.0 / (12711.0 * 263.0);
+	const double transientRate = 200000000.0 / (12711.0 * 525.0);
+
+	state.reset();
+	ASSERT_TRUE(state.applyTiming(1, fps, baseFps));
+
+	// Stabilize 240p rate over 2 non-dupe frames
+	state.setSpgTiming(rate240p, false);
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, false, false));
+	EXPECT_TRUE(state.shouldRefreshOnFrame(1, false, false));
+
+	// Before retro_refresh_av_info() calls applyTiming(), emu thread writes a
+	// brand-new transient rate. applyTiming() must still publish the validated 240p rate.
+	state.setSpgTiming(transientRate, false);
+	EXPECT_TRUE(state.applyTiming(1, fps, baseFps));
+	EXPECT_NEAR(fps, rate240p, 1e-6);
 }
 
 TEST(LibretroAvTimingTest, SoftResetKeepsCurrentFpsAndUpdatesOnlyWhenNewModeDiffers)
@@ -213,42 +271,57 @@ TEST(LibretroAvTimingTest, SoftResetKeepsCurrentFpsAndUpdatesOnlyWhenNewModeDiff
 	double baseFps = 0.0;
 
 	state.reset();
-	ASSERT_TRUE(state.applyTiming(false, 1, fps, baseFps));
+	ASSERT_TRUE(state.applyTiming(1, fps, baseFps));
 
-	// Soft reset clears pending/SPG FPS but keeps fpsCurrent (59.945300 Hz).
+	// Soft reset clears pending/observed SPG timing but keeps fpsCurrent (59.945300 Hz).
 	state.resetForSoftReset();
 	EXPECT_NEAR(state.fpsCurrent, 59.945300, 1e-6);
 
 	// Rebooting into PAL 50 Hz updates cleanly.
-	state.setSpgFps(50.0);
-	EXPECT_FALSE(state.shouldRefreshOnFrame(true, 1, true, false));
-	EXPECT_FALSE(state.shouldRefreshOnFrame(true, 1, false, false));
-	EXPECT_TRUE(state.shouldRefreshOnFrame(true, 1, false, false));
-	EXPECT_TRUE(state.applyTiming(true, 1, fps, baseFps));
+	state.setSpgTiming(50.0, true);
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, true, false));
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, false, false));
+	EXPECT_TRUE(state.shouldRefreshOnFrame(1, false, false));
+	EXPECT_TRUE(state.applyTiming(1, fps, baseFps));
 	EXPECT_NEAR(fps, 50.0, 1e-6);
 
 	// Soft reset from PAL 50 Hz back into PAL 50 Hz causes no reinit.
 	state.resetForSoftReset();
-	state.setSpgFps(50.0);
-	EXPECT_FALSE(state.shouldRefreshOnFrame(true, 1, true, false));
-	EXPECT_FALSE(state.shouldRefreshOnFrame(true, 1, false, false));
-	EXPECT_FALSE(state.shouldRefreshOnFrame(true, 1, false, false));
+	state.setSpgTiming(50.0, true);
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, true, false));
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, false, false));
+	EXPECT_FALSE(state.shouldRefreshOnFrame(1, false, false));
 }
 
-TEST(LibretroAvTimingTest, InvalidSpgRatesAreRejectedAndZeroClears)
+TEST(LibretroAvTimingTest, InvalidSpgRatesAreRejectedAndPalFallbackIsPublished)
 {
 	libretro::AvTimingState state;
-	state.setSpgFps(59.826628);
-	EXPECT_NEAR(state.effectiveBaseFps(false), 59.826628, 1e-6);
+	double observedFps = 0.0;
+	bool observedPal = false;
 
-	state.setSpgFps(-1.0);
-	state.setSpgFps(100.0);
-	state.setSpgFps(120.0);
-	state.setSpgFps(std::numeric_limits<double>::quiet_NaN());
-	state.setSpgFps(std::numeric_limits<double>::infinity());
-	EXPECT_NEAR(state.effectiveBaseFps(false), 59.826628, 1e-6);
+	state.setSpgTiming(59.826628, false);
+	state.loadObserved(observedFps, observedPal);
+	EXPECT_NEAR(observedFps, 59.826628, 1e-6);
+	EXPECT_FALSE(observedPal);
 
-	state.setSpgFps(0.0);
-	EXPECT_NEAR(state.effectiveBaseFps(false), 59.945300, 1e-6);
-	EXPECT_NEAR(state.effectiveBaseFps(true), 50.0, 1e-6);
+	state.setSpgTiming(-1.0, false);
+	state.setSpgTiming(100.0, false);
+	state.setSpgTiming(120.0, false);
+	state.setSpgTiming(std::numeric_limits<double>::quiet_NaN(), false);
+	state.setSpgTiming(std::numeric_limits<double>::infinity(), false);
+	state.loadObserved(observedFps, observedPal);
+	EXPECT_NEAR(observedFps, 59.826628, 1e-6);
+
+	// Clearing to 0.0 with PAL=true publishes PAL fallback without reading live PVR registers
+	double fps = 0.0;
+	double baseFps = 0.0;
+	state.reset();
+	ASSERT_TRUE(state.applyTiming(1, fps, baseFps));
+	EXPECT_NEAR(fps, 59.945300, 1e-6);
+
+	state.setSpgTiming(0.0, true);
+	EXPECT_TRUE(state.shouldRefreshOnFrame(1, false, false));
+	EXPECT_TRUE(state.applyTiming(1, fps, baseFps));
+	EXPECT_NEAR(fps, 50.0, 1e-6);
+	EXPECT_NEAR(baseFps, 50.0, 1e-6);
 }
