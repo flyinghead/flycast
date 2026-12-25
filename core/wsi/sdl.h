@@ -28,6 +28,8 @@ class SDLGLGraphicsContext : public GLGraphicsContext
 public:
 	~SDLGLGraphicsContext();
 	void swap() override;
+	// The window may have moved to a monitor with a different refresh rate
+	void resize() override { gameSwapIntervalChanged = true; }
 	static void Create(void *window, void *display);
 
 private:
