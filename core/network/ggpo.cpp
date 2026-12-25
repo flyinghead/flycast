@@ -218,6 +218,10 @@ constexpr u32 BTN_TRIGGER_RIGHT	= 1u << 19;
 #pragma pack(push, 1)
 struct VerificationData
 {
+	// Keep protocol 2 for wire compatibility with older builds on games using
+	// standard buttons/triggers/keyboard/mouse; peers playing games that use
+	// extra arcade buttons (DC_BTN_9..DC_BTN_14) must both run a build with
+	// this encoding so those bits are not ignored.
 	const int protocol = 2;
 	u8 gameMD5[16] { };
 	u8 stateMD5[16] { };
@@ -753,6 +757,81 @@ void stopSession()
 	memwatch::reset();
 }
 
+void packInputs(const MapleInputState& state, void *buffer, size_t size,
+		int numAnalogAxes, bool hasAbsPointerPos, bool isKeyboardGame, bool isMouseGame)
+{
+	verify(size >= sizeof(Inputs));
+	Inputs inputs{};
+	u32 pressed = ~state.kcode;
+	inputs.kcode = pressed & BASE_KCODE_MASK;
+	if (state.halfAxes[PJTI_R] >= 0x4000)
+		inputs.kcode |= BTN_TRIGGER_RIGHT;
+	if (state.halfAxes[PJTI_L] >= 0x4000)
+		inputs.kcode |= BTN_TRIGGER_LEFT;
+	inputs.extra = (pressed >> 18) & 0xfff;
+	if (numAnalogAxes > 0)
+	{
+		inputs.u.analog.x = state.fullAxes[PJAI_X1] >> 8;
+		if (numAnalogAxes >= 2)
+			inputs.u.analog.y = state.fullAxes[PJAI_Y1] >> 8;
+	}
+	else if (hasAbsPointerPos)
+	{
+		inputs.u.absPos.x = state.absPos.x;
+		inputs.u.absPos.y = state.absPos.y;
+	}
+	else if (isKeyboardGame)
+	{
+		inputs.extra = (u32)state.keyboard.shift << 4;
+		memcpy(inputs.u.keys, state.keyboard.key, sizeof(inputs.u.keys));
+	}
+	else if (isMouseGame)
+	{
+		inputs.extra = (~state.mouseButtons) & 0xf;
+		inputs.u.relPos.x = state.relPos.x;
+		inputs.u.relPos.y = state.relPos.y;
+		inputs.u.relPos.wheel = state.relPos.wheel;
+	}
+	memcpy(buffer, &inputs, sizeof(inputs));
+}
+
+void unpackInputs(const void *buffer, size_t size, MapleInputState& state,
+		int numAnalogAxes, bool hasAbsPointerPos, bool isKeyboardGame, bool isMouseGame)
+{
+	verify(size >= sizeof(u32));
+	Inputs inputs{};
+	memcpy(&inputs, buffer, std::min(size, sizeof(inputs)));
+	u32 pressed = inputs.kcode & BASE_KCODE_MASK;
+	if (!isKeyboardGame && !isMouseGame)
+		pressed |= (u32)inputs.extra << 18;
+	state.kcode = ~pressed;
+	if (numAnalogAxes > 0)
+	{
+		state.fullAxes[PJAI_X1] = inputs.u.analog.x << 8;
+		if (numAnalogAxes >= 2)
+			state.fullAxes[PJAI_Y1] = inputs.u.analog.y << 8;
+	}
+	else if (hasAbsPointerPos)
+	{
+		state.absPos.x = inputs.u.absPos.x;
+		state.absPos.y = inputs.u.absPos.y;
+	}
+	else if (isKeyboardGame)
+	{
+		memcpy(state.keyboard.key, inputs.u.keys, sizeof(state.keyboard.key));
+		state.keyboard.shift = (inputs.extra >> 4) & 0xff;
+	}
+	else if (isMouseGame)
+	{
+		state.relPos.x = inputs.u.relPos.x;
+		state.relPos.y = inputs.u.relPos.y;
+		state.relPos.wheel = inputs.u.relPos.wheel;
+		state.mouseButtons = ~(inputs.extra & 0xf);
+	}
+	state.halfAxes[PJTI_R] = (inputs.kcode & BTN_TRIGGER_RIGHT) != 0 ? 0xffff : 0;
+	state.halfAxes[PJTI_L] = (inputs.kcode & BTN_TRIGGER_LEFT) != 0 ? 0xffff : 0;
+}
+
 void getInput(MapleInputState inputState[4])
 {
 	std::lock_guard<std::recursive_mutex> lock(ggpoMutex);
@@ -775,37 +854,8 @@ void getInput(MapleInputState inputState[4])
 
 	for (int player = 0; player < MAX_PLAYERS; player++)
 	{
-		MapleInputState& state = inputState[player];
-		const Inputs *inputs = (Inputs *)&inputData[player * inputSize];
-		u32 pressed = inputs->kcode & BASE_KCODE_MASK;
-		if (!keyboardGame && !mouseGame)
-			pressed |= (u32)inputs->extra << 18;
-		state.kcode = ~pressed;
-		if (analogAxes > 0)
-		{
-			state.fullAxes[PJAI_X1] = inputs->u.analog.x << 8;
-			if (analogAxes >= 2)
-				state.fullAxes[PJAI_Y1] = inputs->u.analog.y << 8;
-		}
-		else if (absPointerPos)
-		{
-			state.absPos.x = inputs->u.absPos.x;
-			state.absPos.y = inputs->u.absPos.y;
-		}
-		else if (keyboardGame)
-		{
-			memcpy(state.keyboard.key, inputs->u.keys, sizeof(state.keyboard.key));
-			state.keyboard.shift = (inputs->extra >> 4) & 0xff;
-		}
-		else if (mouseGame)
-		{
-			state.relPos.x = inputs->u.relPos.x;
-			state.relPos.y = inputs->u.relPos.y;
-			state.relPos.wheel = inputs->u.relPos.wheel;
-			state.mouseButtons = ~(inputs->extra & 0xf);
-		}
-		state.halfAxes[PJTI_R] = (inputs->kcode & BTN_TRIGGER_RIGHT) != 0 ? 0xffff : 0;
-		state.halfAxes[PJTI_L] = (inputs->kcode & BTN_TRIGGER_LEFT) != 0 ? 0xffff : 0;
+		unpackInputs(&inputData[player * inputSize], inputSize, inputState[player],
+				analogAxes, absPointerPos, keyboardGame, mouseGame);
 	}
 }
 
@@ -848,41 +898,39 @@ bool nextFrame()
 	do {
 		if (!config::ThreadedRendering)
 			os_UpdateInputState();
-		Inputs inputs{};
-		u32 pressed = ~kcode[0];
-		inputs.kcode = pressed & BASE_KCODE_MASK;
-		if (rt[0] >= 0x4000)
-			inputs.kcode |= BTN_TRIGGER_RIGHT;
-		if (lt[0] >= 0x4000)
-			inputs.kcode |= BTN_TRIGGER_LEFT;
-		inputs.extra = (pressed >> 18) & 0xfff;
+		MapleInputState localState;
+		localState.kcode = kcode[0];
+		localState.halfAxes[PJTI_R] = rt[0];
+		localState.halfAxes[PJTI_L] = lt[0];
 		if (analogAxes > 0)
 		{
-			inputs.u.analog.x = joyx[0] >> 8;
+			localState.fullAxes[PJAI_X1] = joyx[0];
 			if (analogAxes >= 2)
-				inputs.u.analog.y = joyy[0] >> 8;
+				localState.fullAxes[PJAI_Y1] = joyy[0];
 		}
 		else if (absPointerPos)
 		{
-			inputs.u.absPos.x = mo_x_abs[0];
-			inputs.u.absPos.y = mo_y_abs[0];
+			localState.absPos.x = mo_x_abs[0];
+			localState.absPos.y = mo_y_abs[0];
 		}
 		else if (keyboardGame)
 		{
-			inputs.extra = (u32)kb_shift[0] << 4;
-			memcpy(inputs.u.keys, kb_key[0], sizeof(kb_key[0]));
+			localState.keyboard.shift = kb_shift[0];
+			memcpy(localState.keyboard.key, kb_key[0], sizeof(localState.keyboard.key));
 		}
 		else if (mouseGame)
 		{
 			std::lock_guard<std::mutex> lock(relPosMutex);
-			inputs.extra = (~mo_buttons[0]) & 0xf;
-			inputs.u.relPos.x = std::round(mo_x_delta[0]);
-			inputs.u.relPos.y = std::round(mo_y_delta[0]);
-			inputs.u.relPos.wheel = std::round(mo_wheel_delta[0]);
-			mo_x_delta[0] -= inputs.u.relPos.x;
-			mo_y_delta[0] -= inputs.u.relPos.y;
-			mo_wheel_delta[0] -= inputs.u.relPos.wheel;
+			localState.mouseButtons = mo_buttons[0];
+			localState.relPos.x = std::round(mo_x_delta[0]);
+			localState.relPos.y = std::round(mo_y_delta[0]);
+			localState.relPos.wheel = std::round(mo_wheel_delta[0]);
+			mo_x_delta[0] -= localState.relPos.x;
+			mo_y_delta[0] -= localState.relPos.y;
+			mo_wheel_delta[0] -= localState.relPos.wheel;
 		}
+		Inputs inputs{};
+		packInputs(localState, &inputs, sizeof(inputs), analogAxes, absPointerPos, keyboardGame, mouseGame);
 		error = ggpo_add_local_input(ggpoSession, localPlayer, &inputs, inputSize);
 		if (error == GGPO_OK)
 			break;

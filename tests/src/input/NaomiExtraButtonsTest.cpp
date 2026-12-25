@@ -7,7 +7,9 @@
 #include "hw/naomi/naomi_roms.h"
 #include "input/gamepad_device.h"
 #include "input/mapping.h"
+#include "network/ggpo.h"
 
+#include <array>
 #include <cstring>
 
 namespace {
@@ -242,5 +244,91 @@ TEST_F(NaomiExtraButtonsTest, DrvsimExtraButtonsAndAlwaysOn)
 	readJvsDigitalInputs(*mie, p1, p2);
 	EXPECT_EQ(p1, 0u);
 	EXPECT_EQ(p2, static_cast<u16>(alwaysOnP2 | NAOMI_START_KEY));
+}
+#endif
+
+#ifdef USE_GGPO
+TEST(GgpoInputsTest, ExtraButtonsAndTriggersRoundTrip)
+{
+	MapleInputState in;
+	const u32 pressed = DC_BTN_A | DC_BTN_START | DC_BTN_INSERT_CARD
+		| DC_BTN_9 | DC_BTN_11 | DC_BTN_14;
+	in.kcode = ~pressed;
+	in.halfAxes[PJTI_L] = 0x8000;
+	in.halfAxes[PJTI_R] = 0xffff;
+	in.fullAxes[PJAI_X1] = 0x4200;
+	in.fullAxes[PJAI_Y1] = -0x3100;
+
+	std::array<u8, 10> wire{};
+	ggpo::packInputs(in, wire.data(), wire.size(), 2, false, false, false);
+
+	MapleInputState out;
+	ggpo::unpackInputs(wire.data(), 6, out, 2, false, false, false);
+
+	EXPECT_EQ(out.kcode, ~pressed);
+	EXPECT_EQ(out.halfAxes[PJTI_L], 0xffff);
+	EXPECT_EQ(out.halfAxes[PJTI_R], 0xffff);
+	EXPECT_EQ(out.fullAxes[PJAI_X1], 0x4200);
+	EXPECT_EQ(out.fullAxes[PJAI_Y1], -0x3100);
+
+	// Extra buttons without triggers must not assert triggers, and 4-byte non-analog packets work
+	MapleInputState extraOnly;
+	extraOnly.kcode = ~static_cast<u32>(DC_BTN_9 | DC_BTN_10 | DC_BTN_12 | DC_BTN_13);
+	wire.fill(0);
+	ggpo::packInputs(extraOnly, wire.data(), wire.size(), 0, false, false, false);
+
+	MapleInputState outExtra;
+	ggpo::unpackInputs(wire.data(), 4, outExtra, 0, false, false, false);
+	EXPECT_EQ(outExtra.kcode, extraOnly.kcode);
+	EXPECT_EQ(outExtra.halfAxes[PJTI_L], 0u);
+	EXPECT_EQ(outExtra.halfAxes[PJTI_R], 0u);
+}
+
+TEST(GgpoInputsTest, KeyboardModifiersAndMouseButtonsRoundTrip)
+{
+	// Keyboard mode: shift modifiers and keycodes survive without leaking into extra kcode bits
+	{
+		MapleInputState in;
+		in.kcode = ~static_cast<u32>(DC_BTN_A | DC_BTN_B);
+		in.halfAxes[PJTI_L] = 0x4000;
+		in.keyboard.shift = 0xA5;
+		const u8 keys[6] = { 0x04, 0x05, 0x1E, 0x28, 0x00, 0x00 };
+		memcpy(in.keyboard.key, keys, sizeof(keys));
+
+		std::array<u8, 10> wire{};
+		ggpo::packInputs(in, wire.data(), wire.size(), 0, false, true, false);
+
+		MapleInputState out;
+		ggpo::unpackInputs(wire.data(), wire.size(), out, 0, false, true, false);
+		EXPECT_EQ(out.kcode, ~static_cast<u32>(DC_BTN_A | DC_BTN_B));
+		EXPECT_EQ(out.halfAxes[PJTI_L], 0xffff);
+		EXPECT_EQ(out.halfAxes[PJTI_R], 0u);
+		EXPECT_EQ(out.keyboard.shift, 0xA5);
+		EXPECT_EQ(memcmp(out.keyboard.key, keys, sizeof(keys)), 0);
+	}
+
+	// Mouse mode: active-low mouseButtons (bits 0..3) and deltas survive without leaking into extra kcode bits
+	{
+		MapleInputState in;
+		in.kcode = ~static_cast<u32>(DC_BTN_START);
+		in.halfAxes[PJTI_R] = 0x4000;
+		in.mouseButtons = static_cast<u8>(~0x05);
+		in.relPos.x = -12;
+		in.relPos.y = 34;
+		in.relPos.wheel = -2;
+
+		std::array<u8, 10> wire{};
+		ggpo::packInputs(in, wire.data(), wire.size(), 0, false, false, true);
+
+		MapleInputState out;
+		ggpo::unpackInputs(wire.data(), wire.size(), out, 0, false, false, true);
+		EXPECT_EQ(out.kcode, ~static_cast<u32>(DC_BTN_START));
+		EXPECT_EQ(out.halfAxes[PJTI_L], 0u);
+		EXPECT_EQ(out.halfAxes[PJTI_R], 0xffff);
+		EXPECT_EQ(out.mouseButtons, static_cast<u8>(~0x05));
+		EXPECT_EQ(out.relPos.x, -12);
+		EXPECT_EQ(out.relPos.y, 34);
+		EXPECT_EQ(out.relPos.wheel, -2);
+	}
 }
 #endif
