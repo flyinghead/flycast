@@ -1493,7 +1493,7 @@ static void executeCommand(u8 *data, int size)
 						{
 							state.setLightModel(data);
 						}
-						else //if ((instance->id2 & 0x40000000) || (instance->id1 & 0xffffff00)) // FIXME what are these lights without id2|0x40000000? vf4
+						else
 						{
 							if (instance->pcw.parallelLight)
 							{
@@ -1529,7 +1529,7 @@ static void executeCommand(u8 *data, int size)
 						modelTSP = model->tsp;
 						DEBUG_LOG(PVR, "Model offset %x size %x pcw %08x tsp %08x", model->offset, model->size, model->pcw.full, model->tsp.full);
 					}
-					executeCommand<Active>(&RAM[model->offset & 0x1ffffff8], model->size);
+					executeCommand<Active>(&RAM[model->offset & (ELAN_RAM_MASK & ~7)], model->size);
 					cullingReversed = false;
 					openModifierVolume = false;
 					shadowedVolume = false;
@@ -1616,7 +1616,7 @@ static void executeCommand(u8 *data, int size)
 					else
 					{
 						DEBUG_LOG(PVR, "Link to %8x (%x)", link->offset, link->size);
-						executeCommand<Active>(&RAM[link->offset & ELAN_RAM_MASK], link->size);
+						executeCommand<Active>(&RAM[link->offset & (ELAN_RAM_MASK & ~7)], link->size);
 					}
 					size -= sizeof(Link);
 				}
