@@ -682,6 +682,17 @@ void sdlReceiveSlaveKeyboardEvent(u16 scancode, bool pressed)
 
 static float hdpiScaling = 1.f;
 
+static void setRefreshRate(int refreshRate)
+{
+	if (refreshRate < 60)
+		settings.display.refreshRate = 60.f;
+	else if (refreshRate % 10 == 9)
+		// Fix Windows reporting 59 Hz or 119 Hz
+		settings.display.refreshRate = refreshRate + 1;
+	else
+		settings.display.refreshRate = refreshRate;
+}
+
 bool sdl_update_display_metrics(SDL_Window *window, u32 windowFlags)
 {
 	float oldPointScale = settings.display.pointScale;
@@ -723,6 +734,9 @@ bool sdl_update_display_metrics(SDL_Window *window, u32 windowFlags)
 		float hdpi, vdpi;
 		if (SDL_GetDisplayDPI(displayIndex, nullptr, &hdpi, &vdpi) == 0)
 			settings.display.dpi = roundf(std::max(hdpi, vdpi));
+		SDL_DisplayMode mode;
+		if (SDL_GetDesktopDisplayMode(displayIndex, &mode) == 0)
+			setRefreshRate(mode.refresh_rate);
 	}
 	else {
 		WARN_LOG(RENDERER, "Cannot get the window display index: %s", SDL_GetError());
@@ -961,13 +975,7 @@ bool sdl_recreate_window(u32 flags)
 		if (SDL_GetDesktopDisplayMode(displayIndex, &mode) == 0)
 		{
 			NOTICE_LOG(RENDERER, "Monitor refresh rate: %d Hz (%d x %d)", mode.refresh_rate, mode.w, mode.h);
-			if (mode.refresh_rate < 60)
-				settings.display.refreshRate = 60.f;
-			else if (mode.refresh_rate % 10 == 9)
-				// Fix Windows reporting 59 Hz or 119 Hz
-				settings.display.refreshRate = mode.refresh_rate + 1;
-			else
-				settings.display.refreshRate = mode.refresh_rate;
+			setRefreshRate(mode.refresh_rate);
 			if (flags & SDL_WINDOW_FULLSCREEN)
 			{
 				settings.display.width = mode.w;
