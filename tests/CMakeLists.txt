@@ -24,6 +24,7 @@ target_sources(${PROJECT_NAME} PRIVATE
         src/SDLDisplayTest.cpp
         src/serialize_test.cpp
         src/AicaArmTest.cpp
+        src/Sh4DynarecTest.cpp
         src/Sh4InterpreterTest.cpp
         src/SorterTest.cpp
         src/MmuTest.cpp
