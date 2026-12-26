@@ -19,6 +19,7 @@
     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
 */
 #pragma once
+#include "poly_texture_key.h"
 #include "vulkan.h"
 #include "shaders.h"
 #include "texture.h"
@@ -31,6 +32,15 @@
 class BaseDescriptorSets
 {
 protected:
+	std::unordered_map<PolyTextureKey, vk::DescriptorSet, PolyTextureKeyHash> textureSets;
+	vk::DescriptorSet lastSet{};
+	void bindPolygon(vk::CommandBuffer cmd, vk::PipelineLayout layout, vk::DescriptorSet set)
+	{
+		if (!reuseDrawState() || set != lastSet)
+			cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, layout, 1, set, nullptr);
+		lastSet = set;
+	}
+
 	void init(SamplerManager* samplerManager) {
 		this->samplerManager = samplerManager;
 	}
@@ -63,6 +73,8 @@ public:
 			vk::DeviceSize uniformOffset, vk::DeviceSize lightOffset, bool punchThrough);
 	void bindPerPolyDescriptorSets(vk::CommandBuffer cmdBuffer, const ModifierVolumeParam& mvParam, int polyNumber, vk::Buffer buffer,
 			vk::DeviceSize uniformOffset);
+
+	void beginDrawList() { lastSet = vk::DescriptorSet{}; }
 
 	void bindPerFrameDescriptorSets(vk::CommandBuffer cmdBuffer) {
 		cmdBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, pipelineLayout, 0, perFrameDescSet, nullptr);

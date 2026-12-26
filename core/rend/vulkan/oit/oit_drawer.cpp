@@ -23,6 +23,7 @@
 #include "rend/sorter.h"
 
 #include <algorithm>
+#include <cstring>
 #include <memory>
 
 void OITDrawer::DrawPoly(const vk::CommandBuffer& cmdBuffer, u32 listType, bool autosort, Pass pass,
@@ -83,7 +84,12 @@ void OITDrawer::DrawPoly(const vk::CommandBuffer& cmdBuffer, u32 listType, bool 
 		pushConstants.ignore_tex_alpha0 = poly.tsp.IgnoreTexA;
 		pushConstants.ignore_tex_alpha1 = poly.tsp1.IgnoreTexA;
 	}
-	cmdBuffer.pushConstants<OITDescriptorSets::PushConstants>(pipelineManager->GetPipelineLayout(), vk::ShaderStageFlagBits::eFragment, 0, pushConstants);
+	if (!reuseDrawState() || !havePush || std::memcmp(&pushConstants, &lastPush, sizeof(lastPush)) != 0)
+	{
+		cmdBuffer.pushConstants<OITDescriptorSets::PushConstants>(pipelineManager->GetPipelineLayout(), vk::ShaderStageFlagBits::eFragment, 0, pushConstants);
+		lastPush = pushConstants;
+		havePush = true;
+	}
 	if (!poly.isNaomi2())
 	{
 		OITDescriptorSets::VtxPushConstants vtxPushConstants {};
@@ -91,8 +97,13 @@ void OITDrawer::DrawPoly(const vk::CommandBuffer& cmdBuffer, u32 listType, bool 
 			u32 firstVertexIdx = rendContext->idx[rendContext->global_param_tr[0].first];
 			vtxPushConstants.polyNumber = (int)((&poly - &rendContext->global_param_tr[0]) << 17) - firstVertexIdx;
 		};
-		cmdBuffer.pushConstants<OITDescriptorSets::VtxPushConstants>(pipelineManager->GetPipelineLayout(), vk::ShaderStageFlagBits::eVertex,
+		if (!reuseDrawState() || !havePoly || vtxPushConstants.polyNumber != lastPoly)
+		{
+			cmdBuffer.pushConstants<OITDescriptorSets::VtxPushConstants>(pipelineManager->GetPipelineLayout(), vk::ShaderStageFlagBits::eVertex,
 				sizeof(OITDescriptorSets::PushConstants), vtxPushConstants);
+			lastPoly = vtxPushConstants.polyNumber;
+			havePoly = true;
+		}
 	}
 
 	if (poly.pcw.Texture == 1 || poly.isNaomi2())
@@ -122,7 +133,11 @@ void OITDrawer::DrawPoly(const vk::CommandBuffer& cmdBuffer, u32 listType, bool 
 	}
 
 	vk::Pipeline pipeline = pipelineManager->GetPipeline(listType, autosort, poly, pass, gpuPalette);
-	cmdBuffer.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline);
+	if (!reuseDrawState() || pipeline != lastPipeline)
+	{
+		cmdBuffer.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline);
+		lastPipeline = pipeline;
+	}
 
 	cmdBuffer.drawIndexed(count, 1, first, 0, 0);
 }
@@ -135,6 +150,9 @@ void OITDrawer::DrawList(const vk::CommandBuffer& cmdBuffer, u32 listType, bool 
 
 	static const float scopeColor[4] = { 0.50f, 0.25f, 0.50f, 1.0f };
 	CommandBufferDebugScope _(cmdBuffer, "DrawList(OIT)", scopeColor);
+	descriptorSets.beginDrawList();
+	lastPipeline = vk::Pipeline{};
+	havePush = havePoly = false;
 
 	const PolyParam *pp_end = polys.data() + last;
 	for (const PolyParam *pp = &polys[first]; pp != pp_end; pp++)
