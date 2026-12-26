@@ -4,6 +4,7 @@
 #include "hw/pvr/pvr_mem.h"
 #include "hw/pvr/ta_ctx.h"
 #include "rend/TexCache.h"
+#include "rend/yuv_region.h"
 
 #include <algorithm>
 #include <cstring>
@@ -154,4 +155,61 @@ TEST_F(FramebufferWriteTest, Mode0888MatchesReference)
 TEST_F(FramebufferWriteTest, Mode8888MatchesReference)
 {
 	sweep(6);
+}
+
+TEST(YuvUploadTest, BorrowedStagingPreservesPitch)
+{
+	u8 input[32 * 2];
+	for (u32 i = 0; i < sizeof(input); i++)
+		input[i] = (u8)(i * 43);
+	const auto convert = opengl::pvrTexInfo[PixelYUV].PL32;
+	ASSERT_NE(nullptr, convert);
+	PixelBuffer<u32> reference;
+	reference.init(16, 2);
+	convert(&reference, input, 16, 2);
+	u32 mapped[64]{};
+	{
+		PixelBuffer<u32> view(mapped, 32);
+		convert(&view, input, 16, 2);
+	}
+	for (u32 y = 0; y < 2; ++y)
+		for (u32 x = 0; x < 32; ++x)
+			EXPECT_EQ(x < 16 ? *reference.data(x, y) : 0u, mapped[y * 32 + x]);
+}
+
+TEST(YuvUploadTest, CompareAndConvertChangedRows)
+{
+	constexpr u32 width = 16, height = 8, pitch = width * 2;
+	u8 old[height * pitch]{};
+	u8 next[height * pitch]{};
+	const auto convert = opengl::pvrTexInfo[PixelYUV].PL32;
+	ASSERT_NE(nullptr, convert);
+	EXPECT_EQ(height, changedYuvRows(nullptr, next, pitch, height).count);
+	for (u32 mask = 0; mask < (1u << height); ++mask)
+	{
+		u32 first = height, end = 0;
+		std::memset(next, 0, sizeof(next));
+		for (u32 y = 0; y < height; ++y)
+			if (mask & (1u << y))
+			{
+				next[(y + 1) * pitch - 1] = 123;
+				if (first == height)
+					first = y;
+				end = y + 1;
+			}
+		const auto span = changedYuvRows(old, next, pitch, height);
+		ASSERT_EQ(first, span.first);
+		ASSERT_EQ(mask ? end - first : 0u, span.count);
+		u32 partial[width * height], expected[width * height];
+		PixelBuffer<u32> dest(partial, width);
+		PixelBuffer<u32> full(expected, width);
+		convert(&dest, old, width, height);
+		convert(&full, next, width, height);
+		if (span.count)
+		{
+			PixelBuffer<u32> changed(partial + width * span.first, width);
+			convert(&changed, next + pitch * span.first, width, span.count);
+		}
+		EXPECT_EQ(0, std::memcmp(expected, partial, sizeof(partial))) << mask;
+	}
 }
