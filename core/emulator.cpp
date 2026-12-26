@@ -797,6 +797,7 @@ void Emulator::unloadGame()
 		if (state == Loaded && config::AutoSaveState && !settings.content.path.empty()
 				&& !settings.naomi.multiboard && !config::GGPOEnable && !naomiNetworkSupported())
 			gui_saveState(false);
+		dc_waitForSave();
 #endif
 		NetworkHandshake::term();
 
