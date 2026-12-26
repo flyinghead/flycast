@@ -25,7 +25,7 @@
 
 #include <map>
 
-enum class Pass { Depth, Color, OIT };
+enum class Pass { Depth, Color, OIT, ColorDepth };
 
 class OITShaderManager
 {
@@ -169,4 +169,3 @@ private:
 	vk::UniqueShaderModule clearShader;
 	int maxLayers = 0;
 };
-

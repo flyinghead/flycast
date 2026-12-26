@@ -155,8 +155,9 @@ static const char OITFragmentShaderTop[] = R"(
 #define PASS_DEPTH 0
 #define PASS_COLOR 1
 #define PASS_OIT 2
+#define PASS_COLOR_DEPTH 3
 
-#if PASS == PASS_DEPTH || PASS == PASS_COLOR
+#if PASS == PASS_DEPTH || PASS == PASS_COLOR || PASS == PASS_COLOR_DEPTH
 layout (location = 0) out vec4 FragColor;
 #define gl_FragColor FragColor
 #endif
@@ -369,7 +370,7 @@ void main()
 
 	//color.rgb = vec3(vtx_uv.z * uniformBuffer.sp_FOG_DENSITY / 128.0);
 	
-	#if PASS == PASS_COLOR 
+	#if PASS == PASS_COLOR || PASS == PASS_COLOR_DEPTH
 		FragColor = color;
 	#elif PASS == PASS_OIT
 		ivec2 coords = ivec2(gl_FragCoord.xy);
