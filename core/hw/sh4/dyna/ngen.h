@@ -91,6 +91,9 @@ public:
 	virtual void reset() {}
 	// Release all resources.
 	virtual void term() {}
+	// Returns the address to jump to when the running main loop doesn't suit the current MMU mode anymore, or null.
+	// New blocks must not be compiled and run until the main loop has been left and generated again.
+	virtual DynarecCodeEntryPtr leaveMainLoop() { return nullptr; }
 	// Run the code.
 	// cntx points right after the Sh4RCB struct, which corresponds to the start of the 512 MB virtual address space
 	// (if available).
