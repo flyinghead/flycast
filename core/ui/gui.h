@@ -54,6 +54,8 @@ void gui_cycleSaveStateSlot(int step);
 void gui_togglePause();
 std::string gui_getCurGameBoxartUrl();
 void gui_takeScreenshot();
+// Writes the last frame to path as a PNG. UI thread only.
+bool gui_saveScreenshot(const std::string& path);
 void gui_runOnUiThread(std::function<void()> function);
 
 enum class GuiState {

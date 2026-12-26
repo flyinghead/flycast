@@ -32,6 +32,7 @@
 #include "hw/maple/maple_if.h"
 #include "stdclass.h"
 #include "imgui.h"
+#include "audio/audiostream.h"
 
 namespace lua
 {
@@ -460,6 +461,19 @@ static void runStopped(std::function<void()> func)
 	});
 }
 
+static int startAudioCapture(lua_State *L)
+{
+	const char *path = luaL_checkstring(L, 1);
+	std::string error;
+	if (StartAudioCapture(path, error)) {
+		lua_pushboolean(L, 1);
+		return 1;
+	}
+	lua_pushboolean(L, 0);
+	lua_pushstring(L, error.c_str());
+	return 2;
+}
+
 static void luaRegister(lua_State *L)
 {
 	getGlobalNamespace(L)
@@ -506,6 +520,14 @@ static void luaRegister(lua_State *L)
 					runOnUiThread(dc_exit);
 				}))
 				.addFunction("displayNotification", os_notify)
+				.addFunction("screenshot", std::function<void(const std::string&)>([](const std::string& path) {
+					runOnUiThread([path]() {
+						if (!gui_saveScreenshot(path))
+							WARN_LOG(COMMON, "Lua: screenshot %s failed", path.c_str());
+					});
+				}))
+				.addFunction("startAudioCapture", startAudioCapture)
+				.addFunction("stopAudioCapture", StopAudioCapture)
 			.endNamespace()
 
 	  		.beginNamespace("config")

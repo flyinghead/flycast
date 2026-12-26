@@ -1,6 +1,9 @@
 #include "audiostream.h"
 #include "cfg/option.h"
 #include "emulator.h"
+#include <cstring>
+#include <mutex>
+#include <nowide/cstdio.hpp>
 
 static void registerForEvents();
 
@@ -14,6 +17,84 @@ std::vector<AudioBackend *> *AudioBackend::backends;
 
 static bool audio_recording_started;
 static bool eight_khz;
+
+static std::mutex captureMutex;
+static FILE *captureFile;
+static u64 captureDataBytes;
+static SoundFrame captureBuffer[SAMPLE_COUNT];
+static u32 captureWritePtr;
+
+static void writeLe16(u8 *dst, u16 v)
+{
+	dst[0] = (u8)(v & 0xff);
+	dst[1] = (u8)((v >> 8) & 0xff);
+}
+
+static void writeLe32(u8 *dst, u32 v)
+{
+	dst[0] = (u8)(v & 0xff);
+	dst[1] = (u8)((v >> 8) & 0xff);
+	dst[2] = (u8)((v >> 16) & 0xff);
+	dst[3] = (u8)((v >> 24) & 0xff);
+}
+
+static void writeWavHeader(FILE *f, u32 dataBytes)
+{
+	u8 hdr[44];
+	std::memcpy(hdr + 0, "RIFF", 4);
+	writeLe32(hdr + 4, 36 + dataBytes);
+	std::memcpy(hdr + 8, "WAVE", 4);
+	std::memcpy(hdr + 12, "fmt ", 4);
+	writeLe32(hdr + 16, 16);        // PCM chunk size
+	writeLe16(hdr + 20, 1);         // PCM format
+	writeLe16(hdr + 22, 2);         // stereo
+	writeLe32(hdr + 24, 44100);     // Dreamcast AICA native rate
+	writeLe32(hdr + 28, 44100 * 4); // byte rate
+	writeLe16(hdr + 32, 4);         // block align
+	writeLe16(hdr + 34, 16);        // bits per sample
+	std::memcpy(hdr + 36, "data", 4);
+	writeLe32(hdr + 40, dataBytes);
+	std::fseek(f, 0, SEEK_SET);
+	std::fwrite(hdr, sizeof(hdr), 1, f);
+}
+
+static void flushCaptureLocked()
+{
+	if (captureFile != nullptr && captureWritePtr > 0) {
+		size_t bytes = (size_t)captureWritePtr * sizeof(SoundFrame);
+		if (std::fwrite(captureBuffer, 1, bytes, captureFile) == bytes)
+			captureDataBytes += bytes;
+		captureWritePtr = 0;
+	}
+}
+
+bool StartAudioCapture(const std::string& path, std::string& error)
+{
+	StopAudioCapture();
+	FILE *f = nowide::fopen(path.c_str(), "wb");
+	if (f == nullptr) {
+		error = "Failed to open audio capture file: " + path;
+		return false;
+	}
+	writeWavHeader(f, 0);
+	std::lock_guard<std::mutex> lock(captureMutex);
+	captureFile = f;
+	captureDataBytes = 0;
+	captureWritePtr = 0;
+	return true;
+}
+
+void StopAudioCapture()
+{
+	std::lock_guard<std::mutex> lock(captureMutex);
+	if (captureFile == nullptr)
+		return;
+	flushCaptureLocked();
+	u32 dataBytes = captureDataBytes > 0xffffffffULL ? 0xffffffffU : (u32)captureDataBytes;
+	writeWavHeader(captureFile, dataBytes);
+	std::fclose(captureFile);
+	captureFile = nullptr;
+}
 
 AudioBackend *AudioBackend::getBackend(const std::string& slug)
 {
@@ -50,6 +131,16 @@ AudioBackend *AudioBackend::getBackend(const std::string& slug)
 
 void WriteSample(s16 r, s16 l)
 {
+	{
+		std::lock_guard<std::mutex> lock(captureMutex);
+		if (captureFile != nullptr) {
+			captureBuffer[captureWritePtr].l = l;
+			captureBuffer[captureWritePtr].r = r;
+			if (++captureWritePtr == SAMPLE_COUNT)
+				flushCaptureLocked();
+		}
+	}
+
 	Buffer[writePtr].r = r * config::AudioVolume.dbPower();
 	Buffer[writePtr].l = l * config::AudioVolume.dbPower();
 
@@ -154,6 +245,7 @@ static void registerForEvents()
 		writePtr = 0;
 	};
 	EventManager::listen(Event::Terminate, callback);
+	EventManager::listen(Event::Terminate, [](Event, void *) { StopAudioCapture(); });
 	EventManager::listen(Event::LoadState, callback);
 }
 
