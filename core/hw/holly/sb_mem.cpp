@@ -7,6 +7,7 @@
 #include "sb_mem.h"
 #include "sb.h"
 #include "hw/aica/aica_if.h"
+#include "hw/aica/aica_thread.h"
 #include "hw/flashrom/nvmem.h"
 #include "hw/gdrom/gdrom_if.h"
 #include "hw/modem/modem.h"
@@ -124,7 +125,10 @@ T DYNACALL ReadMem_area0(u32 paddr)
 	case 6:
 	case 7:
 		// AICA ram
+	{
+		aica::thread::Sync sync;
 		return ReadMemArr<T>(&aica::aica_ram[0], addr & ARAM_MASK);
+	}
 
 	default:
 		// G2 Ext area
@@ -242,8 +246,11 @@ void DYNACALL WriteMem_area0(u32 paddr, T data)
 	case 6:
 	case 7:
 		// AICA ram
+	{
+		aica::thread::Sync sync;
 		WriteMemArr(&aica::aica_ram[0], addr & ARAM_MASK, data);
 		return;
+	}
 
 	default:
 		// G2 Ext area

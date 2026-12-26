@@ -1,5 +1,6 @@
 #include "addrspace.h"
 #include "hw/aica/aica_if.h"
+#include "hw/aica/aica_thread.h"
 #include "hw/pvr/pvr_mem.h"
 #include "hw/pvr/elan.h"
 #include "hw/sh4/dyna/blockmanager.h"
@@ -438,7 +439,7 @@ void initMappings()
 		// Map the different parts of the memory file into the new memory range we got.
 		const virtmem::Mapping mem_mappings[] = {
 			{0x00000000, 0x00800000,                               0,         0, false},  // Area 0 -> unused
-			{0x00800000, 0x01000000,           MAP_ARAM_START_OFFSET, ARAM_SIZE, false},  // Aica
+			{0x00800000, 0x01000000,           MAP_ARAM_START_OFFSET, aica::thread::requested() ? 0u : ARAM_SIZE, false},  // Aica
 			{0x01000000, 0x04000000,                               0,         0, false},  // More unused
 			{0x04000000, 0x05000000,           MAP_VRAM_START_OFFSET, VRAM_SIZE,  true},  // Area 1 (vram, 16MB, wrapped on DC as 2x8MB)
 			{0x05000000, 0x06000000,                               0,         0, false},  // 32 bit path (unused)

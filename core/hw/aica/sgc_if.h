@@ -4,6 +4,7 @@
 namespace aica::sgc
 {
 
+u32 samplesLeft();
 void AICA_Sample();
 
 void WriteChannelReg(u32 channel, u32 reg, int size);

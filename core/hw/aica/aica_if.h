@@ -17,6 +17,7 @@ template<typename T> void writeAicaReg(u32 addr, T data);
 
 void init();
 void reset();
+void refreshWorkerInterrupt();
 void term();
 void timeStep();
 void serialize(Serializer& ser);

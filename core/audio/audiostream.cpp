@@ -1,4 +1,5 @@
 #include "audiostream.h"
+#include "hw/aica/aica_thread.h"
 #include "cfg/option.h"
 #include "emulator.h"
 
@@ -108,6 +109,11 @@ void TermAudio()
 {
 	if (currentBackend == nullptr)
 		return;
+
+	// SH4 has stopped, but AICA can still be delivering the last samples.
+	// Drain them before pausing the backend: a producer waiting for space
+	// cannot finish once the audio callback has been removed.
+	aica::thread::Sync drain;
 
 	// Save recording state before stopping
 	bool rec_started = audio_recording_started;

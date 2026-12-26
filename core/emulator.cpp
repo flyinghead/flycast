@@ -21,6 +21,7 @@
 #include "stdclass.h"
 #include "cfg/option.h"
 #include "hw/aica/aica_if.h"
+#include "hw/aica/aica_thread.h"
 #include "imgread/common.h"
 #include "imgread/isofs.h"
 #include "hw/naomi/naomi_cart.h"
@@ -948,6 +949,7 @@ void Emulator::stepRange(u32 from, u32 to)
 
 void Emulator::loadstate(Deserializer& deser)
 {
+	aica::thread::Sync sync;
 	if (config::customTexturePreloadMode() == config::CustomTexturePreloadMode::Off)
 		custom_texture.refresh();
 #if FEAT_AREC == DYNAREC_JIT
