@@ -31,6 +31,7 @@
 #include "imgui_driver.h"
 #include "profiler/fc_profiler.h"
 #include "oslib/i18n.h"
+#include "gui_util.h"
 
 #include <chrono>
 #include <thread>
@@ -38,6 +39,7 @@
 static bool mainui_enabled;
 u32 MainFrameCount;
 static bool forceReinit;
+extern DeferredRunner uiRunner;
 
 // Graphics API used by a renderer type. Switching between renderers of the same API
 // doesn't require the graphics context to be recreated.
@@ -60,6 +62,7 @@ bool mainui_rend_frame()
 
 	os_DoEvents();
 	os_UpdateInputState();
+	uiRunner.execTasks();
 #ifdef USE_SDL
 	// Not when quitting: the load would race with shutdown
 	if (mainui_enabled)

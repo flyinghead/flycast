@@ -228,7 +228,10 @@ void DX11Renderer::createDepthTexAndView(ComPtr<ID3D11Texture2D>& texture, ComPt
 	desc.BindFlags = D3D11_BIND_DEPTH_STENCIL | bindFlags;
 	HRESULT hr = device->CreateTexture2D(&desc, nullptr, &texture.get());
 	if (FAILED(hr))
-		WARN_LOG(RENDERER, "Depth/stencil creation failed");
+	{
+		WARN_LOG(RENDERER, "Depth/stencil creation failed (%dx%d, HRESULT 0x%08x)", width, height, static_cast<unsigned>(hr));
+		return;
+	}
 
 	// Create the depth stencil view
 	D3D11_DEPTH_STENCIL_VIEW_DESC viewDesc{};
@@ -236,7 +239,7 @@ void DX11Renderer::createDepthTexAndView(ComPtr<ID3D11Texture2D>& texture, ComPt
 	viewDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
 	hr = device->CreateDepthStencilView(texture, &viewDesc, &view.get());
 	if (FAILED(hr))
-		WARN_LOG(RENDERER, "Depth/stencil view creation failed");
+		WARN_LOG(RENDERER, "Depth/stencil view creation failed (%dx%d, HRESULT 0x%08x)", width, height, static_cast<unsigned>(hr));
 }
 
 void DX11Renderer::createTexAndRenderTarget(ComPtr<ID3D11Texture2D>& texture, ComPtr<ID3D11RenderTargetView>& renderTarget, int width, int height)
@@ -256,14 +259,14 @@ void DX11Renderer::createTexAndRenderTarget(ComPtr<ID3D11Texture2D>& texture, Co
 	HRESULT hr = device->CreateTexture2D(&desc, nullptr, &texture.get());
 	if (FAILED(hr))
 	{
-		WARN_LOG(RENDERER, "Framebuffer texture creation failed");
+		WARN_LOG(RENDERER, "Framebuffer texture creation failed (%dx%d, HRESULT 0x%08x)", width, height, static_cast<unsigned>(hr));
 		return;
 	}
 
 	hr = device->CreateRenderTargetView(texture, nullptr, &renderTarget.get());
 	if (FAILED(hr))
 	{
-		WARN_LOG(RENDERER, "Framebuffer render target creation failed");
+		WARN_LOG(RENDERER, "Framebuffer render target creation failed (%dx%d, HRESULT 0x%08x)", width, height, static_cast<unsigned>(hr));
 		return;
 	}
 	FLOAT black[4] = { 0.f, 0.f, 0.f, 0.f };
@@ -373,14 +376,23 @@ void DX11Renderer::resetContextState()
 	deviceContext->SOSetTargets(0, nullptr, nullptr);
 }
 
-void DX11Renderer::configVertexShader()
+bool DX11Renderer::configVertexShader()
 {
+	if (rendContext->isRTT && (rendContext->framebufferWidth == 0 || rendContext->framebufferHeight == 0))
+	{
+		WARN_LOG(RENDERER, "Skipping invalid RTT %ux%u (vscale=%u, hscale=%u)",
+				rendContext->framebufferWidth, rendContext->framebufferHeight,
+				(unsigned)rendContext->scaler_ctl.vscalefactor, (unsigned)rendContext->scaler_ctl.hscale);
+		return false;
+	}
+
 	matrices.CalcMatrices(rendContext, rendContext->framebufferWidth, rendContext->framebufferHeight);
 	setBaseScissor();
 
 	if (rendContext->isRTT)
 	{
-		prepareRttRenderTarget(rendContext->fb_W_SOF1 & VRAM_MASK);
+		if (!prepareRttRenderTarget(rendContext->fb_W_SOF1 & VRAM_MASK))
+			return false;
 	}
 	else
 	{
@@ -406,6 +418,7 @@ void DX11Renderer::configVertexShader()
 	memcpy(mappedSubres.pData, &constant, sizeof(constant));
 	deviceContext->Unmap(vtxConstants, 0);
 	deviceContext->VSSetConstantBuffers(0, 1, &vtxConstants.get());
+	return true;
 }
 
 void DX11Renderer::uploadGeometryBuffers()
@@ -510,7 +523,8 @@ bool DX11Renderer::Render()
 			deviceContext->ClearRenderTargetView(fbRenderTarget, colors);
 		}
 	}
-	configVertexShader();
+	if (!configVertexShader())
+		return false;
 
 	deviceContext->IASetInputLayout(mainInputLayout);
 
@@ -1117,7 +1131,7 @@ void DX11Renderer::setBaseScissor()
 	deviceContext->RSSetScissorRects(1, &scissorRect);
 }
 
-void DX11Renderer::prepareRttRenderTarget(u32 texAddress)
+bool DX11Renderer::prepareRttRenderTarget(u32 texAddress)
 {
 	u32 fbw = rendContext->framebufferWidth;
 	u32 fbh = rendContext->framebufferHeight;
@@ -1125,7 +1139,11 @@ void DX11Renderer::prepareRttRenderTarget(u32 texAddress)
 			rendContext->fb_W_CTRL.fb_packmode, rendContext->fb_W_LINESTRIDE * 8, fbw, fbh, texAddress);
 
 	createTexAndRenderTarget(rttTexture, rttRenderTarget, fbw, fbh);
+	if (!rttTexture || !rttRenderTarget)
+		return false;
 	createDepthTexAndView(rttDepthTex, rttDepthTexView, fbw, fbh);
+	if (!rttDepthTex || !rttDepthTexView)
+		return false;
 	deviceContext->ClearDepthStencilView(rttDepthTexView, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 0.f, 0);
 	deviceContext->OMSetRenderTargets(1, &rttRenderTarget.get(), rttDepthTexView);
 
@@ -1136,6 +1154,7 @@ void DX11Renderer::prepareRttRenderTarget(u32 texAddress)
 	vp.MaxDepth = 1.f;
 	deviceContext->RSSetViewports(1, &vp);
 	setRTTSize(fbw, fbh);
+	return true;
 }
 
 void DX11Renderer::readRttRenderTarget(u32 texAddress)

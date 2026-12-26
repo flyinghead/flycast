@@ -98,7 +98,7 @@ protected:
 	bool ensureBufferSize(ComPtr<ID3D11Buffer>& buffer, D3D11_BIND_FLAG bind, u32& currentSize, u32 minSize);
 	void createDepthTexAndView(ComPtr<ID3D11Texture2D>& texture, ComPtr<ID3D11DepthStencilView>& view, int width, int height, DXGI_FORMAT format = DXGI_FORMAT_D24_UNORM_S8_UINT, UINT bindFlags = 0);
 	void createTexAndRenderTarget(ComPtr<ID3D11Texture2D>& texture, ComPtr<ID3D11RenderTargetView>& renderTarget, int width, int height);
-	void configVertexShader();
+	bool configVertexShader();
 	void uploadGeometryBuffers();
 	void setupPixelShaderConstants();
 	void updateFogTexture();
@@ -149,7 +149,7 @@ protected:
 	bool renderingToSecAccum = false;
 
 private:
-	void prepareRttRenderTarget(u32 texAddress);
+	bool prepareRttRenderTarget(u32 texAddress);
 	void setBaseScissor();
 	void drawStrips();
 	template <u32 Type, bool SortingEnabled>

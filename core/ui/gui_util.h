@@ -342,3 +342,29 @@ struct TextFilter : public ImGuiTextFilter
 {
 	bool Draw(const char* label = "Filter (inc,-exc)", float width = 0.0f);
 };
+
+class DeferredRunner
+{
+public:
+	void runLater(std::function<void()> func)
+	{
+		LockGuard _(mutex);
+		tasks.push_back(func);
+	}
+	void execTasks()
+	{
+		std::vector<std::function<void()>> localTasks;
+		{
+			LockGuard _(mutex);
+			std::swap(localTasks, tasks);
+		}
+		for (auto& func : localTasks)
+			func();
+	}
+
+private:
+	using LockGuard = std::lock_guard<std::mutex>;
+
+	std::vector<std::function<void()>> tasks;
+	std::mutex mutex;
+};
