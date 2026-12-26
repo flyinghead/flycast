@@ -38,6 +38,8 @@ using namespace vixl::aarch64;
 #include "arm64_unwind.h"
 #include "hw/sh4/sh4_core.h"
 #include "hw/sh4/dyna/ngen.h"
+#include "hw/sh4/dyna/idle_poll.h"
+#include <cstdlib>
 #include "hw/sh4/sh4_mem.h"
 #include "hw/sh4/sh4_rom.h"
 #include "arm64_regalloc.h"
@@ -1519,7 +1521,11 @@ public:
 		Ldr(w0, sh4_context_mem_operand(&sh4ctx.CpuRunning));
 		Cbz(w0, &end_mainloop);
 		Mov(x29, lr);				// Save link register in case we return
-		GenCallRuntime(UpdateSystem_INTC);
+		const char *poll = std::getenv("FLYCAST_SH4_IDLE_POLL");
+		if (poll != nullptr && poll[0] == '1' && poll[1] == 0 && settings.platform.isConsole())
+			GenCallRuntime(sh4::updatePollingLoop);
+		else
+			GenCallRuntime(UpdateSystem_INTC);
 		Cbnz(w0, &do_interrupts);
 		Mov(lr, x29);
 		Ldr(w0, sh4_context_mem_operand(&sh4ctx.cycle_counter));
