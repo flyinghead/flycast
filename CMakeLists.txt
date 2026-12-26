@@ -1144,6 +1144,8 @@ target_sources(${PROJECT_NAME} PRIVATE
 		core/stdclass.cpp
 		core/stdclass.h
 		core/types.h
+		core/util/frame_pacer.cpp
+		core/util/frame_pacer.h
 		core/debug/gdb_server.h)
 
 set(IMGUI_BACKENDS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/core/deps/imgui/backends")

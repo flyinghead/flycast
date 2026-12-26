@@ -14,6 +14,7 @@
 #include "profiler/fc_profiler.h"
 #include "network/ggpo.h"
 
+#include <atomic>
 #include <cassert>
 #include <mutex>
 #include <deque>
@@ -38,6 +39,8 @@ static bool pend_rend;
 static bool rendererEnabled = true;
 
 static bool presented;
+static std::atomic<u64> lastPresentEmuTime { 0 };
+static std::atomic<u32> presentEpoch { 0 };
 static u32 fbAddrHistory[2] { 1, 1 };
 
 class PvrMessageQueue
@@ -49,16 +52,18 @@ public:
 	struct Message
 	{
 		Message() = default;
-		Message(MessageType type, FramebufferInfo config)
-			: type(type), config(config) {}
+		Message(MessageType type, FramebufferInfo config, u64 emuTime = 0)
+			: type(type), config(config), emuTime(emuTime) {}
 
 		MessageType type = NoMessage;
 		FramebufferInfo config;
+		u64 emuTime = 0;
 	};
 
 	void enqueue(MessageType type, FramebufferInfo config = FramebufferInfo())
 	{
-		Message msg { type, config };
+		const u64 emuTime = (type == Render || type == Present) ? sh4_sched_now64() : 0;
+		Message msg { type, config, emuTime };
 		if (config::ThreadedRendering)
 		{
 			// FIXME need some synchronization to avoid blinking in densha de go
@@ -177,13 +182,13 @@ private:
 		switch (msg.type)
 		{
 		case Render:
-			render();
+			render(msg.emuTime);
 			return true;
 		case RenderFramebuffer:
 			renderFramebuffer(msg.config);
 			return true;
 		case Present:
-			present();
+			present(msg.emuTime);
 			return true;
 		case Stop:
 		case NoMessage:
@@ -192,7 +197,7 @@ private:
 		}
 	}
 
-	void render()
+	void render(u64 emuTime)
 	{
 		FC_PROFILE_SCOPE;
 
@@ -244,7 +249,7 @@ private:
 		if (!renderToScreen)
 			renderEnd.Set();
 		else if (config::DelayFrameSwapping && fb_w_cur == FB_R_SOF1)
-			present();
+			present(emuTime);
 
 		//clear up & free data ..
 		FinishRender(taContext);
@@ -263,13 +268,14 @@ private:
 		renderer->RenderFramebuffer(config);
 	}
 
-	void present()
+	void present(u64 emuTime)
 	{
 		FC_PROFILE_SCOPE;
 
 		if (renderer->Present())
 		{
 			presented = true;
+			lastPresentEmuTime.store(emuTime, std::memory_order_relaxed);
 			if (!config::ThreadedRendering && !config::VblankPacing && !ggpo::active())
 				emu.getSh4Executor()->Stop();
 #ifdef LIBRETRO
@@ -296,6 +302,16 @@ bool rend_single_frame(const bool& enabled)
 		if (!pvrQueue.waitAndExecute(timeout))
 			return false;
 	return true;
+}
+
+u64 rend_get_last_present_time()
+{
+	return lastPresentEmuTime.load(std::memory_order_relaxed);
+}
+
+u32 rend_get_present_epoch()
+{
+	return presentEpoch.load(std::memory_order_relaxed);
 }
 
 class SwapIntervalDetector
@@ -570,6 +586,8 @@ void rend_init()
 	fbAddrHistory[1] = 1;
 	swapIntervalDetector.reset();
 	presented = false;
+	lastPresentEmuTime.store(0, std::memory_order_relaxed);
+	presentEpoch.fetch_add(1, std::memory_order_relaxed);
 	renderEnd.Reset();
 	rend_disable_rollback();
 }
@@ -762,4 +780,6 @@ void rend_deserialize(Deserializer& deser)
 	pend_rend = false;
 	fbAddrHistory[0] = 1;
 	fbAddrHistory[1] = 1;
+	lastPresentEmuTime.store(0, std::memory_order_relaxed);
+	presentEpoch.fetch_add(1, std::memory_order_relaxed);
 }
