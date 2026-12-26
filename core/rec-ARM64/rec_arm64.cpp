@@ -44,12 +44,17 @@ using namespace vixl::aarch64;
 #include "hw/mem/addrspace.h"
 #include "oslib/virtmem.h"
 #include "emulator.h"
+#include "hw/sh4/modules/wince_cache.h"
+#include <cstdlib>
+#include <memory>
 
 struct DynaRBI : RuntimeBlockInfo
 {
 	DynaRBI(Sh4Context& sh4ctx, Sh4CodeBuffer& codeBuffer)
 	: sh4ctx(sh4ctx), codeBuffer(codeBuffer) {}
 	u32 Relink() override;
+	u32 exitBytes = 0;
+	u32 coldBytes = 0;
 
 private:
 	Sh4Context& sh4ctx;
@@ -68,6 +73,15 @@ static DynaCode *arm64_intc_sched;
 static DynaCode *arm64_no_update;
 static DynaCode *blockCheckFail;
 static DynaCode *checkBlockAddr;
+static DynaCode *samePageDispatch;
+static DynaCode *winCEThunk;
+static bool winCEFast;
+
+static_assert(offsetof(TLB_Entry, Address) == 0 && offsetof(TLB_Entry, Data) == 4);
+static_assert(sizeof(mmu::wince::Mapping) == 32);
+static_assert(offsetof(mmu::wince::Mapping, entry) == 0 && offsetof(mmu::wince::Mapping, mask) == 8);
+static_assert(offsetof(mmu::wince::Mapping, base) == 12 && offsetof(mmu::wince::Mapping, tag) == 16);
+static_assert(offsetof(mmu::wince::Mapping, delta) == 20 && offsetof(mmu::wince::Mapping, generation) == 24);
 static DynaCode *checkBlockFpu;
 static DynaCode *linkBlockGenericStub;
 static DynaCode *linkBlockBranchStub;
@@ -132,6 +146,8 @@ public:
 	Arm64Assembler(Sh4Context& sh4ctx, Sh4CodeBuffer& codeBuffer, void *buffer)
 	: MacroAssembler((u8 *)buffer, codeBuffer.getFreeSpace()), regalloc(this), sh4ctx(sh4ctx), codeBuffer(codeBuffer)
 	{
+		if (winCEFast)
+			GetScratchRegisterList()->Remove(x17);
 		call_regs.push_back((const WRegister*)&w0);
 		call_regs.push_back((const WRegister*)&w1);
 		call_regs.push_back((const WRegister*)&w2);
@@ -223,8 +239,8 @@ public:
 			else
 			{
 				Ldr(*ret_reg, sh4_context_mem_operand(op.rs1._reg));
-				Ldr(w8, sh4_context_mem_operand(op.rs3._reg));
-				Add(*ret_reg, *ret_reg, w8);
+				Ldr((winCEFast ? w3 : w8), sh4_context_mem_operand(op.rs3._reg));
+				Add(*ret_reg, *ret_reg, (winCEFast ? w3 : w8));
 			}
 		}
 		else if (!op.rs3.is_null())
@@ -259,23 +275,34 @@ public:
 		//printf("REC-ARM64 compiling %08x\n", block->addr);
 		jitWriteProtect(codeBuffer, false);
 		this->block = block;
-		CheckBlock(force_checks, block);
+		Label pcMismatch;
+		CheckBlock(force_checks, block, &pcMismatch);
 		
 		// run register allocator
-		regalloc.DoAlloc(block);
+		regalloc.DoAlloc(block, winCEFast);
 
-		// scheduler
-		Ldr(w1, sh4_context_mem_operand(&sh4ctx.cycle_counter));
-		Cmp(w1, 0);
-		Label cycles_remaining;
-		B(&cycles_remaining, pl);
-		Mov(w0, block->vaddr);
-		GenCall(arm64_intc_sched);
-		Mov(w1, w0);
-		Bind(&cycles_remaining);
-
-		Sub(w1, w1, block->guest_cycles);
-		Str(w1, sh4_context_mem_operand(&sh4ctx.cycle_counter));
+		// In the WinCE loop W17 carries the cycle budget across block exits.
+		const Register& cycles = winCEFast ? w17 : w1;
+		Label expired, resume;
+		if (winCEFast)
+		{
+			Tbnz(cycles, 31, &expired);
+			Bind(&resume);
+		}
+		else
+		{
+			Ldr(w1, sh4_context_mem_operand(&sh4ctx.cycle_counter));
+			Cmp(w1, 0);
+			Label cycles_remaining;
+			B(&cycles_remaining, pl);
+			Mov(w0, block->vaddr);
+			GenCall(arm64_intc_sched);
+			Mov(w1, w0);
+			Bind(&cycles_remaining);
+		}
+		Sub(cycles, cycles, block->guest_cycles);
+		if (!winCEFast)
+			Str(w1, sh4_context_mem_operand(&sh4ctx.cycle_counter));
 
 		for (size_t i = 0; i < block->oplist.size(); i++)
 		{
@@ -287,8 +314,8 @@ public:
 			case shop_ifb:	// Interpreter fallback
 				if (op.rs1._imm)	// if NeedPC()
 				{
-					Mov(w10, op.rs2._imm);
-					Str(w10, sh4_context_mem_operand(&sh4ctx.pc));
+					Mov((winCEFast ? w2 : w10), op.rs2._imm);
+					Str((winCEFast ? w2 : w10), sh4_context_mem_operand(&sh4ctx.pc));
 				}
 
 				Mov(x0, x28);
@@ -354,8 +381,8 @@ public:
 					if (!regalloc.IsAllocf(op.rd))
 					{
 						verify(!regalloc.IsAllocf(op.rs1));
-						shil_param_to_host_reg(op.rs1, x15);
-						host_reg_to_shil_param(op.rd, x15);
+						shil_param_to_host_reg(op.rs1, (winCEFast ? x2 : x15));
+						host_reg_to_shil_param(op.rd, (winCEFast ? x2 : x15));
 					}
 					else
 					{
@@ -400,9 +427,9 @@ public:
 				{
 					const Register rs1 = regalloc.MapRegister(op.rs1);
 					const Register rd = regalloc.MapRegister(op.rd);
-					Mov(w9, Operand(rs1, LSR, 16));
+					Mov((winCEFast ? w3 : w9), Operand(rs1, LSR, 16));
 					Rev16(rd, rs1);
-					Bfi(rd, w9, 16, 16);
+					Bfi(rd, (winCEFast ? w3 : w9), 16, 16);
 				}
 				break;
 
@@ -711,9 +738,9 @@ public:
 					{
 						reg2 = regalloc.MapRegister(op.rs2);
 					}
-					Uxth(w10, regalloc.MapRegister(op.rs1));
-					Uxth(w11, reg2);
-					Mul(regalloc.MapRegister(op.rd), w10, w11);
+					Uxth((winCEFast ? w2 : w10), regalloc.MapRegister(op.rs1));
+					Uxth((winCEFast ? w3 : w11), reg2);
+					Mul(regalloc.MapRegister(op.rd), (winCEFast ? w2 : w10), (winCEFast ? w3 : w11));
 				}
 				break;
 			case shop_mul_s16:
@@ -728,9 +755,9 @@ public:
 					{
 						reg2 = regalloc.MapRegister(op.rs2);
 					}
-					Sxth(w10, regalloc.MapRegister(op.rs1));
-					Sxth(w11, reg2);
-					Mul(regalloc.MapRegister(op.rd), w10, w11);
+					Sxth((winCEFast ? w2 : w10), regalloc.MapRegister(op.rs1));
+					Sxth((winCEFast ? w3 : w11), reg2);
+					Mul(regalloc.MapRegister(op.rd), (winCEFast ? w2 : w10), (winCEFast ? w3 : w11));
 				}
 				break;
 			case shop_mul_i32:
@@ -911,12 +938,12 @@ public:
 
 			/* fall back to the canonical implementations for better precision
 			case shop_fipr:
-				Add(x9, x28, op.rs1.reg_offset());
-				Ld1(v0.V4S(), MemOperand(x9));
+				Add((winCEFast ? x2 : x9), x28, op.rs1.reg_offset());
+				Ld1(v0.V4S(), MemOperand((winCEFast ? x2 : x9)));
 				if (op.rs1._reg != op.rs2._reg)
 				{
-					Add(x9, x28, op.rs2.reg_offset());
-					Ld1(v1.V4S(), MemOperand(x9));
+					Add((winCEFast ? x2 : x9), x28, op.rs2.reg_offset());
+					Ld1(v1.V4S(), MemOperand((winCEFast ? x2 : x9)));
 					Fmul(v0.V4S(), v0.V4S(), v1.V4S());
 				}
 				else
@@ -926,29 +953,29 @@ public:
 				break;
 
 			case shop_ftrv:
-				Add(x9, x28, op.rs1.reg_offset());
-				Ld1(v0.V4S(), MemOperand(x9));
-				Add(x9, x28, op.rs2.reg_offset());
-				Ld1(v1.V4S(), MemOperand(x9, 16, PostIndex));
-				Ld1(v2.V4S(), MemOperand(x9, 16, PostIndex));
-				Ld1(v3.V4S(), MemOperand(x9, 16, PostIndex));
-				Ld1(v4.V4S(), MemOperand(x9, 16, PostIndex));
+				Add((winCEFast ? x2 : x9), x28, op.rs1.reg_offset());
+				Ld1(v0.V4S(), MemOperand((winCEFast ? x2 : x9)));
+				Add((winCEFast ? x2 : x9), x28, op.rs2.reg_offset());
+				Ld1(v1.V4S(), MemOperand((winCEFast ? x2 : x9), 16, PostIndex));
+				Ld1(v2.V4S(), MemOperand((winCEFast ? x2 : x9), 16, PostIndex));
+				Ld1(v3.V4S(), MemOperand((winCEFast ? x2 : x9), 16, PostIndex));
+				Ld1(v4.V4S(), MemOperand((winCEFast ? x2 : x9), 16, PostIndex));
 				Fmul(v5.V4S(), v1.V4S(), s0, 0);
 				Fmla(v5.V4S(), v2.V4S(), s0, 1);
 				Fmla(v5.V4S(), v3.V4S(), s0, 2);
 				Fmla(v5.V4S(), v4.V4S(), s0, 3);
-				Add(x9, x28, op.rd.reg_offset());
-				St1(v5.V4S(), MemOperand(x9));
+				Add((winCEFast ? x2 : x9), x28, op.rd.reg_offset());
+				St1(v5.V4S(), MemOperand((winCEFast ? x2 : x9)));
 				break;
 			*/
 
 			case shop_frswap:
-				Add(x9, x28, op.rs1.reg_offset());
-				Add(x10, x28, op.rd.reg_offset());
-				Ld4(v0.V2D(), v1.V2D(), v2.V2D(), v3.V2D(), MemOperand(x9));
-				Ld4(v4.V2D(), v5.V2D(), v6.V2D(), v7.V2D(), MemOperand(x10));
-				St4(v4.V2D(), v5.V2D(), v6.V2D(), v7.V2D(), MemOperand(x9));
-				St4(v0.V2D(), v1.V2D(), v2.V2D(), v3.V2D(), MemOperand(x10));
+				Add((winCEFast ? x2 : x9), x28, op.rs1.reg_offset());
+				Add((winCEFast ? x3 : x10), x28, op.rd.reg_offset());
+				Ld4(v0.V2D(), v1.V2D(), v2.V2D(), v3.V2D(), MemOperand((winCEFast ? x2 : x9)));
+				Ld4(v4.V2D(), v5.V2D(), v6.V2D(), v7.V2D(), MemOperand((winCEFast ? x3 : x10)));
+				St4(v4.V2D(), v5.V2D(), v6.V2D(), v7.V2D(), MemOperand((winCEFast ? x2 : x9)));
+				St4(v0.V2D(), v1.V2D(), v2.V2D(), v3.V2D(), MemOperand((winCEFast ? x3 : x10)));
 				break;
 
 			case shop_cvt_f2i_t:
@@ -982,7 +1009,34 @@ public:
 		block->relink_offset = (u32)GetBuffer()->GetCursorOffset();
 		block->relink_data = 0;
 
-		RelinkBlock(block);
+		const u32 exitBytes = RelinkBlock(block);
+		const auto coldStart = GetBuffer()->GetCursorOffset();
+
+		// Keep the fixed-size exit available for relinking. Only cold paths
+		// live beyond it; every miss returns to its own continuation.
+		if (winCEFast)
+		{
+			Bind(&expired);
+			Mov(w1, w17);
+			Mov(w0, block->vaddr);
+			GenCall(arm64_intc_sched);
+			Mov(w17, w0);
+			B(&resume);
+			Bind(&pcMismatch);
+			Mov(w0, block->addr);
+			GenBranch(blockCheckFail);
+			for (auto& miss : dataMisses)
+			{
+				Bind(&miss->slow);
+				Mov(w0, miss->address);
+				Mov(w1, miss->pc);
+				GenCallRuntime(mmu::getDynarecLookupFunc(miss->write));
+				B(&miss->resume);
+			}
+			auto *rbi = static_cast<DynaRBI *>(block);
+			rbi->exitBytes = exitBytes;
+			rbi->coldBytes = (u32)(GetBuffer()->GetCursorOffset() - coldStart);
+		}
 
 		Finalize();
 		jitWriteProtect(codeBuffer, true);
@@ -1014,8 +1068,8 @@ public:
 			break;
 
 		case CPT_u64rvH:
-			Lsr(x10, x0, 32);
-			host_reg_to_shil_param(*prm, w10);
+			Lsr((winCEFast ? x2 : x10), x0, 32);
+			host_reg_to_shil_param(*prm, (winCEFast ? w2 : w10));
 			break;
 
 		case CPT_f32rv:
@@ -1163,6 +1217,15 @@ public:
 			Nop();
 	}
 
+	void dispatchStatic(RuntimeBlockInfo *block, u32 target)
+	{
+		if (winCEFast && mmu::enabled() && !block->temp_block && !(target & 0x80000001u)
+				&& ((block->vaddr ^ target) >> 12) == 0)
+			GenBranch(samePageDispatch);
+		else
+			GenBranch(arm64_no_update);
+	}
+
 	u32 RelinkBlock(RuntimeBlockInfo *block)
 	{
 		ptrdiff_t start_offset = GetBuffer()->GetCursorOffset();
@@ -1197,7 +1260,7 @@ public:
 				{
 					Mov_2ops(w29, block->BranchBlock);
 					Str(w29, sh4_context_mem_operand(&sh4ctx.pc));
-					GenBranch(arm64_no_update);
+					dispatchStatic(block, block->BranchBlock);
 				}
 			}
 			break;
@@ -1210,11 +1273,13 @@ public:
 				//   next_pc = branch_pc_value;
 
 				if (block->has_jcond)
-					Ldr(w11, sh4_context_mem_operand(&sh4ctx.jdyn));
+					Ldr(w3, sh4_context_mem_operand(&sh4ctx.jdyn));
+				else if (winCEFast)
+					Mov(w3, w7);
 				else
-					Ldr(w11, sh4_context_mem_operand(&sh4ctx.sr.T));
+					Ldr(w3, sh4_context_mem_operand(&sh4ctx.sr.T));
 
-				Cmp(w11, block->BlockType & 1);
+				Cmp(w3, block->BlockType & 1);
 
 				Label branch_not_taken;
 
@@ -1243,7 +1308,7 @@ public:
 					{
 						Mov_2ops(w29, block->BranchBlock);
 						Str(w29, sh4_context_mem_operand(&sh4ctx.pc));
-						GenBranch(arm64_no_update);
+						dispatchStatic(block, block->BranchBlock);
 					}
 				}
 
@@ -1273,7 +1338,7 @@ public:
 					{
 						Mov_2ops(w29, block->NextBlock);
 						Str(w29, sh4_context_mem_operand(&sh4ctx.pc));
-						GenBranch(arm64_no_update);
+						dispatchStatic(block, block->NextBlock);
 					}
 				}
 			}
@@ -1372,8 +1437,145 @@ public:
 #endif
 	}
 
+	// ARM64 Full MMU keeps R0-R7 in W19-W26, R8-R15 in W8-W15,
+	// T in W7 and the cycle counter in W17. Never use platform register X18.
+	void saveWinCEState()
+	{
+		for (unsigned i = 0; i < 16; i += 2)
+		{
+			const int h = i < 8 ? 19 + i : i;
+			Stp(Register(h, 32), Register(h + 1, 32), sh4_context_mem_operand(&sh4ctx.r[i]));
+		}
+		Str(w7, sh4_context_mem_operand(&sh4ctx.sr.T));
+		Str(w17, sh4_context_mem_operand(&sh4ctx.cycle_counter));
+	}
+
+	void loadWinCEState()
+	{
+		for (unsigned i = 0; i < 16; i += 2)
+		{
+			const int h = i < 8 ? 19 + i : i;
+			Ldp(Register(h, 32), Register(h + 1, 32), sh4_context_mem_operand(&sh4ctx.r[i]));
+		}
+		Ldr(w7, sh4_context_mem_operand(&sh4ctx.sr.T));
+		Ldr(w17, sh4_context_mem_operand(&sh4ctx.cycle_counter));
+	}
+
+	void emitWinCEThunk()
+	{
+		winCEThunk = GetCursorAddress<DynaCode *>();
+		Stp(x4, x5, MemOperand(sp, -48, PreIndex));
+		Stp(x6, lr, MemOperand(sp, 16));
+		Str(x16, MemOperand(sp, 32));
+		saveWinCEState();
+		Ldr(x16, MemOperand(sp, 32));
+		Blr(x16);
+		loadWinCEState();
+		Ldp(x6, lr, MemOperand(sp, 16));
+		Ldp(x4, x5, MemOperand(sp, 48, PostIndex));
+		Ret();
+	}
+
+	// Always fetch the current FPCB entry. Page hits never retain a code
+	// pointer, so block invalidation and the normal PC/FD checks still apply.
+	void branchPhysical(const Register& address)
+	{
+		Sub(x2, x28, offsetof(Sh4RCB, cntx));
+		Ubfx(w3, address, 1, 23);
+		Ldr(x0, MemOperand(x2, x3, LSL, 3));
+		Br(x0);
+	}
+
+	void emitSamePageLookup(Label *fallback)
+	{
+		Label slow;
+		Ldr(w0, sh4_context_mem_operand(&sh4ctx.CpuRunning));
+		Cbz(w0, &slow);
+		Mov(x3, reinterpret_cast<uintptr_t>(&mmu::wince::current));
+		Mov(x4, reinterpret_cast<uintptr_t>(&CCN_PTEH));
+		Ldp(w5, w6, MemOperand(x3, 16));
+		Ldrb(w4, MemOperand(x4));
+		And(w0, w29, 0xfffff000u);
+		Orr(w0, w0, w4);
+		Cmp(w0, w5);
+		B(ne, &slow);
+		Add(w1, w29, w6);
+		branchPhysical(w1);
+		Bind(&slow);
+		B(fallback);
+	}
+
+	void emitInstructionLookup()
+	{
+		Label translated, miss, shared, tryCache;
+		// Odd PCs may be WinCE syscalls. Only privileged P1/P2 are direct.
+		Tbnz(w29, 0, &miss);
+		Lsr(w1, w29, 30);
+		Cmp(w1, 2);
+		B(ne, &translated);
+		Ldr(w1, sh4_context_mem_operand(&sh4ctx.sr.status));
+		Tbz(w1, 30, &miss);
+		branchPhysical(w29);
+
+		// Mirror WinCEMMU::fullLookup's current entry before consulting
+		// the secondary cache, even when a large or shared entry overlaps.
+		Bind(&translated);
+		Tbnz(w29, 31, &miss);
+		Mov(x3, reinterpret_cast<uintptr_t>(&mmu::wince::current));
+		Ldr(x4, MemOperand(x3));
+		Ldp(w5, w6, MemOperand(x3, 8));
+		Cbz(x4, &tryCache);
+		And(w0, w29, w5);
+		Cmp(w0, w6);
+		B(ne, &tryCache);
+		Ldp(w6, w0, MemOperand(x4));
+		Tbnz(w0, 1, &shared);
+		Mov(x3, reinterpret_cast<uintptr_t>(&CCN_PTEH));
+		Ldrb(w3, MemOperand(x3));
+		And(w6, w6, 255);
+		Cmp(w3, w6);
+		B(ne, &tryCache);
+		Bind(&shared);
+		Bic(w1, w29, w5);
+		And(w0, w0, 0x1ffffc00);
+		Orr(w1, w1, w0);
+		branchPhysical(w1);
+
+		// Index, tag and generation must agree with rememberInstruction().
+		Bind(&tryCache);
+		Mov(x2, reinterpret_cast<uintptr_t>(mmu::wince::instructions));
+		Mov(x4, reinterpret_cast<uintptr_t>(&CCN_PTEH));
+		Mov(x5, reinterpret_cast<uintptr_t>(&mmu::wince::generation));
+		Lsr(w1, w29, 12);
+		Eor(w1, w1, Operand(w1, LSR, 8));
+		And(w1, w1, 255);
+		Add(x3, x2, Operand(x1, LSL, 5));
+		Ldrb(w4, MemOperand(x4));
+		Ldr(w5, MemOperand(x5));
+		Ldp(w6, w1, MemOperand(x3, 16));
+		Ldr(w0, MemOperand(x3, 24));
+		And(w2, w29, 0xfffff000u);
+		Orr(w2, w2, w4);
+		Cmp(w6, w2);
+		B(ne, &miss);
+		Cmp(w0, w5);
+		B(ne, &miss);
+		Mov(x4, reinterpret_cast<uintptr_t>(&mmu::wince::current));
+		Ldp(x0, x2, MemOperand(x3));
+		Stp(x0, x2, MemOperand(x4));
+		Stp(w6, w1, MemOperand(x4, 16));
+		Add(w1, w1, w29);
+		branchPhysical(w1);
+		Bind(&miss);
+	}
+
 	void GenMainloop()
 	{
+		const char *opt = std::getenv("FLYCAST_WINCE_ARM64");
+		winCEFast = opt != nullptr && opt[0] == '1' && opt[1] == 0
+				&& mmu::enabled() && settings.content.windowsCE && RAM_SIZE == 16_MB;
+		if (winCEFast)
+			GetScratchRegisterList()->Remove(x17);
 		Label no_update;
 		Label intc_sched;
 		Label end_mainloop;
@@ -1386,6 +1588,13 @@ public:
 		// Not yet compiled block stub
 		// WARNING: this function must be at a fixed address, or transitioning to mmu will fail (switch)
 		rdv_SetFailedToFindBlockHandler((void (*)())CC_RW2RX(GetCursorAddress<uintptr_t>()));
+		if (winCEFast)
+		{
+			Label resume;
+			B(&resume);
+			emitWinCEThunk();
+			Bind(&resume);
+		}
 		if (mmu::enabled())
 		{
 			GenCallRuntime(rdv_FailedToFindBlock_pc);
@@ -1454,6 +1663,8 @@ public:
 			Bind(&reenterLabel);
 			Ldr(x28, MemOperand(sp));	// Set context
 			Mov(x27, reinterpret_cast<uintptr_t>(mmu::addressLUT));
+			if (winCEFast)
+				loadWinCEState(); // also on non-local returns from MMU exceptions
 		}
 		else
 		{
@@ -1485,12 +1696,16 @@ public:
 		}
 		else
 		{
+			if (winCEFast)
+				emitInstructionLookup();
 			Mov(w0, w29);
 			GenCallRuntime(bm_GetCodeByVAddr);
 		}
 		Br(x0);
 
 		Bind(&end_mainloop);
+		if (winCEFast)
+			saveWinCEState();
 		if (mmu::enabled())
 			// Pop context
 			Add(sp, sp, 16);
@@ -1515,6 +1730,8 @@ public:
 		Str(w0, sh4_context_mem_operand(&sh4ctx.pc));
 		// Add timeslice to cycle counter
 		Add(w1, w1, SH4_TIMESLICE);
+		if (winCEFast)
+			Mov(w17, w1);
 		Str(w1, sh4_context_mem_operand(&sh4ctx.cycle_counter));
 		Ldr(w0, sh4_context_mem_operand(&sh4ctx.CpuRunning));
 		Cbz(w0, &end_mainloop);
@@ -1546,8 +1763,8 @@ public:
 		// w0: vaddr
 		checkBlockFpu = GetCursorAddress<DynaCode *>();
 		Label fpu_enabled;
-		Ldr(w10, sh4_context_mem_operand(&sh4ctx.sr.status));
-		Tbz(w10, 15, &fpu_enabled);			// test SR.FD bit
+		Ldr((winCEFast ? w2 : w10), sh4_context_mem_operand(&sh4ctx.sr.status));
+		Tbz((winCEFast ? w2 : w10), 15, &fpu_enabled);			// test SR.FD bit
 
 		Mov(w1, Sh4Ex_FpuDisabled);	// exception code
 		GenCallRuntime(Do_Exception);
@@ -1601,8 +1818,8 @@ public:
 		// Store Queue write handlers
 		Label writeStoreQueue32Label;
 		Bind(&writeStoreQueue32Label);
-		Lsr(x7, x0, 26);
-		Cmp(x7, 0x38);
+		Lsr((winCEFast ? x2 : x7), x0, 26);
+		Cmp((winCEFast ? x2 : x7), 0x38);
 		GenBranchRuntime(addrspace::write32, Condition::ne);
 		And(x0, x0, 0x3f);
 		Str(w1, MemOperand(x28, x0));
@@ -1610,12 +1827,18 @@ public:
 
 		Label writeStoreQueue64Label;
 		Bind(&writeStoreQueue64Label);
-		Lsr(x7, x0, 26);
-		Cmp(x7, 0x38);
+		Lsr((winCEFast ? x2 : x7), x0, 26);
+		Cmp((winCEFast ? x2 : x7), 0x38);
 		GenBranchRuntime(addrspace::write64, Condition::ne);
 		And(x0, x0, 0x3f);
 		Str(x1, MemOperand(x28, x0));
 		Ret();
+
+		if (winCEFast)
+		{
+			samePageDispatch = GetCursorAddress<DynaCode *>();
+			emitSamePageLookup(&no_update);
+		}
 
 		FinalizeCode();
 		codeBuffer.advance(GetBuffer()->GetSizeInBytes());
@@ -1653,6 +1876,12 @@ private:
 	template <typename R, typename... P>
 	void GenCallRuntime(R (*function)(P...))
 	{
+		if (winCEFast)
+		{
+			Mov(x16, reinterpret_cast<uintptr_t>(function));
+			GenCall(winCEThunk);
+			return;
+		}
 		ptrdiff_t offset = reinterpret_cast<uintptr_t>(function) - reinterpret_cast<uintptr_t>(CC_RW2RX(GetBuffer()->GetStartAddress<void*>()));
 		verify((offset & 3) == 0);
 		if (offset < -128 * 1024 * 1024 || offset > 128 * 1024 * 1024)
@@ -1681,6 +1910,16 @@ private:
    template <typename R, typename... P>
 	void GenBranchRuntime(R (*target)(P...), Condition cond = al)
 	{
+		if (winCEFast)
+		{
+			Label done;
+			if (cond != al)
+				B(&done, (Condition)((u32)cond ^ 1));
+			Mov(x16, reinterpret_cast<uintptr_t>(target));
+			GenBranch(winCEThunk);
+			Bind(&done);
+			return;
+		}
 		ptrdiff_t offset = reinterpret_cast<uintptr_t>(target) - reinterpret_cast<uintptr_t>(CC_RW2RX(GetBuffer()->GetStartAddress<void*>()));
 		verify((offset & 3) == 0);
 		if (offset < -128 * 1024 * 1024 || offset > 128 * 1024 * 1024)
@@ -1725,6 +1964,44 @@ private:
 			B(&code_label, cond);
 	}
 
+	struct DataMiss
+	{
+		Register address;
+		u32 pc;
+		bool write;
+		Label slow, resume;
+
+		DataMiss(const Register& address, u32 pc, bool write)
+			: address(address), pc(pc), write(write) {}
+	};
+	std::vector<std::unique_ptr<DataMiss>> dataMisses;
+
+	void emitDataPageHit(const Register& va, Label *miss)
+	{
+		Lsr(w1, va, 12);
+		Ldr(w0, MemOperand(x27, x1, LSL, 2));
+		Cbz(w0, miss);
+		Bfxil(w0, va, 0, 12);
+	}
+
+	void generateAddress(const shil_opcode& op, bool write)
+	{
+		if (!winCEFast)
+		{
+			GenMemAddr(op, &w0);
+			genMmuLookup(op, write);
+			return;
+		}
+		// Keep the virtual address live until the hit has been confirmed.
+		const Register& va = op.rs3.is_null() && op.rs1.is_reg() && regalloc.IsAllocg(op.rs1)
+				? regalloc.MapRegister(op.rs1) : GenMemAddr(op, &w2);
+		auto miss = std::make_unique<DataMiss>(va,
+				block->vaddr + op.guest_offs - (op.delay_slot ? 2 : 0), write);
+		emitDataPageHit(va, &miss->slow);
+		Bind(&miss->resume);
+		dataMisses.push_back(std::move(miss));
+	}
+
 	void genMmuLookup(const shil_opcode& op, u32 write)
 	{
 		if (mmu::enabled())
@@ -1751,8 +2028,7 @@ private:
 		if (GenReadMemoryImmediate(op))
 			return;
 
-		GenMemAddr(op, &w0);
-		genMmuLookup(op, 0);
+		generateAddress(op, false);
 
 		if (!optimise || !GenReadMemoryFast(op, opid))
 			GenReadMemorySlow(op.size);
@@ -1933,8 +2209,7 @@ private:
 		if (GenWriteMemoryImmediate(op))
 			return;
 
-		GenMemAddr(op, &w0);
-		genMmuLookup(op, 1);
+		generateAddress(op, true);
 
 		if (op.size != 8)
 			shil_param_to_host_reg(op.rs2, w1);
@@ -2044,25 +2319,25 @@ private:
 
 		// WARNING: the rewrite code relies on having 2 ops before the memory access
 		// Update rewrite (and perhaps write_memory_rewrite_size) if adding or removing code
-		Ubfx(x7, x0, 0, 29);
-		Add(x7, x7, sizeof(Sh4Context), LeaveFlags);
+		Ubfx((winCEFast ? x2 : x7), x0, 0, 29);
+		Add((winCEFast ? x2 : x7), (winCEFast ? x2 : x7), sizeof(Sh4Context), LeaveFlags);
 
 		switch(op.size)
 		{
 		case 1:
-			Strb(w1, MemOperand(x28, x7));
+			Strb(w1, MemOperand(x28, (winCEFast ? x2 : x7)));
 			break;
 
 		case 2:
-			Strh(w1, MemOperand(x28, x7));
+			Strh(w1, MemOperand(x28, (winCEFast ? x2 : x7)));
 			break;
 
 		case 4:
-			Str(w1, MemOperand(x28, x7));
+			Str(w1, MemOperand(x28, (winCEFast ? x2 : x7)));
 			break;
 
 		case 8:
-			Str(x1, MemOperand(x28, x7));
+			Str(x1, MemOperand(x28, (winCEFast ? x2 : x7)));
 			break;
 		}
 		EnsureCodeSize(start_instruction, write_memory_rewrite_size);
@@ -2077,9 +2352,16 @@ private:
 		verify (GetCursorAddress<Instruction *>() - start_instruction == code_size * kInstructionSize);
 	}
 
-	void CheckBlock(bool force_checks, RuntimeBlockInfo* block)
+	void CheckBlock(bool force_checks, RuntimeBlockInfo* block, Label *pcMismatch)
 	{
-		if (mmu::enabled())
+		if (winCEFast)
+		{
+			Ldr(w2, sh4_context_mem_operand(&sh4ctx.pc));
+			Mov(w0, block->vaddr);
+			Cmp(w2, w0);
+			B(ne, pcMismatch);
+		}
+		else if (mmu::enabled())
 		{
 			// Verify that pc == block->vaddr
 			Mov(w0, block->vaddr);
@@ -2095,31 +2377,31 @@ private:
 			u8* ptr = GetMemPtr(block->addr, sz);
 			if (ptr != NULL)
 			{
-				Ldr(x9, reinterpret_cast<uintptr_t>(ptr));
+				Ldr((winCEFast ? x1 : x9), reinterpret_cast<uintptr_t>(ptr));
 
 				while (sz > 0)
 				{
 					if (sz >= 8)
 					{
-						Ldr(x10, MemOperand(x9, 8, PostIndex));
-						Ldr(x11, *(u64*)ptr);
-						Cmp(x10, x11);
+						Ldr((winCEFast ? x2 : x10), MemOperand((winCEFast ? x1 : x9), 8, PostIndex));
+						Ldr((winCEFast ? x3 : x11), *(u64*)ptr);
+						Cmp((winCEFast ? x2 : x10), (winCEFast ? x3 : x11));
 						sz -= 8;
 						ptr += 8;
 					}
 					else if (sz >= 4)
 					{
-						Ldr(w10, MemOperand(x9, 4, PostIndex));
-						Ldr(w11, *(u32*)ptr);
-						Cmp(w10, w11);
+						Ldr((winCEFast ? w2 : w10), MemOperand((winCEFast ? x1 : x9), 4, PostIndex));
+						Ldr((winCEFast ? w3 : w11), *(u32*)ptr);
+						Cmp((winCEFast ? w2 : w10), (winCEFast ? w3 : w11));
 						sz -= 4;
 						ptr += 4;
 					}
 					else
 					{
-						Ldrh(w10, MemOperand(x9, 2, PostIndex));
-						Mov(w11, *(u16*)ptr);
-						Cmp(w10, w11);
+						Ldrh((winCEFast ? w2 : w10), MemOperand((winCEFast ? x1 : x9), 2, PostIndex));
+						Mov((winCEFast ? w3 : w11), *(u16*)ptr);
+						Cmp((winCEFast ? w2 : w10), (winCEFast ? w3 : w11));
 						sz -= 2;
 						ptr += 2;
 					}
@@ -2164,8 +2446,8 @@ private:
 					Ldr(reg.W(), sh4_context_mem_operand(param._reg));
 				if (param.is_r64f())
 				{
-					Fmov(w15, regalloc.MapVRegister(param, 1));
-					Bfm(reg, x15, 32, 31);
+					Fmov((winCEFast ? w3 : w15), regalloc.MapVRegister(param, 1));
+					Bfm(reg, (winCEFast ? x3 : x15), 32, 31);
 				}
 			}
 			else
@@ -2438,6 +2720,11 @@ u32 DynaRBI::Relink()
 	Arm64Assembler *compiler = new Arm64Assembler(sh4ctx, codeBuffer, (u8 *)this->code + this->relink_offset);
 
 	u32 code_size = compiler->RelinkBlock(this);
+	if (coldBytes)
+	{
+		verify(code_size <= exitBytes);
+		code_size = exitBytes + coldBytes;
+	}
 	compiler->Finalize(true);
 	delete compiler;
 	jitWriteProtect(codeBuffer, true);

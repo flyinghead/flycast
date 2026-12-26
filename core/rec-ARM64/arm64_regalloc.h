@@ -38,13 +38,32 @@ static constexpr std::array<eFReg, 8> alloc_fregs = { S8, S9, S10, S11, S12, S13
 
 class Arm64Assembler;
 
-struct Arm64RegAlloc : RegAlloc<eReg, eFReg, ALLOC_F64>
+struct WinCERegisters
+{
+	static int get(Sh4RegType reg)
+	{
+		if (reg >= reg_r0 && reg <= reg_r7)
+			return W19 + int(reg) - int(reg_r0);
+		if (reg >= reg_r8 && reg <= reg_r15)
+			return W8 + int(reg) - int(reg_r8);
+		return reg == reg_sr_T ? W7 : -1;
+	}
+};
+
+struct Arm64RegAlloc : RegAlloc<eReg, eFReg, ALLOC_F64, WinCERegisters>
 {
 	Arm64RegAlloc(Arm64Assembler *assembler) : assembler(assembler) {}
 
-	void DoAlloc(RuntimeBlockInfo* block)
+	void DoAlloc(RuntimeBlockInfo* block, bool pin)
 	{
-		RegAlloc::DoAlloc(block, alloc_regs, alloc_fregs);
+		fixedMapping = pin;
+		if (pin)
+		{
+			static constexpr std::array<eReg, 3> other = { W4, W5, W6 };
+			RegAlloc::DoAlloc(block, other, alloc_fregs);
+		}
+		else
+			RegAlloc::DoAlloc(block, alloc_regs, alloc_fregs);
 	}
 
 	void Preload(u32 reg, eReg nreg) override;
