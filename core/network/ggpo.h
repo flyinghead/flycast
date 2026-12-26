@@ -17,6 +17,8 @@
     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
 */
 #pragma once
+#include "build.h"
+#include <cstddef>
 #include <future>
 #include <string>
 
@@ -35,6 +37,12 @@ void displayStats();
 void endOfFrame();
 void sendChatMessage(int playerNum, const std::string& msg);
 void receiveChatMessages(void (*callback)(int playerNum, const std::string& msg));
+#ifdef USE_GGPO
+void packInputs(const MapleInputState& state, void *buffer, size_t size,
+		int numAnalogAxes, bool hasAbsPointerPos, bool isKeyboardGame, bool isMouseGame);
+void unpackInputs(const void *buffer, size_t size, MapleInputState& state,
+		int numAnalogAxes, bool hasAbsPointerPos, bool isKeyboardGame, bool isMouseGame);
+#endif
 
 static inline bool rollbacking() {
 	extern bool inRollback;

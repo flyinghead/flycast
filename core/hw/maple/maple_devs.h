@@ -92,10 +92,14 @@ enum NAOMI_KEYS
 
 	// Not actual JVS buttons
 	NAOMI_BTN8_KEY = 1 << 16,
-
+	NAOMI_RELOAD_KEY = 1 << 17,
 	NAOMI_TEST_KEY = 1 << 18,
 	NAOMI_COIN_KEY = 1 << 19,
-	NAOMI_RELOAD_KEY = 1 << 17,
+	NAOMI_BTN9_KEY = 1 << 20,
+	NAOMI_BTN10_KEY = 1 << 21,
+	NAOMI_BTN11_KEY = 1 << 22,
+	NAOMI_BTN12_KEY = 1 << 23,
+	NAOMI_BTN13_KEY = 1 << 24,
 };
 
 enum AWAVE_KEYS
@@ -159,12 +163,12 @@ static_assert(sizeof(MapleMsg) == 1024);
 
 struct maple_device : public std::enable_shared_from_this<maple_device>
 {
-	u8 maple_port;          //raw maple port
-	u8 bus_port;            //0 .. 5
-	u8 bus_id;              //0 .. 3
-	u8 player_num;			// for Atomiswave
-	char logical_port[3];  //A0, etc
-	MapleConfigMap* config;
+	u8 maple_port = 0;          //raw maple port
+	u8 bus_port = 0;            //0 .. 5
+	u8 bus_id = 0;              //0 .. 3
+	u8 player_num = 0;			// for Atomiswave
+	char logical_port[3] {};  //A0, etc
+	MapleConfigMap* config = nullptr;
 
 	//fill in the info
 	void Setup(u32 bus, u32 port = 5, int playerNum = -1);

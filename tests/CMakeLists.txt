@@ -44,6 +44,7 @@ target_sources(${PROJECT_NAME} PRIVATE
         src/input/InputDefTest.cpp
         src/input/InputMappingConfigFileTest.cpp
         src/input/InputSetTest.cpp
+        src/input/NaomiExtraButtonsTest.cpp
         src/input/SDLControllerMappingTest.cpp
         src/oslib/I18nTest.cpp
         src/rend/FramebufferWriteTest.cpp

@@ -61,6 +61,12 @@ button_list[] =
 	{ DC_AXIS_RIGHT, "compat", "btn_analog_right" },
 	{ DC_BTN_RELOAD, "dreamcast", "reload" },
 	{ DC_BTN_INSERT_CARD, "emulator", "insert_card" },
+	{ DC_BTN_9, "dreamcast", "btn_9" },
+	{ DC_BTN_10, "dreamcast", "btn_10" },
+	{ DC_BTN_11, "dreamcast", "btn_11" },
+	{ DC_BTN_12, "dreamcast", "btn_12" },
+	{ DC_BTN_13, "dreamcast", "btn_13" },
+	{ DC_BTN_14, "dreamcast", "btn_14" },
 	{ EMU_BTN_LOADSTATE, "emulator", "btn_jump_state" },
 	{ EMU_BTN_SAVESTATE, "emulator", "btn_quick_save" },
 	{ EMU_BTN_NEXTSLOT, "emulator", "btn_next_slot" },
@@ -429,7 +435,7 @@ void InputMapping::deleteTrigger(u32 code)
 
 using namespace config;
 
-static DreamcastKey getKeyId(const std::string& name)
+static DreamcastKey getKeyId(const std::string& name, bool warn = true)
 {
 	for (u32 i = 0; i < std::size(button_list); i++)
 		if (name == button_list[i].option)
@@ -438,7 +444,26 @@ static DreamcastKey getKeyId(const std::string& name)
 		if (name == axis_list[i].option)
 			return axis_list[i].id;
 
-	WARN_LOG(INPUT, "Unknown key/axis: %s", name.c_str());
+	if (warn)
+		WARN_LOG(INPUT, "Unknown key/axis: %s", name.c_str());
+	return EMU_BTN_NONE;
+}
+
+static DreamcastKey parseKeyAndPort(const std::string& rawKey, int& port)
+{
+	port = 0;
+	DreamcastKey id = getKeyId(rawKey, false);
+	if (id != EMU_BTN_NONE)
+		return id;
+	if (rawKey.size() > 1 && rawKey.back() >= '1' && rawKey.back() <= '3')
+	{
+		port = rawKey.back() - '0';
+		id = getKeyId(rawKey.substr(0, rawKey.size() - 1), false);
+		if (id != EMU_BTN_NONE)
+			return id;
+	}
+	WARN_LOG(INPUT, "Unknown key/axis: %s", rawKey.c_str());
+	port = 0;
 	return EMU_BTN_NONE;
 }
 
@@ -483,12 +508,7 @@ void InputMapping::load(hostfs::File* fp)
 			break;
 		}
 		int port = 0;
-		if (key[key.size() - 1] >= '1' && key[key.size() - 1] <= '3')
-		{
-			port = key[key.size() - 1] - '0';
-			key = key.substr(0, key.size() - 1);
-		}
-		DreamcastKey id = getKeyId(key);
+		DreamcastKey id = parseKeyAndPort(key, port);
 		set_button(port, id, code);
 	}
 	bindIndex = 0;
@@ -512,12 +532,7 @@ void InputMapping::load(hostfs::File* fp)
 			break;
 		}
 		int port = 0;
-		if (key[key.size() - 1] >= '1' && key[key.size() - 1] <= '3')
-		{
-			port = key[key.size() - 1] - '0';
-			key = key.substr(0, key.size() - 1);
-		}
-		DreamcastKey id = getKeyId(key);
+		DreamcastKey id = parseKeyAndPort(key, port);
 		set_axis(port, id, code, positive);
 	}
 	bindIndex = 0;
@@ -556,12 +571,7 @@ void InputMapping::load(hostfs::File* fp)
 				break;
 			}
 			int port = 0;
-			if (key[key.size() - 1] >= '1' && key[key.size() - 1] <= '3')
-			{
-				port = key[key.size() - 1] - '0';
-				key = key.substr(0, key.size() - 1);
-			}
-			DreamcastKey id = getKeyId(key);
+			DreamcastKey id = parseKeyAndPort(key, port);
 			bool sequential = true;
 			if (parts.size() > 2)
 			{

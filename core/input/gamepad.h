@@ -36,8 +36,14 @@ enum DreamcastKey
 	DC_DPAD2_LEFT      = 1 << 14,
 	DC_DPAD2_RIGHT     = 1 << 15,
 	DC_BTN_RELOAD      = 1 << 16,	// Not a real button but handled like one
-	DC_BTN_INSERT_CARD = 1 << 17,   // Not a real button but handled like one
-	DC_BTN_BITMAPPED_LAST = DC_BTN_INSERT_CARD,
+	DC_BTN_INSERT_CARD = 1 << 17,	// Not a real button but handled like one
+	DC_BTN_9           = 1 << 18,	// Extra arcade buttons
+	DC_BTN_10          = 1 << 19,
+	DC_BTN_11          = 1 << 20,
+	DC_BTN_12          = 1 << 21,
+	DC_BTN_13          = 1 << 22,
+	DC_BTN_14          = 1 << 23,
+	DC_BTN_BITMAPPED_LAST = DC_BTN_14,
 
 	// System buttons
 	EMU_BTN_NONE			= 0,
