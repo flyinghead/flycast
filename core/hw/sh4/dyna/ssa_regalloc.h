@@ -31,10 +31,22 @@
 
 #define ssa_printf(...) DEBUG_LOG(DYNAREC, __VA_ARGS__)
 
-template<typename nreg_t, typename nregf_t, bool AllocVec2 = false>
+template<typename nreg_t, typename nregf_t, bool AllocVec2 = false, bool DeferSafeIntWrites = false, bool FixedMapping = false>
 class RegAlloc
 {
 public:
+	static int fixed(Sh4RegType r)
+	{
+		if (r>=reg_r0 && r<=reg_r7) return 19+int(r)-int(reg_r0);
+		if (r>=reg_r8 && r<=reg_r15) return 8+int(r)-int(reg_r8);
+		return r==reg_sr_T ? 7 : -1;
+	}
+	bool pinGprs = false;
+    bool pinFloat = false;
+    bool fixedFloat(Sh4RegType r) const {
+        return FixedMapping && pinFloat && r >= reg_fr_0 && r <= reg_fr_15;
+    }
+	bool fixedReg(Sh4RegType r) const { return FixedMapping && pinGprs && fixed(r)>=0; }
 	RegAlloc() = default;
 	virtual ~RegAlloc() = default;
 
@@ -55,6 +67,10 @@ public:
 	void OpBegin(shil_opcode* op, int opid)
 	{
 		opnum = opid;
+        // ARM64 only: before any potentially observing/throwing operation,
+        // materialise all pending architectural state.
+        if constexpr (DeferSafeIntWrites)
+            if (!IsSafeIntegerOp(op)) FlushAllRegs(false);
 		if (op->op == shop_ifb)
 		{
 			FlushAllRegs(true);
@@ -134,8 +150,10 @@ public:
 		pending_flushes.clear();
 
 		// Flush normally
-		for (auto const& reg : reg_alloced)
-			FlushReg(reg.first, false);
+        for (auto const& reg : reg_alloced) {
+            if constexpr (!DeferSafeIntWrites) FlushReg(reg.first, false);
+            else if (IsFloat(reg.first)) FlushReg(reg.first, false);
+        }
 
 		// Hard flush all dirty regs. Useful for troubleshooting
 //		while (!reg_alloced.empty())
@@ -257,11 +275,24 @@ public:
 
 	virtual void Preload(u32 reg, nreg_t nreg) = 0;
 	virtual void Writeback(u32 reg, nreg_t nreg) = 0;
+    virtual bool WritebackPair(u32, nreg_t, u32, nreg_t) { return false; }
 
 	virtual void Preload_FPU(u32 reg, nregf_t nreg) = 0;
 	virtual void Writeback_FPU(u32 reg, nregf_t nreg) = 0;
 
 private:
+    static bool IsSafeIntegerOp(const shil_opcode* op) {
+        if (!op->rd.is_r32i() || !op->rd2.is_null() || !op->rs3.is_null()) return false;
+        if (!(op->rs1.is_r32i() || op->rs1.is_imm())) return false;
+        if (!(op->rs2.is_null() || op->rs2.is_r32i() || op->rs2.is_imm())) return false;
+        switch (op->op) {
+        case shop_mov32: case shop_add: case shop_sub:
+        case shop_and: case shop_or: case shop_xor:
+        case shop_neg: case shop_not: case shop_shl: case shop_shr: case shop_sar:
+            return true;
+        default: return false;
+        }
+    }
 	struct reg_alloc {
 		u32 host_reg;
 		u16 version;
@@ -277,18 +308,21 @@ private:
 
 	nreg_t mapg(Sh4RegType reg)
 	{
+		if (fixedReg(reg)) return (nreg_t)fixed(reg);
 		verify(reg_alloced.count(reg));
 		return (nreg_t)reg_alloced[reg].host_reg;
 	}
 
 	nregf_t mapf(Sh4RegType reg)
-	{
+    {
+        if (fixedFloat(reg)) return (nregf_t)(16+int(reg)-int(reg_fr_0));
 		verify(reg_alloced.count(reg));
 		return (nregf_t)reg_alloced[reg].host_reg;
 	}
 
 	bool IsAllocf(Sh4RegType reg)
-	{
+    {
+        if (fixedFloat(reg)) return true;
 		if (!IsFloat(reg))
 			return false;
 		return reg_alloced.find(reg) != reg_alloced.end();
@@ -296,6 +330,7 @@ private:
 
 	bool IsAllocg(Sh4RegType reg)
 	{
+		if (fixedReg(reg)) return true;
 		if (IsFloat(reg))
 			return false;
 		return reg_alloced.find(reg) != reg_alloced.end();
@@ -355,8 +390,23 @@ private:
 		}
 		else
 		{
-			for (auto const& reg : reg_alloced)
-				FlushReg(reg.first, false);
+            for (auto it = reg_alloced.begin(); it != reg_alloced.end();) {
+                if constexpr (DeferSafeIntWrites) {
+                    auto next = std::next(it);
+                    if (!IsFloat(it->first) && it->second.write_back
+                        && next != reg_alloced.end() && !IsFloat(next->first)
+                        && next->second.write_back
+                        && (fast_forwarding || WritebackPair(it->first, (nreg_t)it->second.host_reg,
+                                                            next->first, (nreg_t)next->second.host_reg))) {
+                        it->second.write_back = it->second.dirty = false;
+                        next->second.write_back = next->second.dirty = false;
+                        it = ++next;
+                        continue;
+                    }
+                }
+                FlushReg(it->first, false);
+                ++it;
+            }
 		}
 	}
 
@@ -367,6 +417,7 @@ private:
 		for (u32 i = 0; i < param.count(); i++)
 		{
 			Sh4RegType sh4reg = (Sh4RegType)(param._reg + i);
+			if (fixedReg(sh4reg) || fixedFloat(sh4reg)) continue;
 			auto it = reg_alloced.find(sh4reg);
 			if (it == reg_alloced.end())
 			{
@@ -445,6 +496,7 @@ private:
 		for (u32 i = 0; i < param.count(); i++)
 		{
 			Sh4RegType sh4reg = (Sh4RegType)(param._reg + i);
+			if (fixedReg(sh4reg) || fixedFloat(sh4reg)) continue;
 			auto it = reg_alloced.find(sh4reg);
 			if (it == reg_alloced.end())
 			{
