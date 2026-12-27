@@ -320,6 +320,19 @@ extern InterruptInfo * const SCIPD;
 extern InterruptInfo * const SCIRE;
 extern std::deque<u8> midiSendBuffer;
 
+// MIDI output, whether something is connected or not
+struct MidiOutput
+{
+	static constexpr u8 SIZE = 4;
+
+	u8 queued = 0;	// bytes that wait
+	u8 sending = 0;	// samples until the current byte is sent
+
+	void write();
+	void step();
+};
+extern MidiOutput midiOutput;
+
 extern CommonData_struct * const CommonData;
 extern DSPData_struct * const DSPData;
 extern const DSP_OUT_VOL_REG * const dsp_out_vol;

@@ -553,6 +553,7 @@ void deserialize(Deserializer& deser)
 	deser >> arm::e68k_reg_L;
 	deser >> arm::e68k_reg_M;
 	arm::e68k_inService = 0;
+	midiOutput = {};
 
 	deser.deserialize(arm::arm_Reg, arm::RN_ARM_REG_COUNT - 1);
 	deser >> arm::armIrqEnable;

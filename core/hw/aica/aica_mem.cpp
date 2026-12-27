@@ -92,6 +92,7 @@ static void writeCommonReg8(u32 reg, u8 data)
 		state.dirty = true;
 	}
 	else if (reg == 0x280c) {	// MOBUF
+		midiOutput.write();
 		if (midiReceiver != nullptr)
 			midiReceiver(data);
 	}
