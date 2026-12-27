@@ -6,8 +6,10 @@
 #include "hw/aica/aica.h"
 #include "hw/aica/aica_if.h"
 #include "hw/aica/dsp.h"
+#include "hw/aica/sgc_if.h"
 #include "hw/arm7/arm7_rec.h"
 #include "emulator.h"
+#include "serialize.h"
 
 #include "gtest/gtest.h"
 
@@ -47,6 +49,25 @@ protected:
 		*(u32*)&aica_ram[0x1000 + count * 4] = 0xea000000 | ((u32)(-count * 4 - 8) << 2);	// b pc+8-12
 		flush();
 		compile();
+	}
+
+	// The state of the processor, its memory, the voices and the DSP
+	static void save(std::vector<u8>& state)
+	{
+		if (state.empty())
+		{
+			Serializer size;
+			aica::serialize(size);
+			state.resize(size.size());
+		}
+		Serializer ser(state.data(), state.size());
+		aica::serialize(ser);
+	}
+
+	static void restore(const std::vector<u8>& state)
+	{
+		Deserializer deser(state.data(), state.size());
+		aica::deserialize(deser);
 	}
 
 	void RunOp()
@@ -1226,6 +1247,78 @@ TEST_F(AicaArmTest, MidiOutputTest)
 	// a write cancels it
 	writeAicaReg<u8>(0x280c, 0);
 	ASSERT_FALSE(flag());
+}
+
+// The last channel uses the top bit of the mask. A format write takes effect
+// without a new key on, and restoring a state must restore the old format.
+TEST_F(AicaArmTest, ChannelMemoryUseTest)
+{
+	constexpr u32 V = 63 * 0x80;
+	constexpr u64 bit = 1ull << 63;
+	writeAicaReg<u16>(V + 4, 0);
+	writeAicaReg<u16>(V + 8, 0);
+	writeAicaReg<u16>(V + 0xc, 1000);
+	writeAicaReg<u16>(V + 0x10, 31);
+	writeAicaReg<u16>(V + 0x18, 0);
+	writeAicaReg<u16>(V, 0xc200);	// looping PCM16
+	timeStep();
+	ASSERT_EQ(bit, sgc::memoryUse() & bit);
+
+	writeAicaReg<u8>(V + 1, 0x43);	// ADPCM, still at position zero
+	ASSERT_EQ(0u, sgc::memoryUse() & bit);
+	std::vector<u8> state;
+	save(state);
+	timeStep();
+	timeStep();
+	ASSERT_EQ(bit, sgc::memoryUse() & bit);
+
+	writeAicaReg<u8>(V + 1, 0x42);
+	restore(state);
+	ASSERT_EQ(0u, sgc::memoryUse() & bit);
+	writeAicaReg<u8>(V + 1, 0x42);
+	ASSERT_EQ(bit, sgc::memoryUse() & bit);
+}
+
+// Pitch changes take effect on the next sample. The square LFO phase and
+// the fractional sample position both have to survive a state restore.
+TEST_F(AicaArmTest, ChannelPitchTest)
+{
+	constexpr u32 V = 5 * 0x80;
+	const auto position = [](int samples) {
+		while (samples-- > 0)
+			timeStep();
+		return readAicaReg<u16>(0x2814);
+	};
+	Arm7Enabled = false;
+	writeAicaReg<u8>(0x280d, 5);
+	writeAicaReg<u16>(V + 4, 0);
+	writeAicaReg<u16>(V + 8, 0);
+	writeAicaReg<u16>(V + 0xc, 4000);
+	writeAicaReg<u16>(V + 0x10, 31);
+	writeAicaReg<u16>(V + 0x14, 31);
+	writeAicaReg<u16>(V + 0x18, 0);
+	writeAicaReg<u16>(V + 0x1c, 0);
+	writeAicaReg<u16>(V, 0xc200);
+	ASSERT_EQ(0u, position(1));	// key on takes effect at the end of this sample
+	ASSERT_EQ(8u, position(8));
+	writeAicaReg<u8>(V + 0x19, 8);
+	ASSERT_EQ(24u, position(8));
+
+	// At one LFO tick per sample the two halves advance by 896/1024
+	// and 1168/1024 respectively for 128 samples each.
+	writeAicaReg<u8>(V + 0x19, 0);
+	writeAicaReg<u16>(V + 0x1c, 0x8000 | (31 << 10) | (1 << 8) | (7 << 5));
+	ASSERT_EQ(135u, position(127));
+	std::vector<u8> state;
+	save(state);
+	ASSERT_EQ(136u, position(1));
+	ASSERT_EQ(282u, position(128));
+	writeAicaReg<u16>(V + 0x1c, 0);
+	writeAicaReg<u16>(V + 0x18, 0x200);
+	ASSERT_EQ(294u, position(8));
+	restore(state);
+	ASSERT_EQ(136u, position(1));
+	ASSERT_EQ(282u, position(128));
 }
 
 // Envelope and end of a sound, as read on a Dreamcast
