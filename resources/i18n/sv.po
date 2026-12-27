@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 10:37+0100\n"
-"PO-Revision-Date: 2026-12-15 10:55\n"
+"PO-Revision-Date: 2026-12-27 08:13\n"
 "Last-Translator: \n"
 "Language: sv_SE\n"
 "MIME-Version: 1.0\n"
@@ -637,39 +637,39 @@ msgstr "Visa VMU-LCD-skärmarna i spelet"
 
 #: core/ui/settings_video.cpp:239
 msgid "Show VMU on Secondary Display"
-msgstr ""
+msgstr "Visa VMU på sekundärskärmen"
 
 #: core/ui/settings_video.cpp:240
 msgid "Show the VMU LCD screen of controller A on the secondary display, if any"
-msgstr ""
+msgstr "Visa VMU:s LCD-skärm för handkontroll A på sekundärskärmen, om en sådan finns"
 
 #: core/ui/settings_video.cpp:244
 msgid "Secondary Display Scaling:"
-msgstr ""
+msgstr "Skalning på sekundärskärmen:"
 
 #: core/ui/settings_video.cpp:246
 msgid "Fit"
-msgstr ""
+msgstr "Anpassa"
 
 #: core/ui/settings_video.cpp:246
 msgid "Scale the VMU screen to fill as much of the display as possible while keeping its aspect ratio"
-msgstr ""
+msgstr "Skala VMU-skärmen så att den fyller så mycket av skärmen som möjligt med bibehållna proportioner"
 
 #: core/ui/settings_video.cpp:248
 msgid "Integer"
-msgstr ""
+msgstr "Heltal"
 
 #: core/ui/settings_video.cpp:248
 msgid "Scale the VMU screen by the largest whole number that fits, for evenly sized pixels"
-msgstr ""
+msgstr "Skala VMU-skärmen med det största heltal som får plats, så att pixlarna blir lika stora"
 
 #: core/ui/settings_video.cpp:250
 msgid "Stretch"
-msgstr ""
+msgstr "Sträck ut"
 
 #: core/ui/settings_video.cpp:250
 msgid "Stretch the VMU screen to fill the whole display, ignoring its aspect ratio"
-msgstr ""
+msgstr "Sträck ut VMU-skärmen så att den fyller hela skärmen utan att behålla proportionerna"
 
 #: core/ui/settings_video.cpp:255
 msgid "Full Framebuffer Emulation"
@@ -685,11 +685,11 @@ msgstr "Läs in anpassade texturer"
 
 #: core/ui/settings_video.cpp:259
 msgid "Load custom/high-res textures from data/textures/<game id>. Supports KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, DDS/BC7, PNG, and JPEG."
-msgstr ""
+msgstr "Läs in egna texturer i hög upplösning från data/textures/<game id>. Stöder KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, DDS/BC7, PNG och JPEG."
 
 #: core/ui/settings_video.cpp:268
 msgid "Custom Texture Preloading"
-msgstr ""
+msgstr "Förladdning av egna texturer"
 
 #: core/ui/settings_video.cpp:270
 msgid "Off"
@@ -697,7 +697,7 @@ msgstr "Av"
 
 #: core/ui/settings_video.cpp:273
 msgid "Load custom textures as needed."
-msgstr ""
+msgstr "Läs in egna texturer vid behov."
 
 #: core/ui/settings_video.cpp:275
 msgid "System Memory"
@@ -705,7 +705,7 @@ msgstr "Systemminne"
 
 #: core/ui/settings_video.cpp:278
 msgid "Preload custom textures at game start to prevent texture popping. Consumes system memory for the entire texture pack."
-msgstr ""
+msgstr "Förladda egna texturer när spelet startar för att undvika att texturer plötsligt dyker upp. Hela texturpaketet tar då plats i systemminnet."
 
 #: core/ui/settings_video.cpp:282
 msgid "Video Memory"
@@ -713,11 +713,11 @@ msgstr "Videominne"
 
 #: core/ui/settings_video.cpp:287
 msgid "Preload custom textures at game start to prevent texture popping. Consumes video memory for the entire texture pack."
-msgstr ""
+msgstr "Förladda egna texturer när spelet startar för att undvika att texturer plötsligt dyker upp. Hela texturpaketet tar då plats i grafikminnet."
 
 #: core/ui/settings_video.cpp:288
 msgid "Video-memory custom texture preloading is not supported by the current renderer."
-msgstr ""
+msgstr "Den aktuella renderaren stöder inte förladdning av egna texturer i grafikminnet."
 
 #: core/ui/settings_video.cpp:297
 msgid "Aspect Ratio"
@@ -753,11 +753,11 @@ msgstr "Ändra spelet så att det visas i 16:9 anamorfiskt format och använd ho
 
 #: core/ui/settings_video.cpp:313
 msgid "Stretch to Fill"
-msgstr ""
+msgstr "Sträck ut för att fylla"
 
 #: core/ui/settings_video.cpp:314
 msgid "Stretch the screen to fill the entire screen or window."
-msgstr ""
+msgstr "Sträck ut bilden så att den fyller hela skärmen eller fönstret."
 
 #: core/ui/settings_video.cpp:318
 msgid "Horizontal Stretching"
@@ -890,11 +890,11 @@ msgstr "Hjälper till med texturblödning vid uppskalning. Att inaktivera den ka
 
 #: core/ui/settings_video.cpp:399
 msgid "Scale Vertex Position"
-msgstr ""
+msgstr "Skala vertexposition"
 
 #: core/ui/settings_video.cpp:400
 msgid "Helps with texture corruption and depth issues on AMD and Mali GPUs. Can also help other GPUs in some cases."
-msgstr ""
+msgstr "Hjälper mot skadade texturer och djupfel på AMD- och Mali-grafikprocessorer. Kan i vissa fall även hjälpa andra grafikprocessorer."
 
 #: core/ui/settings_video.cpp:401
 msgid "Copy Rendered Textures to VRAM"
@@ -1261,11 +1261,11 @@ msgstr "Spåra dina spelprestationer med RetroAchievements.org"
 
 #: core/ui/settings_general.cpp:419
 msgid "Show Achievement Popups"
-msgstr ""
+msgstr "Visa meddelanden om prestationer"
 
 #: core/ui/settings_general.cpp:420
 msgid "Shows achievement popups in game."
-msgstr ""
+msgstr "Visar meddelanden om prestationer i spelet."
 
 #: core/ui/settings_general.cpp:422
 msgid "Enable RetroAchievements hardcore mode. Using cheats and loading a state are not allowed in this mode."
@@ -2791,7 +2791,7 @@ msgstr "Anslutningen återupptogs"
 #: core/network/ggpo.cpp:721
 #, c-format
 msgid "GGPO: unknown peer address %s"
-msgstr ""
+msgstr "GGPO: okänd motpartsadress %s"
 
 #: core/network/null_modem.h:173
 msgid "Network connected"
@@ -2867,11 +2867,11 @@ msgstr "Ansluten som plats %d"
 
 #: core/network/capcom.cpp:440
 msgid "Connected to battle server"
-msgstr ""
+msgstr "Ansluten till stridsserver"
 
 #: core/network/capcom.cpp:447
 msgid "Can't connect to battle server"
-msgstr ""
+msgstr "Det går inte att ansluta till stridsservern"
 
 #: core/rend/dx9/d3d_renderer.cpp:328
 msgid "DirectX 9 doesn't support Naomi 2 games. Select a different graphics API"
@@ -2879,7 +2879,7 @@ msgstr "DirectX 9 saknar stöd för Naomi 2-spel. Välj ett annat grafik-API"
 
 #: core/rend/metal/metal_context.mm:87
 msgid "The Metal renderer requires macOS 12 or later. Falling back to OpenGL."
-msgstr ""
+msgstr "Metal-renderaren kräver macOS 12 eller senare. Växlar till OpenGL."
 
 #: core/rend/vulkan/adreno.cpp:154
 msgid "Can't open zip file"
@@ -2907,32 +2907,33 @@ msgstr "OpenGL ES 3.0+ krävs för Naomi 2"
 
 #: core/rend/CustomTexture.cpp:1028
 msgid "Custom texture file could not be read"
-msgstr ""
+msgstr "Det gick inte att läsa den egna texturfilen"
 
 #: core/rend/CustomTexture.cpp:1031
 msgid "PNG/JPEG custom texture could not be decoded"
-msgstr ""
+msgstr "Det gick inte att avkoda den egna PNG-/JPEG-texturen"
 
 #: core/rend/CustomTexture.cpp:1034
 msgid "Compressed custom texture could not be loaded.\n"
 "Supported formats: KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S, and DDS/BC7"
-msgstr ""
+msgstr "Den komprimerade egna texturen kunde inte läsas in.\n"
+"Format som stöds: KTX2/XUBC7, KTX2/XUASTC, KTX2/ETC1S och DDS/BC7"
 
 #: core/rend/CustomTexture.cpp:1037
 msgid "Custom texture exceeds the renderer's maximum texture dimensions"
-msgstr ""
+msgstr "Den egna texturen överskrider renderarens maximala texturmått"
 
 #: core/rend/CustomTexture.cpp:1040
 msgid "Custom texture could not be uploaded to the GPU"
-msgstr ""
+msgstr "Den egna texturen kunde inte laddas upp till GPU:n"
 
 #: core/rend/CustomTexture.cpp:1043
 msgid "Custom texture memory allocation failed"
-msgstr ""
+msgstr "Minnesallokeringen för den egna texturen misslyckades"
 
 #: core/rend/CustomTexture.cpp:1046
 msgid "DirectX 9 supports PNG/JPEG custom textures only"
-msgstr ""
+msgstr "DirectX 9 stöder endast egna texturer i PNG-/JPEG-format"
 
 #: core/emulator.cpp:646
 #, c-format
