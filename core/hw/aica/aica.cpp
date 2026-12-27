@@ -55,7 +55,7 @@ static void update_arm_interrupts()
 }
 
 //sh4 side
-static bool UpdateSh4Ints()
+static void UpdateSh4Ints()
 {
 	u32 p_ints = MCIEB->full & MCIPD->full;
 	if (p_ints)
@@ -63,13 +63,11 @@ static bool UpdateSh4Ints()
 		if ((SB_ISTEXT & SH4_IRQ_BIT) == 0)
 			// if no interrupt is already pending then raise one
 			asic_RaiseInterrupt(holly_SPU_IRQ);
-		return true;
 	}
 	else
 	{
 		if ((SB_ISTEXT & SH4_IRQ_BIT) != 0)
 			asic_CancelInterrupt(holly_SPU_IRQ);
-		return false;
 	}
 }
 
@@ -180,8 +178,7 @@ void writeTimerAndIntReg(u32 reg, T data)
 
 	case MCIEB_addr:
 		MCIEB->full = data & 0x7ff;
-		if (UpdateSh4Ints())
-			arm::avoidRaceCondition();
+		UpdateSh4Ints();
 		break;
 
 	case MCIPD_addr:
@@ -189,8 +186,7 @@ void writeTimerAndIntReg(u32 reg, T data)
 		if (data & (1 << 5))
 		{
 			MCIPD->SCPU = 1;
-			if (UpdateSh4Ints())
-				arm::avoidRaceCondition();
+			UpdateSh4Ints();
 		}
 		break;
 

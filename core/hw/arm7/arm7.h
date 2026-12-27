@@ -9,8 +9,6 @@ void term();
 void reset();
 void run(u32 samples);
 void enable(bool enabled);
-// Called when the arm interrupts the SH4 to make sure it has enough cycles to finish what it's doing.
-void avoidRaceCondition();
 
 enum Arm7Reg
 {
@@ -43,8 +41,8 @@ enum Arm7Reg
 	SPSR_FIQ     = 44,
 	RN_PSR_FLAGS = 45,
 	R15_ARM_NEXT = 46,
-	INTR_PEND    = 47,
-	CYCL_CNT     = 48,
+	INTR_PEND    = 47, // Not used any more. Keeps its place in save states.
+	CYCL_CNT     = 48, // Not used any more. Keeps its place in save states.
 	RN_SCRATCH   = 49,
 
 	RN_ARM_REG_COUNT,
@@ -99,14 +97,39 @@ typedef union
 
 alignas(8) extern reg_pair arm_Reg[RN_ARM_REG_COUNT];
 
-// AICA ARM cpu clock: 22.5792 MHz
-#define ARM_CYCLES_PER_SAMPLE (AICA_ARM_CLOCK / 44100)
-extern int arm7ClockTicks;
+// Where the ARM7 is in the current sample, in cycles
+struct Timing
+{
+	int now;
+	int lastStep;		// when the last step started
+	int previousStep;	// and the one before
+	int fiqLineChangedAt;
+	bool fiqLine;
+	bool sampledFiqEnabled;	// FIQ enable takes effect one instruction later
+	// Only used within a sample
+	bool internal;		// the last step was no memory access
+	bool offGrid;		// the last access was to memory, and didn't start on a multiple of 8
+};
+extern Timing timing;
+
+extern u8 cpuBitsSet[256];
 
 extern bool armIrqEnable;
 extern bool armFiqEnable;
 extern int armMode;
 extern bool Arm7Enabled;
+
+// Bit n: the condition is met when NZCV is n
+constexpr u16 conditions[16] = {
+	0xf0f0, 0x0f0f,		// EQ, NE
+	0xcccc, 0x3333,		// CS, CC
+	0xff00, 0x00ff,		// MI, PL
+	0xaaaa, 0x5555,		// VS, VC
+	0x0c0c, 0xf3f3,		// HI, LS
+	0xaa55, 0x55aa,		// GE, LT
+	0x0a05, 0xf5fa,		// GT, LE
+	0xffff, 0x0000		// AL, never
+};
 
 void CPUFiq();
 void CPUUpdateCPSR();

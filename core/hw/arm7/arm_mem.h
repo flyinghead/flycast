@@ -51,7 +51,6 @@ extern u32 e68k_reg_L;
 extern u32 e68k_reg_M;
 extern u32 e68k_inService;
 
-void update_armintc();
 void interruptChange(u32 L);
 
 } // namespace aica::arm

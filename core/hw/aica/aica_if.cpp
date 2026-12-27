@@ -520,7 +520,7 @@ void serialize(Serializer& ser)
 	ser << arm::armFiqEnable;
 	ser << arm::armMode;
 	ser << arm::Arm7Enabled;
-	ser << arm::arm7ClockTicks;
+	ser << int(0);	// arm7ClockTicks in V62
 
 	dsp::state.serialize(ser);
 
@@ -560,7 +560,9 @@ void deserialize(Deserializer& deser)
 	deser >> arm::armFiqEnable;
 	deser >> arm::armMode;
 	deser >> arm::Arm7Enabled;
-	deser >> arm::arm7ClockTicks;
+	deser.skip<int>();	// arm7ClockTicks
+	arm::timing = {};
+	arm::timing.sampledFiqEnabled = arm::armFiqEnable;
 
 	dsp::state.deserialize(deser);
 

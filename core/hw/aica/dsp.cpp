@@ -113,6 +113,7 @@ void init()
 	state.RBP = 0;
 	state.MDEC_CT = 1;
 	state.dirty = true;
+	state.memoryMaskDirty = true;
 
 	recInit();
 }
@@ -120,13 +121,28 @@ void init()
 void writeProg(u32 addr)
 {
 	if (addr >= 0x3400 && addr < 0x3C00)
-		state.dirty = true;
+		state.dirty = state.memoryMaskDirty = true;
 }
 
 void term()
 {
 	state.stopped = true;
 	recTerm();
+}
+
+// A Dreamcast's sound processor waits for the DSP even when we don't emulate it
+u64 memoryUse(bool oddSteps)
+{
+	static u64 steps[2];
+	if (state.memoryMaskDirty)
+	{
+		state.memoryMaskDirty = false;
+		steps[0] = steps[1] = 0;
+		for (int i = 0; i < 128; i++)
+			if (DSPData->MPRO[i * 4 + 2] & 0x6000)	// MWT, MRD
+				steps[i & 1] |= 1ull << (i / 2);
+	}
+	return steps[oddSteps];
 }
 
 void step()

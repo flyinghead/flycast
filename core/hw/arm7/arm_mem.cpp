@@ -11,8 +11,11 @@ namespace aica::arm
 //Set to true when aica interrupt is pending
 bool aica_interr;
 u32 aica_reg_L;
-//Set to true when the out of the intc is 1
-bool e68k_out;
+
+// e68k: the sound chip handles interrupt levels like a 68000, the sound CPU
+// of the Saturn. Reading L accepts an interrupt, writing M ends it.
+// The result is one line to the ARM7: FIQ.
+bool e68k_out;	// the FIQ line
 u32 e68k_reg_L;
 u32 e68k_reg_M; //constant ?
 // Levels that were read from L but not ended by a write to M yet, one bit for each
@@ -27,8 +30,6 @@ void update_e68k()
 		//Set the pending signal
 		e68k_out = true;
 		e68k_reg_L = aica_reg_L;
-
-		update_armintc();
 	}
 }
 
@@ -49,7 +50,6 @@ static u32 e68k_AcceptInterrupt()
 		e68k_out = false;
 		e68k_inService |= 1 << level;
 		update_e68k();
-		update_armintc();
 	}
 	return level;
 }
