@@ -63,8 +63,11 @@ private:
 void InitAudio();
 void TermAudio();
 void WriteSample(s16 right, s16 left);
+// Writes the console audio to a WAV file until StopAudioCapture() is called or the game is unloaded.
+// The capture also ends if the file can't be written or reaches the maximum size of a WAV file (6h46).
 bool StartAudioCapture(const std::string& path, std::string& error);
-void StopAudioCapture();
+// Returns false and sets error if the capture ended early or the file couldn't be finished
+bool StopAudioCapture(std::string& error);
 
 void StartAudioRecording(bool eight_khz);
 u32 RecordAudio(void *buffer, u32 samples);

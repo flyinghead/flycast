@@ -30,6 +30,7 @@ target_sources(${PROJECT_NAME} PRIVATE
         src/WinCEMmuTest.cpp
         src/HttpTest.cpp
         src/IniFileTest.cpp
+        src/audio/AudioCaptureTest.cpp
         src/hw/modem/v42Test.cpp
         src/hw/modem/v42bisTest.cpp
         src/hw/gdrom/GdromSubcodeTest.cpp

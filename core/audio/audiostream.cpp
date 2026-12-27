@@ -18,11 +18,16 @@ std::vector<AudioBackend *> *AudioBackend::backends;
 static bool audio_recording_started;
 static bool eight_khz;
 
+// The RIFF chunk size is 32 bits and also counts the 36 header bytes that follow it
+constexpr u32 MAX_CAPTURE_BYTES = (0xffffffffu - 36) / sizeof(SoundFrame) * sizeof(SoundFrame);
+
 static std::mutex captureMutex;
+static std::atomic<bool> capturing;	// lets WriteSample() skip the lock when no capture is running
 static FILE *captureFile;
-static u64 captureDataBytes;
+static u32 captureDataBytes;
 static SoundFrame captureBuffer[SAMPLE_COUNT];
 static u32 captureWritePtr;
+static std::string captureError;	// why the capture ended early. Cleared once reported to the caller.
 
 static void writeLe16(u8 *dst, u16 v)
 {
@@ -38,7 +43,7 @@ static void writeLe32(u8 *dst, u32 v)
 	dst[3] = (u8)((v >> 24) & 0xff);
 }
 
-static void writeWavHeader(FILE *f, u32 dataBytes)
+static bool writeWavHeader(FILE *f, u32 dataBytes)
 {
 	u8 hdr[44];
 	std::memcpy(hdr + 0, "RIFF", 4);
@@ -54,46 +59,79 @@ static void writeWavHeader(FILE *f, u32 dataBytes)
 	writeLe16(hdr + 34, 16);        // bits per sample
 	std::memcpy(hdr + 36, "data", 4);
 	writeLe32(hdr + 40, dataBytes);
-	std::fseek(f, 0, SEEK_SET);
-	std::fwrite(hdr, sizeof(hdr), 1, f);
+	return std::fseek(f, 0, SEEK_SET) == 0
+			&& std::fwrite(hdr, sizeof(hdr), 1, f) == 1;
 }
 
+// Writes the buffered samples. Sets captureError if some of them can't be written.
 static void flushCaptureLocked()
 {
-	if (captureFile != nullptr && captureWritePtr > 0) {
-		size_t bytes = (size_t)captureWritePtr * sizeof(SoundFrame);
-		if (std::fwrite(captureBuffer, 1, bytes, captureFile) == bytes)
-			captureDataBytes += bytes;
-		captureWritePtr = 0;
+	const u32 room = (MAX_CAPTURE_BYTES - captureDataBytes) / sizeof(SoundFrame);
+	const u32 count = std::min(captureWritePtr, room);
+	const u32 written = (u32)std::fwrite(captureBuffer, sizeof(SoundFrame), count, captureFile);
+	captureDataBytes += written * sizeof(SoundFrame);
+	if (written != count)
+		captureError = "Failed to write to the audio capture file";
+	else if (count != captureWritePtr)
+		captureError = "The audio capture reached the maximum size of a WAV file";
+	captureWritePtr = 0;
+}
+
+static void closeCaptureLocked()
+{
+	capturing = false;
+	bool success = writeWavHeader(captureFile, captureDataBytes);
+	if (std::fclose(captureFile) != 0)
+		success = false;
+	captureFile = nullptr;
+	if (!success && captureError.empty())
+		captureError = "Failed to finish the audio capture file";
+	if (!captureError.empty())
+		ERROR_LOG(AUDIO, "%s", captureError.c_str());
+}
+
+static void stopCaptureLocked()
+{
+	if (captureFile != nullptr)
+	{
+		flushCaptureLocked();
+		closeCaptureLocked();
 	}
 }
 
 bool StartAudioCapture(const std::string& path, std::string& error)
 {
-	StopAudioCapture();
+	StopAudioCapture(error);
+	error.clear();
 	FILE *f = nowide::fopen(path.c_str(), "wb");
 	if (f == nullptr) {
 		error = "Failed to open audio capture file: " + path;
 		return false;
 	}
-	writeWavHeader(f, 0);
+	// Samples are already written in blocks. Without a second buffer, a write error is reported right away
+	// and captureDataBytes is what the file really contains.
+	std::setvbuf(f, nullptr, _IONBF, 0);
+	if (!writeWavHeader(f, 0)) {
+		error = "Failed to write audio capture file: " + path;
+		std::fclose(f);
+		nowide::remove(path.c_str());
+		return false;
+	}
 	std::lock_guard<std::mutex> lock(captureMutex);
 	captureFile = f;
 	captureDataBytes = 0;
 	captureWritePtr = 0;
+	capturing = true;
 	return true;
 }
 
-void StopAudioCapture()
+bool StopAudioCapture(std::string& error)
 {
 	std::lock_guard<std::mutex> lock(captureMutex);
-	if (captureFile == nullptr)
-		return;
-	flushCaptureLocked();
-	u32 dataBytes = captureDataBytes > 0xffffffffULL ? 0xffffffffU : (u32)captureDataBytes;
-	writeWavHeader(captureFile, dataBytes);
-	std::fclose(captureFile);
-	captureFile = nullptr;
+	stopCaptureLocked();
+	error = std::move(captureError);
+	captureError.clear();
+	return error.empty();
 }
 
 AudioBackend *AudioBackend::getBackend(const std::string& slug)
@@ -131,13 +169,20 @@ AudioBackend *AudioBackend::getBackend(const std::string& slug)
 
 void WriteSample(s16 r, s16 l)
 {
+	if (capturing)
 	{
 		std::lock_guard<std::mutex> lock(captureMutex);
-		if (captureFile != nullptr) {
+		// The capture may have been stopped in the meantime
+		if (captureFile != nullptr)
+		{
 			captureBuffer[captureWritePtr].l = l;
 			captureBuffer[captureWritePtr].r = r;
 			if (++captureWritePtr == SAMPLE_COUNT)
+			{
 				flushCaptureLocked();
+				if (!captureError.empty())
+					closeCaptureLocked();
+			}
 		}
 	}
 
@@ -245,7 +290,10 @@ static void registerForEvents()
 		writePtr = 0;
 	};
 	EventManager::listen(Event::Terminate, callback);
-	EventManager::listen(Event::Terminate, [](Event, void *) { StopAudioCapture(); });
+	EventManager::listen(Event::Terminate, [](Event, void *) {
+		std::lock_guard<std::mutex> lock(captureMutex);
+		stopCaptureLocked();
+	});
 	EventManager::listen(Event::LoadState, callback);
 }
 
