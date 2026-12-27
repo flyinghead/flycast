@@ -1,3 +1,12 @@
+if(NINTENDO_SWITCH2)
+	# no faults to handle, the code caches from libounce's Jit
+	target_sources(${PROJECT_NAME} PRIVATE
+		../switch2/libounce_vmem.cpp
+		stubs.c
+		nswitch.h
+		ucontext.h
+		directory.cpp)
+else()
 target_sources(${PROJECT_NAME} PRIVATE
 		libnx_vmem.cpp
 		stubs.c
@@ -5,6 +14,7 @@ target_sources(${PROJECT_NAME} PRIVATE
 		nswitch.h
 		ucontext.h
 		directory.cpp)
+endif()
 if(NOT LIBRETRO)
 	target_sources(${PROJECT_NAME} PRIVATE
 		i18n.cpp

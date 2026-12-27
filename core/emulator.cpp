@@ -871,15 +871,9 @@ void Emulator::stop()
 	}
 	else
 	{
-#ifdef __ANDROID__
-		// defer stopping audio until after the current frame is finished
-		// normally only useful on android due to multithreading
-		stopRequested = true;
-#else
 		TermAudio();
 		nvmem::saveFiles();
 		EventManager::event(Event::Pause);
-#endif
 	}
 }
 
@@ -1070,7 +1064,6 @@ void Emulator::start()
 	}
 	else
 	{
-		stopRequested = false;
 		InitAudio();
 	}
 
@@ -1109,14 +1102,6 @@ bool Emulator::render()
 
 	if (!config::ThreadedRendering)
 	{
-		if (stopRequested)
-		{
-			stopRequested = false;
-			TermAudio();
-			nvmem::saveFiles();
-			EventManager::event(Event::Pause);
-			return false;
-		}
 		if (state != Running)
 			return false;
 		run();

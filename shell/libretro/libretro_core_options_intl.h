@@ -4545,27 +4545,27 @@ struct retro_core_options_v2 options_ast = {
 #define OPTION_VAL_70_BE "70 %"
 #define OPTION_VAL_80_BE "80 %"
 #define OPTION_VAL_90_BE "90 %"
-#define OPTION_VAL_100_O50_BE NULL
-#define OPTION_VAL_110_O50_BE NULL
-#define OPTION_VAL_120_O50_BE NULL
-#define OPTION_VAL_130_O50_BE NULL
-#define OPTION_VAL_140_O50_BE NULL
-#define OPTION_VAL_150_O50_BE NULL
-#define OPTION_VAL_160_O50_BE NULL
-#define OPTION_VAL_170_O50_BE NULL
-#define OPTION_VAL_180_O50_BE NULL
-#define OPTION_VAL_190_O50_BE NULL
-#define OPTION_VAL_200_O50_BE NULL
-#define OPTION_VAL_210_O50_BE NULL
-#define OPTION_VAL_220_O50_BE NULL
-#define OPTION_VAL_230_O50_BE NULL
-#define OPTION_VAL_240_O50_BE NULL
-#define OPTION_VAL_250_O50_BE NULL
-#define OPTION_VAL_260_O50_BE NULL
-#define OPTION_VAL_270_O50_BE NULL
-#define OPTION_VAL_280_O50_BE NULL
-#define OPTION_VAL_290_O50_BE NULL
-#define OPTION_VAL_300_O50_BE NULL
+#define OPTION_VAL_100_O50_BE "100 %"
+#define OPTION_VAL_110_O50_BE "110 %"
+#define OPTION_VAL_120_O50_BE "120 %"
+#define OPTION_VAL_130_O50_BE "130 %"
+#define OPTION_VAL_140_O50_BE "140 %"
+#define OPTION_VAL_150_O50_BE "150 %"
+#define OPTION_VAL_160_O50_BE "160 %"
+#define OPTION_VAL_170_O50_BE "170 %"
+#define OPTION_VAL_180_O50_BE "180 %"
+#define OPTION_VAL_190_O50_BE "190 %"
+#define OPTION_VAL_200_O50_BE "200 %"
+#define OPTION_VAL_210_O50_BE "210 %"
+#define OPTION_VAL_220_O50_BE "220 %"
+#define OPTION_VAL_230_O50_BE "230 %"
+#define OPTION_VAL_240_O50_BE "240 %"
+#define OPTION_VAL_250_O50_BE "250 %"
+#define OPTION_VAL_260_O50_BE "260 %"
+#define OPTION_VAL_270_O50_BE "270 %"
+#define OPTION_VAL_280_O50_BE "280 %"
+#define OPTION_VAL_290_O50_BE "290 %"
+#define OPTION_VAL_300_O50_BE "300 %"
 #define CORE_OPTION_NAME_LIGHTGUN1_CROSSHAIR_LABEL_BE "Адлюстраванне прыцэла пісталета 1"
 #define OPTION_VAL_WHITE_BE "Белы"
 #define OPTION_VAL_RED_BE "Чырвоная"
@@ -21509,7 +21509,7 @@ struct retro_core_options_v2 options_da = {
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_DE "Hilft im Fall von Texture Bleeding beim Hochskalieren. Ein Deaktivieren kann helfen, wenn in 2D-Spielen Pixel beim Hochskalieren verformt werden (MVC2, CVS, KOF usw.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_DE NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_DE "Führt die GPU und CPU in verschiedenen Prozessen aus. Sehr empfohlen."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_DE NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_DE "Vblank-Taktung"
 #define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_DE NULL
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_DE "Automatisches Bilder überspringen"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_DE "Überspringt Bilder automatisch, wenn der Emulator langsam läuft. Hinweis: Diese Einstellung gilt nur, wenn 'Threaded Rendering' aktiviert ist."
@@ -21601,27 +21601,27 @@ struct retro_core_options_v2 options_da = {
 #define OPTION_VAL_70_DE "70 %"
 #define OPTION_VAL_80_DE "80 %"
 #define OPTION_VAL_90_DE "90 %"
-#define OPTION_VAL_100_O50_DE NULL
-#define OPTION_VAL_110_O50_DE NULL
-#define OPTION_VAL_120_O50_DE NULL
-#define OPTION_VAL_130_O50_DE NULL
-#define OPTION_VAL_140_O50_DE NULL
-#define OPTION_VAL_150_O50_DE NULL
-#define OPTION_VAL_160_O50_DE NULL
-#define OPTION_VAL_170_O50_DE NULL
-#define OPTION_VAL_180_O50_DE NULL
-#define OPTION_VAL_190_O50_DE NULL
-#define OPTION_VAL_200_O50_DE NULL
-#define OPTION_VAL_210_O50_DE NULL
-#define OPTION_VAL_220_O50_DE NULL
-#define OPTION_VAL_230_O50_DE NULL
-#define OPTION_VAL_240_O50_DE NULL
-#define OPTION_VAL_250_O50_DE NULL
-#define OPTION_VAL_260_O50_DE NULL
-#define OPTION_VAL_270_O50_DE NULL
-#define OPTION_VAL_280_O50_DE NULL
-#define OPTION_VAL_290_O50_DE NULL
-#define OPTION_VAL_300_O50_DE NULL
+#define OPTION_VAL_100_O50_DE "100 %"
+#define OPTION_VAL_110_O50_DE "110 %"
+#define OPTION_VAL_120_O50_DE "120 %"
+#define OPTION_VAL_130_O50_DE "130 %"
+#define OPTION_VAL_140_O50_DE "140 %"
+#define OPTION_VAL_150_O50_DE "150 %"
+#define OPTION_VAL_160_O50_DE "160 %"
+#define OPTION_VAL_170_O50_DE "170 %"
+#define OPTION_VAL_180_O50_DE "180 %"
+#define OPTION_VAL_190_O50_DE "190 %"
+#define OPTION_VAL_200_O50_DE "200 %"
+#define OPTION_VAL_210_O50_DE "210 %"
+#define OPTION_VAL_220_O50_DE "220 %"
+#define OPTION_VAL_230_O50_DE "230 %"
+#define OPTION_VAL_240_O50_DE "240 %"
+#define OPTION_VAL_250_O50_DE "250 %"
+#define OPTION_VAL_260_O50_DE "260 %"
+#define OPTION_VAL_270_O50_DE "270 %"
+#define OPTION_VAL_280_O50_DE "280 %"
+#define OPTION_VAL_290_O50_DE "290 %"
+#define OPTION_VAL_300_O50_DE "300 %"
 #define CORE_OPTION_NAME_LIGHTGUN1_CROSSHAIR_LABEL_DE "Anzeige Pistolen-Fadenkreuz 1"
 #define OPTION_VAL_WHITE_DE "Weiß"
 #define OPTION_VAL_RED_DE "Rot"
@@ -30037,8 +30037,8 @@ struct retro_core_options_v2 options_eo = {
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_ES "Ayuda cuando las texturas muestren bordes sangrados al escalarlas. Desactivar esta opción puede ser útil si hay distorsión de píxeles al escalar juegos 2D (MVC2, CVS, KOF, etcétera)."
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_ES "Renderizado multihilo"
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_ES "Ejecuta la GPU y la CPU en hilos distintos. Muy recomendado."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_ES NULL
-#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_ES NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_ES "Ritmo de VBLANKs"
+#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_ES "Cada fotograma ejecutado por el front-end emulará exactamente una interrupción vertical (VBLANK), tanto si el juego ha dibujado en ella como si no. Para aquellos front-ends que calculan el ritmo del núcleo según su velocidad de fotogramas en vez de por los bloques de audio; sin esta opción, las pantallas de carga que no dibujan nada ejecutarán varios VBLANK por fotograma y su sonido se reproducirá por ráfagas, y si se utiliza el Renderizado multihilo, todo juego que se dibuje a 30 FPS se ejecutará al doble de su velocidad normal."
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_ES "Omisión automática de fotogramas"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_ES "Omite fotogramas de forma automática cuando el emulador se esté ejecutando lentamente. Nota: este ajuste solo se aplicará cuando el renderizado multihilo esté activado."
 #define OPTION_VAL_SOME_ES NULL
@@ -30129,27 +30129,27 @@ struct retro_core_options_v2 options_eo = {
 #define OPTION_VAL_70_ES "70 %"
 #define OPTION_VAL_80_ES "80 %"
 #define OPTION_VAL_90_ES "90 %"
-#define OPTION_VAL_100_O50_ES NULL
-#define OPTION_VAL_110_O50_ES NULL
-#define OPTION_VAL_120_O50_ES NULL
-#define OPTION_VAL_130_O50_ES NULL
-#define OPTION_VAL_140_O50_ES NULL
-#define OPTION_VAL_150_O50_ES NULL
-#define OPTION_VAL_160_O50_ES NULL
-#define OPTION_VAL_170_O50_ES NULL
-#define OPTION_VAL_180_O50_ES NULL
-#define OPTION_VAL_190_O50_ES NULL
-#define OPTION_VAL_200_O50_ES NULL
-#define OPTION_VAL_210_O50_ES NULL
-#define OPTION_VAL_220_O50_ES NULL
-#define OPTION_VAL_230_O50_ES NULL
-#define OPTION_VAL_240_O50_ES NULL
-#define OPTION_VAL_250_O50_ES NULL
-#define OPTION_VAL_260_O50_ES NULL
-#define OPTION_VAL_270_O50_ES NULL
-#define OPTION_VAL_280_O50_ES NULL
-#define OPTION_VAL_290_O50_ES NULL
-#define OPTION_VAL_300_O50_ES NULL
+#define OPTION_VAL_100_O50_ES "100 %"
+#define OPTION_VAL_110_O50_ES "110 %"
+#define OPTION_VAL_120_O50_ES "120 %"
+#define OPTION_VAL_130_O50_ES "130 %"
+#define OPTION_VAL_140_O50_ES "140 %"
+#define OPTION_VAL_150_O50_ES "150 %"
+#define OPTION_VAL_160_O50_ES "160 %"
+#define OPTION_VAL_170_O50_ES "170 %"
+#define OPTION_VAL_180_O50_ES "180 %"
+#define OPTION_VAL_190_O50_ES "190 %"
+#define OPTION_VAL_200_O50_ES "200 %"
+#define OPTION_VAL_210_O50_ES "210 %"
+#define OPTION_VAL_220_O50_ES "220 %"
+#define OPTION_VAL_230_O50_ES "230 %"
+#define OPTION_VAL_240_O50_ES "240 %"
+#define OPTION_VAL_250_O50_ES "250 %"
+#define OPTION_VAL_260_O50_ES "260 %"
+#define OPTION_VAL_270_O50_ES "270 %"
+#define OPTION_VAL_280_O50_ES "280 %"
+#define OPTION_VAL_290_O50_ES "290 %"
+#define OPTION_VAL_300_O50_ES "300 %"
 #define CORE_OPTION_NAME_LIGHTGUN1_CROSSHAIR_LABEL_ES "Mostrar punto de mira del arma 1"
 #define OPTION_VAL_WHITE_ES "Blanco"
 #define OPTION_VAL_RED_ES "Rojo"
@@ -34393,27 +34393,27 @@ struct retro_core_options_v2 options_fa = {
 #define OPTION_VAL_70_FI "70 %"
 #define OPTION_VAL_80_FI "80 %"
 #define OPTION_VAL_90_FI "90 %"
-#define OPTION_VAL_100_O50_FI NULL
-#define OPTION_VAL_110_O50_FI NULL
-#define OPTION_VAL_120_O50_FI NULL
-#define OPTION_VAL_130_O50_FI NULL
-#define OPTION_VAL_140_O50_FI NULL
-#define OPTION_VAL_150_O50_FI NULL
-#define OPTION_VAL_160_O50_FI NULL
-#define OPTION_VAL_170_O50_FI NULL
-#define OPTION_VAL_180_O50_FI NULL
-#define OPTION_VAL_190_O50_FI NULL
-#define OPTION_VAL_200_O50_FI NULL
-#define OPTION_VAL_210_O50_FI NULL
-#define OPTION_VAL_220_O50_FI NULL
-#define OPTION_VAL_230_O50_FI NULL
-#define OPTION_VAL_240_O50_FI NULL
-#define OPTION_VAL_250_O50_FI NULL
-#define OPTION_VAL_260_O50_FI NULL
-#define OPTION_VAL_270_O50_FI NULL
-#define OPTION_VAL_280_O50_FI NULL
-#define OPTION_VAL_290_O50_FI NULL
-#define OPTION_VAL_300_O50_FI NULL
+#define OPTION_VAL_100_O50_FI "100 %"
+#define OPTION_VAL_110_O50_FI "110 %"
+#define OPTION_VAL_120_O50_FI "120 %"
+#define OPTION_VAL_130_O50_FI "130 %"
+#define OPTION_VAL_140_O50_FI "140 %"
+#define OPTION_VAL_150_O50_FI "150 %"
+#define OPTION_VAL_160_O50_FI "160 %"
+#define OPTION_VAL_170_O50_FI "170 %"
+#define OPTION_VAL_180_O50_FI "180 %"
+#define OPTION_VAL_190_O50_FI "190 %"
+#define OPTION_VAL_200_O50_FI "200 %"
+#define OPTION_VAL_210_O50_FI "210 %"
+#define OPTION_VAL_220_O50_FI "220 %"
+#define OPTION_VAL_230_O50_FI "230 %"
+#define OPTION_VAL_240_O50_FI "240 %"
+#define OPTION_VAL_250_O50_FI "250 %"
+#define OPTION_VAL_260_O50_FI "260 %"
+#define OPTION_VAL_270_O50_FI "270 %"
+#define OPTION_VAL_280_O50_FI "280 %"
+#define OPTION_VAL_290_O50_FI "290 %"
+#define OPTION_VAL_300_O50_FI "300 %"
 #define CORE_OPTION_NAME_LIGHTGUN1_CROSSHAIR_LABEL_FI NULL
 #define OPTION_VAL_WHITE_FI "Valkoinen"
 #define OPTION_VAL_RED_FI "Punainen"
@@ -36525,27 +36525,27 @@ struct retro_core_options_v2 options_fi = {
 #define OPTION_VAL_70_FR "70 %"
 #define OPTION_VAL_80_FR "80 %"
 #define OPTION_VAL_90_FR "90 %"
-#define OPTION_VAL_100_O50_FR NULL
-#define OPTION_VAL_110_O50_FR NULL
-#define OPTION_VAL_120_O50_FR NULL
-#define OPTION_VAL_130_O50_FR NULL
-#define OPTION_VAL_140_O50_FR NULL
-#define OPTION_VAL_150_O50_FR NULL
-#define OPTION_VAL_160_O50_FR NULL
-#define OPTION_VAL_170_O50_FR NULL
-#define OPTION_VAL_180_O50_FR NULL
-#define OPTION_VAL_190_O50_FR NULL
-#define OPTION_VAL_200_O50_FR NULL
-#define OPTION_VAL_210_O50_FR NULL
-#define OPTION_VAL_220_O50_FR NULL
-#define OPTION_VAL_230_O50_FR NULL
-#define OPTION_VAL_240_O50_FR NULL
-#define OPTION_VAL_250_O50_FR NULL
-#define OPTION_VAL_260_O50_FR NULL
-#define OPTION_VAL_270_O50_FR NULL
-#define OPTION_VAL_280_O50_FR NULL
-#define OPTION_VAL_290_O50_FR NULL
-#define OPTION_VAL_300_O50_FR NULL
+#define OPTION_VAL_100_O50_FR "100 %"
+#define OPTION_VAL_110_O50_FR "110 %"
+#define OPTION_VAL_120_O50_FR "120 %"
+#define OPTION_VAL_130_O50_FR "130 %"
+#define OPTION_VAL_140_O50_FR "140 %"
+#define OPTION_VAL_150_O50_FR "150 %"
+#define OPTION_VAL_160_O50_FR "160 %"
+#define OPTION_VAL_170_O50_FR "170 %"
+#define OPTION_VAL_180_O50_FR "180 %"
+#define OPTION_VAL_190_O50_FR "190 %"
+#define OPTION_VAL_200_O50_FR "200 %"
+#define OPTION_VAL_210_O50_FR "210 %"
+#define OPTION_VAL_220_O50_FR "220 %"
+#define OPTION_VAL_230_O50_FR "230 %"
+#define OPTION_VAL_240_O50_FR "240 %"
+#define OPTION_VAL_250_O50_FR "250 %"
+#define OPTION_VAL_260_O50_FR "260 %"
+#define OPTION_VAL_270_O50_FR "270 %"
+#define OPTION_VAL_280_O50_FR "280 %"
+#define OPTION_VAL_290_O50_FR "290 %"
+#define OPTION_VAL_300_O50_FR "300 %"
 #define CORE_OPTION_NAME_LIGHTGUN1_CROSSHAIR_LABEL_FR "Afficher le viseur du pistolet 1"
 #define OPTION_VAL_WHITE_FR "Blanc"
 #define OPTION_VAL_RED_FR "Rouge"
@@ -38565,8 +38565,8 @@ struct retro_core_options_v2 options_fr = {
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_GA "Cuidíonn sé le cás fuilithe uigeachta agus uas-scálú á dhéanamh. Is féidir le díchumasú cabhrú má tá picteilíní ag saobhadh agus uas-scálú á dhéanamh i gcluichí 2T (MVC2, CVS, KOF, srl.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_GA "Rindreáil Snáithithe"
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_GA "Ritheann sé an GPU agus an LAP ar shnáitheanna difriúla. Moltar go mór."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_GA NULL
-#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_GA NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_GA "Luasú Vblank"
+#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_GA "Déanann gach fráma a ritheann an tosaigh aithris ar vblank amháin go díreach, bíodh an cluiche tar éis tarraingt nó ná bíodh. I gcás tosaigh a luasghéaraíonn an croílár de réir a ráta fráma seachas trí bhlocáil ar fhuaim; gan é sin, ritheann scáileáin lódála nach dtarraingíonn aon rud roinnt vblanks in aghaidh an fhráma agus tagann a bhfuaim i bpléascanna, agus le Rindreáil Snáithithe ritheann cluiche a tharraingíonn ag 30 fps ag luas dúbailte."
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_GA "Fráma Uathoibríoch Léim"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_GA "Léim go huathoibríoch frámaí nuair a bhíonn an t-aithriseoir ag rith go mall. Tabhair faoi deara: Ní bhaineann an socrú seo ach amháin nuair a bhíonn 'Rindreáil Snáithithe' cumasaithe."
 #define OPTION_VAL_SOME_GA "Gnáth"
@@ -55524,8 +55524,8 @@ struct retro_core_options_v2 options_ja = {
 #define CORE_OPTION_NAME_ALLOW_SERVICE_BUTTONS_INFO_0_KO "아케이드 게임에서 캐비넷 설정에 들어가기 위한 서비스 버튼을 활성화합니다."
 #define CORE_OPTION_NAME_FORCE_FREEPLAY_LABEL_KO "NAOMI 게임을 무료 플레이로 설정"
 #define CORE_OPTION_NAME_FORCE_FREEPLAY_INFO_0_KO "무료 플레이를 위해 게임의 코인 설정을 수정합니다."
-#define CORE_OPTION_NAME_COIN_LIMIT_LABEL_KO NULL
-#define CORE_OPTION_NAME_COIN_LIMIT_INFO_0_KO NULL
+#define CORE_OPTION_NAME_COIN_LIMIT_LABEL_KO "코인 제한"
+#define CORE_OPTION_NAME_COIN_LIMIT_INFO_0_KO "지정된 개수를 초과하는 코인 투입을 차단합니다."
 #define CORE_OPTION_NAME_EMULATE_BBA_LABEL_KO "브로드밴드 어댑터 에뮬레이션"
 #define CORE_OPTION_NAME_EMULATE_BBA_INFO_0_KO "모뎀 대신 이더넷 브로드밴드 어댑터를 에뮬레이트합니다. (재시작 필요)"
 #define CORE_OPTION_NAME_UPNP_LABEL_KO "UPnP 활성화"
@@ -55621,8 +55621,8 @@ struct retro_core_options_v2 options_ja = {
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_KO "업스케일 시 텍스처 블리딩 문제를 완화합니다. 비활성화할 경우 일부 2D 게임(MVC2, CVS, KOF 등)에서 픽셀이 뒤틀리는 현상이 해결될 수 있습니다."
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_KO "스레드 렌더링"
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_KO "GPU와 CPU를 별도의 스레드에서 실행합니다. 사용하는 것이 매우 권장됩니다."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_KO NULL
-#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_KO NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_KO "Vblank 페이싱"
+#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_KO "게임이 화면을 그렸는지 여부와 상관없이, 프론트엔드가 실행하는 프레임 당 정확히 한 번의 vblank까지만 에뮬레이트합니다. 오디오 블로킹 대신 코어의 프레임레이트를 페이싱 기준으로 잡는 프론트엔드를 위한 기능입니다. 이러한 프론트엔드에서 이 옵션을 비활성화할 경우, 아무것도 그리지 않는 로딩 화면은 프레임 당 여러 번의 vblank를 실행하여 소리가 한 번에 몰려 재생되고, 스레드 렌더링 사용 시 30fps로 실행되는 게임은 2배 속도로 실행될 것입니다."
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_KO "자동 프레임 건너뛰기"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_KO "에뮬레이터 실행이 느려질 경우 자동으로 프레임을 건너뜁니다. 주의: 이 설정은 '스레드 렌더링'이 활성화되어 있어야 적용됩니다."
 #define OPTION_VAL_SOME_KO "보통"
@@ -55686,8 +55686,8 @@ struct retro_core_options_v2 options_ja = {
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_KO "커스텀 텍스처를 게임 시작 시에 미리 불러옵니다. 성능이 향상될 수 있지만 메모리 사용량이 늘어납니다."
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_KO "텍스쳐 덤프하기"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_KO "게임이 새로운 텍스처를 사용할 때마다, 'system/dc/texdump/<game-id>/' 폴더 안에 .png 파일로 저장되게 합니다."
-#define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_KO NULL
-#define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_INFO_0_KO NULL
+#define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_KO "비디오 및 애니메이션 텍스쳐 무시하기"
+#define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_INFO_0_KO "비디오(YUV) 텍스쳐와 이미 갱신된 텍스쳐를 덤프하지 않습니다."
 #define CORE_OPTION_NAME_DUMP_REPLACED_TEXTURES_LABEL_KO "교체된 텍스처 덤프하기"
 #define CORE_OPTION_NAME_DUMP_REPLACED_TEXTURES_INFO_0_KO "커스텀 텍스처로 교체된 텍스처를 항상 덤프합니다."
 #define CORE_OPTION_NAME_ANALOG_STICK_DEADZONE_LABEL_KO "아날로그 스틱 데드존"
@@ -72677,8 +72677,8 @@ struct retro_core_options_v2 options_ru = {
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_SK "Pomáha s presakovaním textúr pri zväčšení. Zakázanie môže pomôcť, ak sa pixely deformujú pri zväčšení v 2D hrách (MVC2, CVS, KOF atď.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_SK "Viacvláknové vykresľovanie"
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_SK "Spúšťa GPU a CPU v rôznych vláknach. Veľmi odporúčané."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_SK NULL
-#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_SK NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_SK "Časovanie podľa VBlank"
+#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_SK "Každá snímka, ktorú frontend spustí, emuluje presne jeden VBlank, či hra kreslila alebo nie. Pre frontendy, ktoré časujú jadro podľa jeho snímkovej frekvencie, a nie blokovaním na zvuku; bez toho obrazovky načítania, ktoré nič nekreslia, spúšťajú niekoľko VBlankov za snímku a ich zvuk prichádza v dávkach, a s Viacvláknovým vykresľovaním beží hra kresliaca 30 fps dvojnásobnou rýchlosťou."
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_SK "Automatické preskakovanie snímok"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_SK "Automaticky preskakuje snímky, keď emulátor beží pomaly. Poznámka: Toto nastavenie sa použije, len keď je povolené 'Viacvláknové vykresľovanie'."
 #define OPTION_VAL_SOME_SK "Normálne"
@@ -76941,8 +76941,8 @@ struct retro_core_options_v2 options_sr = {
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_SV "Hjälper till med texturblödning vid uppskalning. Att inaktivera funktionen kan hjälpa om bildpunkter förvrängs vid uppskalning i 2D-spel (MVC2, CVS, KOF osv.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_SV "Trådad rendering"
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_SV "Kör GPU och CPU på olika trådar. Starkt rekommenderat."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_SV NULL
-#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_SV NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_SV "Vblank-takt"
+#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_SV "Gränssnittet simulerar exakt ett vertikalt blankningsintervall per bildruta, oavsett om spelet ritade något. Avsett för gränssnitt som synkroniserar kärnan efter dess bildfrekvens i stället för att vänta på ljudet. Utan detta kör laddningsskärmar som inte ritar något flera blankningsintervall per bildruta, vilket gör att ljudet kommer i stötar. Med trådad rendering kör ett spel som ritar i 30 fps dessutom dubbelt så snabbt."
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_SV "Hoppa över bildrutor automatiskt"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_SV "Hoppa automatiskt över bildrutor när emuleringen går långsamt. Observera!: Denna inställning gäller endast när \"Trådad Rendering\" är aktiverad."
 #define OPTION_VAL_SOME_SV NULL
@@ -81297,27 +81297,27 @@ struct retro_core_options_v2 options_th = {
 #define OPTION_VAL_70_TR "%70"
 #define OPTION_VAL_80_TR "%80"
 #define OPTION_VAL_90_TR "%90"
-#define OPTION_VAL_100_O50_TR NULL
-#define OPTION_VAL_110_O50_TR NULL
-#define OPTION_VAL_120_O50_TR NULL
-#define OPTION_VAL_130_O50_TR NULL
-#define OPTION_VAL_140_O50_TR NULL
-#define OPTION_VAL_150_O50_TR NULL
-#define OPTION_VAL_160_O50_TR NULL
-#define OPTION_VAL_170_O50_TR NULL
-#define OPTION_VAL_180_O50_TR NULL
-#define OPTION_VAL_190_O50_TR NULL
-#define OPTION_VAL_200_O50_TR NULL
-#define OPTION_VAL_210_O50_TR NULL
-#define OPTION_VAL_220_O50_TR NULL
-#define OPTION_VAL_230_O50_TR NULL
-#define OPTION_VAL_240_O50_TR NULL
-#define OPTION_VAL_250_O50_TR NULL
-#define OPTION_VAL_260_O50_TR NULL
-#define OPTION_VAL_270_O50_TR NULL
-#define OPTION_VAL_280_O50_TR NULL
-#define OPTION_VAL_290_O50_TR NULL
-#define OPTION_VAL_300_O50_TR NULL
+#define OPTION_VAL_100_O50_TR "%100"
+#define OPTION_VAL_110_O50_TR "%110"
+#define OPTION_VAL_120_O50_TR "%120"
+#define OPTION_VAL_130_O50_TR "%130"
+#define OPTION_VAL_140_O50_TR "%140"
+#define OPTION_VAL_150_O50_TR "%150"
+#define OPTION_VAL_160_O50_TR "%160"
+#define OPTION_VAL_170_O50_TR "%170"
+#define OPTION_VAL_180_O50_TR "%180"
+#define OPTION_VAL_190_O50_TR "%190"
+#define OPTION_VAL_200_O50_TR "%200"
+#define OPTION_VAL_210_O50_TR "%210"
+#define OPTION_VAL_220_O50_TR "%220"
+#define OPTION_VAL_230_O50_TR "%230"
+#define OPTION_VAL_240_O50_TR "%240"
+#define OPTION_VAL_250_O50_TR "%250"
+#define OPTION_VAL_260_O50_TR "%260"
+#define OPTION_VAL_270_O50_TR "%270"
+#define OPTION_VAL_280_O50_TR "%280"
+#define OPTION_VAL_290_O50_TR "%290"
+#define OPTION_VAL_300_O50_TR "%300"
 #define CORE_OPTION_NAME_LIGHTGUN1_CROSSHAIR_LABEL_TR "Silah Artı Göstergesi 1 Görüntüle"
 #define OPTION_VAL_WHITE_TR "Beyaz"
 #define OPTION_VAL_RED_TR "Kırmızı"
@@ -89608,11 +89608,11 @@ struct retro_core_options_v2 options_val = {
 #define CATEGORY_PERFORMANCE_LABEL_VN "Hiệu năng"
 #define CATEGORY_PERFORMANCE_INFO_0_VN "Cấu hình Dựng hình đa luồng và bỏ khung hình."
 #define CATEGORY_HACKS_LABEL_VN "Thủ thuật giả lập"
-#define CATEGORY_HACKS_INFO_0_VN "Cấu hình chế độ màn hình rộng, tốc độ tải GD-ROM và thay thế Kết cấu."
+#define CATEGORY_HACKS_INFO_0_VN "Cấu hình chế độ màn hình rộng, tốc độ tải GD-ROM và thay thế họa tiết."
 #define CATEGORY_INPUT_LABEL_VN "Đều khiển"
 #define CATEGORY_INPUT_INFO_0_VN "Cấu hình tay cầm và Súng quang."
-#define CATEGORY_EXPANSIONS_LABEL_VN "Khe mở rộng tay cầm"
-#define CATEGORY_EXPANSIONS_INFO_0_VN "Chọn thiết bị (VMU, thiết bị rung) cắm vào mỗi khe mở rộng tay cầm."
+#define CATEGORY_EXPANSIONS_LABEL_VN "Vị trí mở rộng tay cầm"
+#define CATEGORY_EXPANSIONS_INFO_0_VN "Chọn thiết bị (VMU, thiết bị rung) cắm vào mỗi Vị trí mở rộng tay cầm."
 #define CATEGORY_VMU_LABEL_VN "Bộ nhớ trực quan Vmu"
 #define CATEGORY_VMU_INFO_0_VN "Cấu hình tệp lưu VMU theo game và hiển thị VMU trên màn hình."
 #define CORE_OPTION_NAME_REGION_LABEL_VN "Khu vực"
@@ -89645,7 +89645,7 @@ struct retro_core_options_v2 options_val = {
 #define CORE_OPTION_NAME_DCNET_LABEL_VN "Sử dụng DCNet"
 #define CORE_OPTION_NAME_DCNET_INFO_0_VN "Sử dụng dịch vụ đám mây DCNet để truy cập Internet trên Dreamcast."
 #define CORE_OPTION_NAME_INTERNAL_RESOLUTION_LABEL_VN "Độ phân giải nội bộ"
-#define CORE_OPTION_NAME_INTERNAL_RESOLUTION_INFO_0_VN "Thay đổi độ phân giải khi render."
+#define CORE_OPTION_NAME_INTERNAL_RESOLUTION_INFO_0_VN "Thay đổi độ phân giải khi dựng hình."
 #define OPTION_VAL_320X240_VN "320x240 (Một nửa)"
 #define OPTION_VAL_640X480_VN "640x480 (Nguyên bản)"
 #define OPTION_VAL_800X600_VN NULL
@@ -89701,17 +89701,17 @@ struct retro_core_options_v2 options_val = {
 #define CORE_OPTION_NAME_OIT_LAYERS_INFO_0_VN "Giá trị cao hơn có thể cần cho các cảnh phức tạp."
 #define CORE_OPTION_NAME_EMULATE_FRAMEBUFFER_LABEL_VN "Mô phỏng toàn bộ framebuffer"
 #define CORE_OPTION_NAME_EMULATE_FRAMEBUFFER_INFO_0_VN "Bật mô phỏng toàn bộ framebuffer trong VRAM. Điều này hữu ích cho các trò chơi đọc hoặc ghi trực tiếp framebuffer trong VRAM. Khi bật, độ phân giải nội bộ bị ép ở 640x480 và hiệu năng có thể bị ảnh hưởng nghiêm trọng."
-#define CORE_OPTION_NAME_ENABLE_RTTB_LABEL_VN "Bật bộ đệm RTT (Render To Kết cấu)"
-#define CORE_OPTION_NAME_ENABLE_RTTB_INFO_0_VN "Sao chép các Kết cấu đã Dựng hình từ GPU trở lại VRAM. Tùy chọn này thường được bật cho các trò chơi yêu cầu. Khi bật, việc tăng cường độ phân giải Kết cấu bị vô hiệu và hiệu năng có thể bị ảnh hưởng."
+#define CORE_OPTION_NAME_ENABLE_RTTB_LABEL_VN "Bật bộ đệm RTT (dựng hình To họa tiết)"
+#define CORE_OPTION_NAME_ENABLE_RTTB_INFO_0_VN "Sao chép các họa tiết đã Dựng hình từ GPU trở lại VRAM. Tùy chọn này thường được bật cho các trò chơi yêu cầu. Khi bật, việc tăng cường độ phân giải họa tiết bị vô hiệu và hiệu năng có thể bị ảnh hưởng."
 #define CORE_OPTION_NAME_MIPMAPPING_LABEL_VN NULL
-#define CORE_OPTION_NAME_MIPMAPPING_INFO_0_VN "Khi bật, Kết cấu sẽ sử dụng phiên bản nhỏ hơn của chính nó khi xuất hiện ở xa hơn, có thể tăng hiệu năng và giảm hiện tượng nhấp nháy."
+#define CORE_OPTION_NAME_MIPMAPPING_INFO_0_VN "Khi bật, họa tiết sẽ sử dụng phiên bản nhỏ hơn của chính nó khi xuất hiện ở xa hơn, có thể tăng hiệu năng và giảm hiện tượng nhấp nháy."
 #define CORE_OPTION_NAME_FOG_LABEL_VN "Hiệu ứng sương mù"
 #define CORE_OPTION_NAME_VOLUME_MODIFIER_ENABLE_LABEL_VN "Điều chỉnh âm lượng"
 #define CORE_OPTION_NAME_VOLUME_MODIFIER_ENABLE_INFO_0_VN "Một tính năng của GPU Dreamcast, thường được các trò chơi sử dụng để vẽ bóng của các đối tượng. Thông thường nên bật tính năng này — ảnh hưởng đến hiệu năng thường rất ít hoặc hầu như không đáng kể."
 #define CORE_OPTION_NAME_ANISOTROPIC_FILTERING_LABEL_VN "Lọc dị hướng"
-#define CORE_OPTION_NAME_ANISOTROPIC_FILTERING_INFO_0_VN "Cải thiện chất lượng Kết cấu trên các bề mặt ở góc nhìn xiên so với camera. Giá trị cao hơn sẽ đòi hỏi GPU nhiều hơn. Thay đổi thiết lập này chỉ có hiệu lực sau khi khởi động lại."
-#define CORE_OPTION_NAME_TEXTURE_FILTERING_LABEL_VN "Lọc kết cấu"
-#define CORE_OPTION_NAME_TEXTURE_FILTERING_INFO_0_VN "Chọn chế độ lọc kết cấu. Có thể dùng tùy chọn này để áp dụng một chế độ lọc kết cấu nhất định cho tất cả kết cấu, giúp hình ảnh sắc nét hơn (hoặc mượt mà hơn) so với chế độ Mặc định. Các chế độ khác Mặc định có thể gây ra nhiều lỗi hiển thị khác nhau. Thay đổi thiết lập này chỉ có hiệu lực sau khi khởi động lại."
+#define CORE_OPTION_NAME_ANISOTROPIC_FILTERING_INFO_0_VN "Cải thiện chất lượng họa tiết trên các bề mặt ở góc nhìn xiên so với camera. Giá trị cao hơn sẽ đòi hỏi GPU nhiều hơn. Thay đổi thiết lập này chỉ có hiệu lực sau khi khởi động lại."
+#define CORE_OPTION_NAME_TEXTURE_FILTERING_LABEL_VN "Lọc họa tiết"
+#define CORE_OPTION_NAME_TEXTURE_FILTERING_INFO_0_VN "Chọn chế độ lọc họa tiết. Có thể dùng tùy chọn này để áp dụng một chế độ lọc họa tiết nhất định cho tất cả họa tiết, giúp hình ảnh sắc nét hơn (hoặc mượt mà hơn) so với chế độ Mặc định. Các chế độ khác Mặc định có thể gây ra nhiều lỗi hiển thị khác nhau. Thay đổi thiết lập này chỉ có hiệu lực sau khi khởi động lại."
 #define OPTION_VAL_1_VN "Ép dùng Nearest-Neighbor"
 #define OPTION_VAL_2_VN "Ép dùng Linear"
 #define CORE_OPTION_NAME_DELAY_FRAME_SWAPPING_LABEL_VN "Độ trễ đổi khung hình"
@@ -89719,22 +89719,22 @@ struct retro_core_options_v2 options_val = {
 #define CORE_OPTION_NAME_DETECT_VSYNC_SWAP_INTERVAL_LABEL_VN "Phát hiện sự thay đổi tốc độ khung hình"
 #define CORE_OPTION_NAME_DETECT_VSYNC_SWAP_INTERVAL_INFO_0_VN "Thông báo cho giao diện khi tốc độ khung hình thay đổi (ví dụ từ 60 fps xuống 30 fps). Cải thiện nhịp khung hình trong game chạy cố định 30 fps hoặc 20 fps, nhưng nên tắt cho các game có tốc độ khung hình không cố định (ví dụ Ecco the Dolphin, Unreal Tournament). Lưu ý: không khả dụng khi 'Bỏ qua khung hình tự động' bật."
 #define CORE_OPTION_NAME_PVR2_FILTERING_LABEL_VN "Bộ lọc hậu xử lý PowerVR2"
-#define CORE_OPTION_NAME_PVR2_FILTERING_INFO_0_VN "Hậu xử lý hình ảnh đã render để mô phỏng các hiệu ứng đặc trưng của GPU PowerVR2 và tín hiệu video analog."
-#define CORE_OPTION_NAME_TEXUPSCALE_LABEL_VN "Phóng to kết cấu (xBRZ)"
+#define CORE_OPTION_NAME_PVR2_FILTERING_INFO_0_VN "Hậu xử lý hình ảnh đã dựng hình để mô phỏng các hiệu ứng đặc trưng của GPU PowerVR2 và tín hiệu video analog."
+#define CORE_OPTION_NAME_TEXUPSCALE_LABEL_VN "Phóng to họa tiết (xBRZ)"
 #define CORE_OPTION_NAME_TEXUPSCALE_INFO_0_VN "Cải thiện đồ họa 2D vẽ tay dạng pixel. Chỉ nên dùng cho các game 2D pixel."
 #define OPTION_VAL_2_O27_VN NULL
 #define OPTION_VAL_4_VN NULL
 #define OPTION_VAL_6_VN NULL
-#define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_VN "Kích thước tối đa khi phóng to kết cấu đã lọc"
-#define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_VN "Chọn giá trị kích thước tối đa của Kết cấu khi tăng độ phân giải.Nếu kích thước Kết cấu lớn hơn giá trị chọn, nó sẽ không được tăng."
+#define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_VN "Kích thước tối đa khi phóng to họa tiết đã lọc"
+#define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_VN "Chọn giá trị kích thước tối đa của họa tiết khi tăng độ phân giải.Nếu kích thước họa tiết lớn hơn giá trị chọn, nó sẽ không được tăng."
 #define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_VN "Nội suy độ sâu gốc"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_VN "Giúp giảm lỗi Kết cấu và vấn đề độ sâu trên GPU AMD. Cũng có thể hỗ trợ GPU Intel trong một số trường hợp."
+#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_VN "Giúp giảm lỗi họa tiết và vấn đề độ sâu trên GPU AMD. Cũng có thể hỗ trợ GPU Intel trong một số trường hợp."
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_VN "Khắc phục tràn màu khi tăng độ phân giải"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_VN "Giúp xử lý tình trạng tràn màu khi tăng độ phân giải.Tắt tính năng này có thể giúp nếu pixel bị méo khi tăng độ phân giải trong game 2D (MVC2, CVS, KOF…)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_VN "Dựng hình đa luồng"
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_VN "Chạy GPU và CPU trên các luồng riêng. Rất khuyến nghị."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_VN NULL
-#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_VN NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_VN "Đồng bộ nhịp quét dọc"
+#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_VN "Mỗi khung hình mà giao diện chính chạy sẽ mô phỏng chính xác một chu kỳ quét dọc, bất kể trò chơi có vẽ hình hay không. Dành cho các giao diện chính điều chỉnh nhịp chạy của trình giả lập theo tốc độ khung hình thay vì chờ âm thanh; nếu tắt thiết lập này, các màn hình tải không vẽ hình sẽ chạy nhiều chu kỳ quét dọc trong mỗi khung hình, khiến âm thanh phát ra thành từng đợt. Khi bật kết xuất đa luồng, trò chơi chạy ở tốc độ 30 khung hình/giây sẽ bị tăng tốc gấp đôi."
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_VN "Bỏ qua khung hình tự động"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_VN "Tự động bỏ qua khung hình khi trình giả lập chạy chậm. Lưu ý: chỉ áp dụng khi 'Dựng hình đa luồng' bật."
 #define OPTION_VAL_SOME_VN "Bình thường"
@@ -89792,16 +89792,16 @@ struct retro_core_options_v2 options_val = {
 #define OPTION_VAL_480_VN NULL
 #define OPTION_VAL_490_VN NULL
 #define OPTION_VAL_500_VN NULL
-#define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_VN "Tải kết cấu tùy chỉnh"
-#define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_VN "Tải các Kết cấu tùy chỉnh từ thư mục 'system/dc/Kết cấus/<game-id>/'."
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_VN "Tải trước kết cấu tùy chỉnh"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_VN "Nạp sẵn các kết cấu tùy chỉnh ngay khi game bắt đầu. Có thể giúp tăng hiệu năng nhưng sẽ sử dụng nhiều bộ nhớ hơn."
-#define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_VN "Xuất kết cấu"
-#define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_VN "Mỗi khi trò chơi sử dụng một kết cấu mới, nó sẽ được lưu dưới dạng tệp .png trong thư mục 'system/dc/texdump/<game-id>/'."
-#define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_VN "Bỏ qua video và kết cấu động"
-#define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_INFO_0_VN "Bỏ qua việc trích xuất video (YUV) và các kết cấu đã được cập nhật."
-#define CORE_OPTION_NAME_DUMP_REPLACED_TEXTURES_LABEL_VN "Xuất Kết cấu Đã Thay Thế"
-#define CORE_OPTION_NAME_DUMP_REPLACED_TEXTURES_INFO_0_VN "Luôn xuất các Kết cấu đã được thay thế bằng Kết cấu tùy chỉnh."
+#define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_VN "Tải họa tiết tùy chỉnh"
+#define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_VN "Tải các họa tiết tùy chỉnh từ thư mục 'system/dc/họa tiếts/<game-id>/'."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_VN "Tải trước họa tiết tùy chỉnh"
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_VN "Nạp sẵn các họa tiết tùy chỉnh ngay khi game bắt đầu. Có thể giúp tăng hiệu năng nhưng sẽ sử dụng nhiều bộ nhớ hơn."
+#define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_VN "Xuất họa tiết"
+#define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_VN "Mỗi khi trò chơi sử dụng một họa tiết mới, nó sẽ được lưu dưới dạng tệp .png trong thư mục 'system/dc/texdump/<game-id>/'."
+#define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_VN "Bỏ qua video và họa tiết động"
+#define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_INFO_0_VN "Bỏ qua việc trích xuất video (YUV) và các họa tiết đã được cập nhật."
+#define CORE_OPTION_NAME_DUMP_REPLACED_TEXTURES_LABEL_VN "Xuất họa tiết đã thay thế"
+#define CORE_OPTION_NAME_DUMP_REPLACED_TEXTURES_INFO_0_VN "Luôn xuất các họa tiết đã được thay thế bằng họa tiết tùy chỉnh."
 #define CORE_OPTION_NAME_ANALOG_STICK_DEADZONE_LABEL_VN "Vùng chết của Analog"
 #define CORE_OPTION_NAME_ANALOG_STICK_DEADZONE_INFO_0_VN "Chọn mức độ di chuyển cần thiết của Analog trước khi nó bắt đầu được xử lý."
 #define OPTION_VAL_0_VN NULL
@@ -89854,26 +89854,26 @@ struct retro_core_options_v2 options_val = {
 #define CORE_OPTION_NAME_LIGHTGUN2_CROSSHAIR_LABEL_VN "Hiển thị Tâm ngắm 2"
 #define CORE_OPTION_NAME_LIGHTGUN3_CROSSHAIR_LABEL_VN "Hiển thị Tâm ngắm 3"
 #define CORE_OPTION_NAME_LIGHTGUN4_CROSSHAIR_LABEL_VN "Hiển thị Tâm ngắm 4"
-#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_LABEL_VN "Thiết bị ở khe mở rộng A1"
-#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_INFO_0_VN "Chọn thiết bị cắm ở khe mở rộng A1 (cổng A, khe 1)."
+#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_LABEL_VN "Thiết bị ở Vị trí mở rộng A1"
+#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_INFO_0_VN "Chọn thiết bị cắm ở Vị trí mở rộng A1 (cổng A, Vị trí 1)."
 #define OPTION_VAL_VMU_VN NULL
 #define OPTION_VAL_PURUPURU_VN "Gói rung tay cầm"
 #define OPTION_VAL_DREAMPOTATO_VN NULL
 #define OPTION_VAL_NONE_VN "Không"
-#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_LABEL_VN "Thiết bị trong khe mở rộng A2"
-#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào khe mở rộng A2 (cổng A khe 2)."
-#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_LABEL_VN "Thiết bị trong khe mở rộng B1"
-#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_INFO_0_VN "Chọn thiết bị cắm vào khe mở rộng B1 (cổng B khe 1)."
-#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_LABEL_VN "Thiết bị trong khe mở rộng B2"
-#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào khe mở rộng B2 (cổng B khe 2)."
-#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_LABEL_VN "Thiết bị trong khe mở rộng C1"
-#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_INFO_0_VN "Chọn thiết bị cắm vào khe mở rộng C1 (cổng C khe 1)."
-#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_LABEL_VN "Thiết bị trong khe mở rộng C2"
-#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào khe mở rộng C2 (cổng C khe 2)."
-#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_LABEL_VN "Thiết bị trong khe mở rộng D1"
-#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_INFO_0_VN "Chọn thiết bị cắm vào khe mở rộng D1 (cổng D khe 1)."
-#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT2_LABEL_VN "Thiết bị trong khe mở rộng D2"
-#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào khe mở rộng D2 (cổng D khe 2)."
+#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_LABEL_VN "Thiết bị trong Vị trí mở rộng A2"
+#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào Vị trí mở rộng A2 (cổng A Vị trí 2)."
+#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_LABEL_VN "Thiết bị trong Vị trí mở rộng B1"
+#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_INFO_0_VN "Chọn thiết bị cắm vào Vị trí mở rộng B1 (cổng B Vị trí 1)."
+#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_LABEL_VN "Thiết bị trong Vị trí mở rộng B2"
+#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào Vị trí mở rộng B2 (cổng B Vị trí 2)."
+#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_LABEL_VN "Thiết bị trong Vị trí mở rộng C1"
+#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_INFO_0_VN "Chọn thiết bị cắm vào Vị trí mở rộng C1 (cổng C Vị trí 1)."
+#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_LABEL_VN "Thiết bị trong Vị trí mở rộng C2"
+#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào Vị trí mở rộng C2 (cổng C Vị trí 2)."
+#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_LABEL_VN "Thiết bị trong Vị trí mở rộng D1"
+#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_INFO_0_VN "Chọn thiết bị cắm vào Vị trí mở rộng D1 (cổng D Vị trí 1)."
+#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT2_LABEL_VN "Thiết bị trong Vị trí mở rộng D2"
+#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT2_INFO_0_VN "Chọn thiết bị cắm vào Vị trí mở rộng D2 (cổng D Vị trí 2)."
 #define CORE_OPTION_NAME_PER_CONTENT_VMUS_LABEL_VN "Đơn vị/ Hệ thống Bộ Nhớ Hình Ảnh theo từng trò chơi (VMU)"
 #define CORE_OPTION_NAME_PER_CONTENT_VMUS_LABEL_CAT_VN "VMU theo trò chơi"
 #define CORE_OPTION_NAME_PER_CONTENT_VMUS_INFO_0_VN "Khi tắt, tất cả trò chơi chia sẻ tối đa 8 tệp lưu VMU (A1/A2/B1/B2/C1/C2/D1/D2) nằm trong thư mục hệ thống của RetroArch..\nCài đặt 'VMU A1' tạo một tệp VMU riêng 'A1' trong thư mục lưu của RetroArch cho mỗi trò chơi được khởi chạy.\nCài đặt 'Tất cả VMU' tạo tối đa 8 tệp VMU riêng (A1/A2/B1/B2/C1/C2/D1/D2) cho mỗi trò chơi được khởi chạy."

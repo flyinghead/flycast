@@ -42,6 +42,11 @@
   variables:
     CORE_ARGS: -DLIBRETRO=ON -DUSE_OPENMP=OFF
 
+.core-defs-libounce:
+  extends: .core-defs
+  variables:
+    CORE_ARGS: -DLIBRETRO=ON -DUSE_VULKAN=ON -DUSE_GLES=ON
+
 .core-defs-android:
   extends: .core-defs
   script:
@@ -87,6 +92,10 @@ include:
   # Nintendo Switch
   - project: 'libretro-infrastructure/ci-templates'
     file: '/libnx-static-cmake.yml'
+
+  # Nintendo Switch 2
+  - project: 'libretro-infrastructure/ci-templates'
+    file: '/libounce-cmake.yml'
 
   # tvOS arm64
   - project: 'libretro-infrastructure/ci-templates'
@@ -214,6 +223,12 @@ libretro-build-libnx-aarch64:
     - mv retroarch_switch.nro ../${CORENAME}_libretro_libnx.nro
     - mv retroarch_switch.elf ../${CORENAME}_libretro_libnx.elf
     - cd ../
+
+# Nintendo Switch 2
+libretro-build-libounce-aarch64:
+  extends:
+    - .libretro-libounce-cmake-aarch64
+    - .core-defs-libounce
 
 # tvOS arm64
 libretro-build-tvos-arm64:
