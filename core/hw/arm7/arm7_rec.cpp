@@ -1,5 +1,6 @@
 /*
 	Copyright 2020 flyinghead
+	Copyright 2026 Edward Li
 
 	This file is part of flycast.
 
@@ -22,653 +23,648 @@
 #if	FEAT_AREC != DYNAREC_NONE
 
 #include "arm7_rec.h"
-#include "arm7.h"
+#include "arm7_clock.h"
 #include "hw/aica/aica_if.h"
 #include "oslib/virtmem.h"
-#include "arm_mem.h"
 
-#if 0
-// for debug
-#include <aarch32/disasm-aarch32.h>
-#include <iostream>
-#include <sstream>
-#endif
+#include <map>
+#include <vector>
 
-namespace aica::arm
+namespace aica::arm::recompiler
 {
 
-#define arm_printf(...) DEBUG_LOG(AICA_ARM, __VA_ARGS__)
+constexpr int MAX_INSTRUCTIONS = 32;		// compiled at a time
+constexpr u32 MAX_CODE_SIZE = 128_KB;		// for that many, more than enough
 
-void (*arm_compilecode)();
-arm_mainloop_t arm_mainloop;
-extern u8 cpuBitsSet[256];
+DECLARE_CODE_CACHE(ARM7_TCB, CACHE_SIZE)
 
-namespace recompiler {
-
-u8* icPtr;
-u8* ICache;
-void (*EntryPoints[ARAM_SIZE_MAX / 4])();
-
-DECLARE_CODE_CACHE(ARM7_TCB, ICacheSize)
-
+u8 *codeCache;
 ptrdiff_t rx_offset;
+u32 entryPoints[ARAM_SIZE_MAX / 4];
+RunFunction runCode;
 
-#pragma pack(push,1)
-union ArmOpBits
-{
-	ArmOpBits(u32 opcode) : full(opcode) {}
+static u32 opcodes[ARAM_SIZE_MAX / 4];	// what was compiled
+static std::vector<u32> compiled;		// addresses with an entry point
+static u32 codeSize;
 
-    struct {
-    	// immediate (str/ldr)
-    	u32 imm12:12;
-        u32 rd:4;
-		// common
-		u32 rn : 4;
-		// data processing
-		u32 set_flags : 1;
-		u32 op_type : 4;
-		//
-		u32 imm_op : 1;
-		u32 op_group : 2;
-		u32 condition : 4;
-	};
-    // Register
-    struct
-    {
-        u32 rm:4;
-        u32 shift_by_reg:1;
-        u32 shift_type:2;
-        // Shift by immediate
-        u32 shift_imm:5;
-        u32 :4;
-    };
-    // Immediate value
-    struct
-    {
-        u32 imm8:8;
-        u32 rotate:4;
-        u32 :4;
-    };
-	struct {
-		u32 :7;
-		// op2 Shift by reg
-		u32 _zero:1;
-		u32 shift_reg:4;
-		u32 :8;
-
-		// LDR/STR
-		u32 load:1;
-		u32 write_back:1;
-		u32 byte:1;
-		u32 up:1;
-		u32 pre_index:1;
-		u32 :7;
-	};
-	u32 full;
-};
-#pragma pack(pop)
-static_assert(sizeof(ArmOpBits) == sizeof(u32), "sizeof(ArmOpBits) == sizeof(u32)");
-
-static std::vector<ArmOp> block_ops;
-
-//findfirstset -- used in LDM/STM handling
-#ifdef _MSC_VER
-#include <intrin.h>
-
-u32 findfirstset(u32 v)
-{
-	unsigned long rv;
-	_BitScanForward(&rv,v);
-	return rv+1;
+static u32 readOpcode(u32 pc) {
+	return *(u32 *)&aica_ram[pc];
 }
-#else
-#define findfirstset __builtin_ffs
-#endif
 
-static ArmOp decodeArmOp(u32 opcode, u32 arm_pc)
+class Compiler
 {
-	ArmOpBits bits(opcode);
+	Emitter& e;
+	u32 pc = 0;
+	u32 opcode = 0;
+	std::map<u32, Emitter::Label> targets;
+	Emitter::Label interpretLabel = -1;
+	Emitter::Label changedLabel = -1;
+	Emitter::Label sampleEndLabel = -1;
+	struct Exit {
+		Emitter::Label label;
+		u32 pc;
+		Result result;
+	};
+	std::vector<Exit> exits;
 
-	ArmOp op;
-	op.condition = (ArmOp::Condition)bits.condition;
-	if (op.condition == ArmOp::UC)
+	Emitter::Label exitLabel(Emitter::Label& label, Result result)
 	{
-		//NV condition means VFP on newer cores, let interpreter handle it...
-		op.op_type = ArmOp::FALLBACK;
-		op.arg[0] = ArmOp::Operand(opcode);
-		op.cycles = 0;
-		return op;
+		if (label == -1)
+		{
+			label = e.newLabel();
+			exits.push_back({ label, pc, result });
+		}
+		return label;
 	}
-	if (op.condition != ArmOp::AL)
-		op.flags |= ArmOp::OP_READS_FLAGS;
+	Emitter::Label toInterpreter() { return exitLabel(interpretLabel, Interpret); }
+	Emitter::Label changed() { return exitLabel(changedLabel, Compile); }
+	Emitter::Label sampleEnd() { return exitLabel(sampleEndLabel, SampleEnd); }
 
-	switch (bits.op_group)
+	// A time that is known when the code runs: a register + offset, in slots
+	struct SlotTime
 	{
-	case 0:	// data processing, Multiply, Swap
-		// disambiguate
-		if ((bits.op_type & 4) == 0 && bits.imm_op == 0 && bits.shift_by_reg && bits._zero != 0)
-		{
-			// MUL, MLA or SWP
-			op.op_type = ArmOp::FALLBACK;
-			op.arg[0] = ArmOp::Operand(opcode);
-			op.cycles = 0;
-			return op;
-		}
-		if (bits.op_type >= (u32)ArmOp::TST && bits.op_type <= ArmOp::CMN && bits.set_flags == 0)
-		{
-			// MSR, MRS
-			op.spsr = bits.op_type & 2;
-			if ((bits.full & 0x0FBF0FFF) == 0x010F0000)
-			{
-				op.op_type = ArmOp::MRS;
-				op.rd = ArmOp::Operand((Arm7Reg)bits.rd);
-				verify(bits.rd != 15);
-			}
-			else if ((bits.full & 0x0FB0FFF0) == 0x0120F000)
-			{
-				op.op_type = ArmOp::MSR;
-				op.psrMask = (bits.full >> 16) & 0xF;
-				op.arg[0] = ArmOp::Operand((Arm7Reg)bits.rm);
-				op.cycles++;
-			}
-			else if ((bits.full & 0x0DB0F000) == 0x0120F000)
-			{
-				op.op_type = ArmOp::MSR;
-				op.psrMask = (bits.full >> 16) & 0xF;
-				if (bits.imm_op == 0)
-				{
-					// source is reg
-					op.arg[0] = ArmOp::Operand((Arm7Reg)bits.rm);
-					verify(bits.rm != 15);
-				}
-				else
-				{
-					u32 rotate = bits.rotate * 2;
-					op.arg[0] = ArmOp::Operand((bits.imm8 >> rotate) | (bits.imm8 << (32 - rotate)));
-				}
-			}
-			else
-			{
-				// Unsupported op
-				op.op_type = ArmOp::MOV;
-				op.condition = ArmOp::AL;
-				op.flags = 0;
-				op.rd = ArmOp::Operand((Arm7Reg)0);
-				op.arg[0] = op.rd;
-			}
-			return op;
-		}
-		{
-			op.op_type = (ArmOp::OpType)bits.op_type;
-			if (!op.isCompOp())
-				op.rd = ArmOp::Operand((Arm7Reg)bits.rd);
-			int argidx = 0;
-			if (op.op_type != ArmOp::MOV && op.op_type != ArmOp::MVN)
-			{
-				op.arg[0] = ArmOp::Operand((Arm7Reg)bits.rn);
-				if (op.arg[0].getReg().armreg == RN_PC)
-					op.arg[0] = ArmOp::Operand(arm_pc + (!bits.imm_op && bits.shift_by_reg ? 12 : 8));
-				argidx++;
-			}
-			if (bits.set_flags)
-				op.flags |= ArmOp::OP_SETS_FLAGS;
-			if (bits.imm_op)
-			{
-				u32 rotate = bits.rotate * 2;
-				op.arg[argidx] = ArmOp::Operand((bits.imm8 >> rotate) | (bits.imm8 << (32 - rotate)));
-			}
-			else
-			{
-				op.arg[argidx] = ArmOp::Operand((Arm7Reg)bits.rm);
-				op.arg[argidx].shift_type = (ArmOp::ShiftOp)bits.shift_type;
-				op.arg[argidx].shift_imm = bits.shift_by_reg == 0;
-				if (op.arg[argidx].shift_imm)
-				{
-					op.arg[argidx].shift_value = bits.shift_imm;
-					if (op.arg[argidx].shift_type == ArmOp::RRX && op.arg[argidx].shift_value == 0)
-						op.flags |= ArmOp::OP_READS_FLAGS;
-				}
-				else
-				{
-					op.arg[argidx].shift_reg = ArmOp::Register((Arm7Reg)bits.shift_reg);
-					op.cycles++;
-				}
-				// Compute pc-relative addresses
-				if (op.arg[argidx].getReg().armreg == RN_PC)
-				{
-					if (op.arg[argidx].shift_imm && !((op.flags & ArmOp::OP_SETS_FLAGS) && op.isLogicalOp()) && op.arg[argidx].shift_type != ArmOp::ROR)
-					{
+		Reg reg;
+		int offset;
+		SlotTime operator+(int slots) const { return { reg, offset + slots }; }
+	};
 
-						const u32 next_pc = arm_pc + 8;
-						switch (op.arg[argidx].shift_type)
-						{
-						case ArmOp::LSL:
-							op.arg[argidx] = ArmOp::Operand(next_pc << op.arg[argidx].shift_value);
-							break;
-						case ArmOp::LSR:
-							op.arg[argidx] = ArmOp::Operand(next_pc >> op.arg[argidx].shift_value);
-							break;
-						case ArmOp::ASR:
-							op.arg[argidx] = ArmOp::Operand((int)next_pc >> op.arg[argidx].shift_value);
-							break;
-						default:
-							break;
-						}
-					}
-					else
-					{
-						op.arg[argidx].setImmediate(arm_pc + (op.arg[argidx].shift_imm ? 8 : 12));
-					}
-				}
-			}
-			if (op.rd.isReg() && op.rd.getReg().armreg == RN_PC)
-			{
-				if (op.op_type == ArmOp::MOV && op.arg[0].isReg() && !bits.set_flags && !op.arg[0].isShifted())
-				{
-					// MOVcc pc, rn -> B
-					op.op_type = ArmOp::B;
-					op.flags |= ArmOp::OP_SETS_PC;
-					op.rd = ArmOp::Operand();
-					op.cycles += 3;
-					return op;
-				}
-				if (op.condition != ArmOp::AL || (op.flags & ArmOp::OP_SETS_FLAGS))
-				{
-					// TODO no support for conditional/setflags ops that set pc except the case above
-					op.op_type = ArmOp::FALLBACK;
-					op.arg[0] = ArmOp::Operand(opcode);
-					op.arg[1] = ArmOp::Operand();
-					op.arg[2] = ArmOp::Operand();
-					op.rd = ArmOp::Operand();
-					op.cycles = 0;
-				}
-				else
-				{
-					op.rd.getReg().armreg = R15_ARM_NEXT;
-					op.cycles++;
-				}
-				op.flags |= ArmOp::OP_SETS_PC;
-			}
-			if (op.op_type == ArmOp::ADC || op.op_type == ArmOp::SBC || op.op_type == ArmOp::RSC)
-				op.flags |= ArmOp::OP_READS_FLAGS;
-		}
-		break;
+	// SlotClock, but it emits code that works the same times out
+	class CompiledSlotClock : public StepClock<SlotTime>
+	{
+		Compiler& c;
+		int lookups = 0;
 
-	case 1: // LDR/STR
+		// The end of up to four accesses in a row, and of all but the last if previous is a register
+		void emitAccessEnd(Reg end, int count, Reg previous) {
+			c.e.cachedAccessEnd(end, now.reg, 4 * now.offset + count - 1, previous);
+		}
+
+	public:
+		explicit CompiledSlotClock(Compiler& c) : StepClock({ NOW, 0 }, { LAST, 0 }, { PREVIOUS, 0 }), c(c) {}
+
+		void access(int count)
 		{
-			op.add_offset = bits.up;
-			op.byte_xfer = bits.byte;
-			op.pre_index = bits.pre_index;
-			op.write_back = (bits.write_back || !bits.pre_index) && bits.rd != bits.rn && (bits.imm_op != 0 || bits.imm12 != 0);
-			if (bits.load)
+			constexpr int ACCESS_SLOTS = ACCESS_CYCLES / CYCLES_PER_SLOT;
+			for (; count > 0; count -= 4)
 			{
-				op.op_type = ArmOp::LDR;
-				op.rd = ArmOp::Operand((Arm7Reg)bits.rd);
-				if (op.rd.getReg().armreg == RN_PC)			// LDR w/ rd=pc
-				{
-					op.flags |= ArmOp::OP_SETS_PC;
-					if (op.condition != ArmOp::AL)
-					{
-						// TODO no support for conditional ops
-						op.op_type = ArmOp::FALLBACK;
-						op.arg[0] = ArmOp::Operand(opcode);
-						op.cycles = 0;
-						return op;
-					}
-					op.rd.setReg(R15_ARM_NEXT);
-					op.cycles++;
-				}
-				op.cycles += 4;
-			}
-			else
-			{
-				op.op_type = ArmOp::STR;
-				op.arg[2] = ArmOp::Operand((Arm7Reg)bits.rd);
-				if (op.arg[2].getReg().armreg == RN_PC)
-					op.arg[2] = ArmOp::Operand(arm_pc + 12);
-				op.cycles += 3;
-			}
-			op.arg[0] = ArmOp::Operand((Arm7Reg)bits.rn);
-			if (op.arg[0].getReg().armreg == RN_PC && op.write_back)
-			{
-				// LDR/STR w pc-based offset and write-back
-				op.flags |= ArmOp::OP_SETS_PC;
-				// Invalid: Write-back must not be specified if R15 is used as the base register
-				op.op_type = ArmOp::FALLBACK;
-				op.arg[0] = ArmOp::Operand(opcode);
-				op.arg[1] = ArmOp::Operand();
-				op.arg[2] = ArmOp::Operand();
-				op.cycles = 0;
-				return op;
-			}
-			if (bits.imm_op == 0)
-			{
-				// Immediate offset
-				if (op.arg[0].getReg().armreg == RN_PC)
-					// Compute pc-relative address
-					op.arg[0] = ArmOp::Operand(arm_pc + 8 + (op.add_offset ? (int)bits.imm12 : -(int)bits.imm12));
-				else
-					op.arg[1] = ArmOp::Operand(bits.imm12);
-			}
-			else
-			{
-				// Offset by register, optionally shifted
-				if (op.arg[0].getReg().armreg == RN_PC)
-					op.arg[0] = ArmOp::Operand(arm_pc + 8);
-				op.arg[1] = ArmOp::Operand((Arm7Reg)bits.rm);
-				op.arg[1].shift_type = (ArmOp::ShiftOp)bits.shift_type;
-				op.arg[1].shift_imm = true;
-				op.arg[1].shift_value = bits.shift_imm;
-				if (op.arg[1].getReg().armreg == RN_PC)
-				{
-					// Invalid: r15 cannot be used as the offset register
-					op.op_type = ArmOp::FALLBACK;
-					op.arg[0] = ArmOp::Operand(opcode);
-					op.arg[1] = ArmOp::Operand();
-					op.arg[2] = ArmOp::Operand();
-					op.cycles = 0;
-					return op;
-				}
-				if (op.arg[1].shift_type == ArmOp::RRX && op.arg[1].shift_value == 0)
-					op.flags |= ArmOp::OP_READS_FLAGS;
+				// Only the last two are needed
+				auto temp = [&] { return (Reg)(T0 + lookups++ % 3); };
+				const Reg previous = count > 1 && count <= 4 ? temp() : NO_REG;
+				const Reg end = temp();
+				emitAccessEnd(end, std::min(count, 4), previous);
+				if (previous != NO_REG)
+					step({ previous, -ACCESS_SLOTS }, { previous, 0 });
+				step({ end, -ACCESS_SLOTS }, { end, 0 });
 			}
 		}
-		break;
 
-	case 2:	// LDM/STM and B,BL
-		if (bits.imm_op)
+		void internal(int count)
 		{
-			// B, BL
-			op.op_type = bits.op_type & 8 ? ArmOp::BL : ArmOp::B;	// L bit
-			op.arg[0] = ArmOp::Operand(arm_pc + 8 + (((int)(opcode & 0xffffff) << 8) >> 6));
-			op.flags |= ArmOp::OP_SETS_PC;
-			op.cycles += 3;
+			for (; count > 0; count--)
+			{
+				// SlotClock may have to wait after a step that ends at cycle zero
+				c.e.jumpIfBelow(now.reg, SAMPLE_START_SLOT - now.offset, c.toInterpreter());
+				step(now, now + 1);
+			}
+		}
+
+		// The interpreter runs these
+		void registerAccess(int count) { verify(count == 0); }
+
+		// Leave before the instruction changes anything if it doesn't fit in the sample.
+		void commit()
+		{
+			c.e.jumpIfAbove(now.reg, LAST_END_SLOT - now.offset, c.sampleEnd());
+			c.e.add(PREVIOUS, previousStep.reg, previousStep.offset);
+			c.e.add(LAST, lastStep.reg, lastStep.offset);
+			c.e.add(NOW, now.reg, now.offset);
+		}
+	};
+
+	// Changes T0 to T2
+	void spendTime(const Steps& steps)
+	{
+		CompiledSlotClock clock(*this);
+		takeSteps(clock, steps);
+		clock.commit();
+	}
+
+	void loadReg(Reg rd, int armReg, u32 pcOffset = 8)
+	{
+		if (armReg == RN_PC)
+			e.mov(rd, pc + pcOffset);
+		else
+			e.loadArmReg(rd, armReg);
+	}
+
+	void jumpTo(u32 target)
+	{
+		if ((target & 3) != 0 || target >= ARAM_SIZE)
+		{
+			e.exit(target, Interpret);
+			return;
+		}
+		if (entryPoints[target / 4] != 0)
+		{
+			e.jumpToCode(entryPoints[target / 4]);
+			return;
+		}
+		auto it = targets.find(target);
+		if (it == targets.end())
+			it = targets.emplace(target, e.newLabel()).first;
+		e.jump(it->second);
+	}
+
+	enum class Outcome
+	{
+		NotSupported,	// the interpreter must run it
+		Continues,		// the next instruction follows
+		Jumps			// nothing follows
+	};
+
+	Outcome multiply()
+	{
+		// rd and rn are the other way round than in other instructions
+		const int rd = (opcode >> 16) & 15;
+		const int rn = (opcode >> 12) & 15;
+		const int rs = (opcode >> 8) & 15;
+		const int rm = opcode & 15;
+		const bool accumulate = opcode & (1 << 21);
+		if (rd == RN_PC || rs == RN_PC || rm == RN_PC || (accumulate && rn == RN_PC))
+			return Outcome::NotSupported;
+		e.loadArmReg(T3, rs);
+		e.multiplySteps(T1, T3);
+		e.cachedAccessEnd(T0, NOW, 0);
+		e.jumpIfBelow(T0, SAMPLE_START_SLOT, toInterpreter());
+		e.alu(Alu::ADD, T1, T0);
+		e.jumpIfAbove(T1, LAST_END_SLOT, sampleEnd());
+		// The hidden step has no length. The step before it took one slot.
+		e.add(PREVIOUS, T1, -1);
+		e.mov(LAST, T1);
+		e.mov(NOW, T1);
+
+		e.loadArmReg(T0, rm);
+		e.mul(T0, T3);
+		if (accumulate)
+		{
+			e.loadArmReg(T1, rn);
+			e.alu(Alu::ADD, T0, T1);
+		}
+		e.storeArmReg(rd, T0);
+		if (opcode & (1 << 20))
+			e.logicFlags(T0, NO_REG);
+		return Outcome::Continues;
+	}
+
+	Outcome readStatus()
+	{
+		const int rd = (opcode >> 12) & 15;
+		if (rd == RN_PC)
+			return Outcome::NotSupported;
+		spendTime(stepsOf(opcode));
+		if (opcode & (1 << 22))
+			e.loadArmReg(T0, RN_SPSR);
+		else
+		{
+			// CPUUpdateCPSR preserves the F bit even when FIQ is enabled.
+			e.loadValue(T0, &armMode, false);
+			e.alu(Alu::AND, T0, 0x1fu);
+			e.loadValue(T1, &armIrqEnable, true);
+			e.shift(Shift::LSL, T1, 7);
+			e.alu(Alu::ORR, T0, T1);
+			e.loadValue(T1, &armFiqEnable, true);
+			e.shift(Shift::LSL, T1, 6);
+			e.alu(Alu::ORR, T0, T1);
+			e.alu(Alu::EOR, T0, 0xc0u);
+			e.loadArmReg(T1, RN_CPSR);
+			e.alu(Alu::AND, T1, 0x40u);
+			e.alu(Alu::ORR, T0, T1);
+			e.loadArmReg(T1, RN_PSR_FLAGS);
+			e.alu(Alu::AND, T1, 0xf0000000u);
+			e.alu(Alu::ORR, T0, T1);
+			e.storeArmReg(RN_CPSR, T0);
+		}
+		e.storeArmReg(rd, T0);
+		return Outcome::Continues;
+	}
+
+	// The PC is one more word ahead when an instruction shifts by a register
+	static bool shiftsByReg(u32 op) {
+		return (op & (1 << 25)) == 0 && (op & 0x10) != 0;
+	}
+	u32 pcOffset() const {
+		return shiftsByReg(opcode) ? 12 : 8;
+	}
+
+	struct SecondOperand
+	{
+		Operand value;
+		Operand carry;		// NO_REG: the flag doesn't change
+	};
+
+	// An immediate, or a shifted register in T1. The new carry flag, if needed, goes to T2.
+	SecondOperand secondOperand(bool needCarry)
+	{
+		if (opcode & (1 << 25))
+		{
+			const int rotate = (opcode >> 7) & 0x1e;
+			const u32 v = opcode & 0xff;
+			if (rotate == 0)
+				return { v, NO_REG };
+			const u32 rotated = (v >> rotate) | (v << (32 - rotate));
+			return { rotated, rotated >> 31 };
+		}
+
+		loadReg(T1, opcode & 15, pcOffset());
+		const Shift type = (Shift)((opcode >> 5) & 3);
+		if (shiftsByReg(opcode))
+		{
+			e.loadArmReg(T3, (opcode >> 8) & 15);
+			e.shift(type, T1, T3, needCarry ? T2 : NO_REG);
+			return { T1, T2 };
+		}
+		const u32 amount = (opcode >> 7) & 31;
+		if (amount != 0)
+		{
+			if (needCarry)
+				e.getBit(T2, T1, type == Shift::LSL ? 32 - amount : amount - 1);
+			e.shift(type, T1, amount);
+			return { T1, T2 };
+		}
+		if (type == Shift::LSL)
+			return { T1, NO_REG };
+
+		// LSR and ASR by 32, RRX
+		if (needCarry)
+			e.getBit(T2, T1, type == Shift::ROR ? 0 : 31);
+		if (type == Shift::LSR)
+			return { 0u, T2 };
+		if (type == Shift::ASR)
+			e.shift(type, T1, 31);
+		else
+			e.rrx(T1);
+		return { T1, T2 };
+	}
+
+	Outcome dataProcessing()
+	{
+		enum { AND, EOR, SUB, RSB, ADD, ADC, SBC, RSC, TST, TEQ, CMP, CMN, ORR, MOV, BIC, MVN };
+
+		const int op = (opcode >> 21) & 15;
+		const bool setFlags = opcode & (1 << 20);
+		const bool shiftByReg = shiftsByReg(opcode);
+		const int rn = (opcode >> 16) & 15;
+		const int rd = (opcode >> 12) & 15;
+		const int rs = (opcode >> 8) & 15;
+		const bool compare = op >= TST && op <= CMN;
+		const bool logical = op <= EOR || op == TST || op == TEQ || op >= ORR;
+
+		if (shiftByReg && ((opcode & 0x80) || rs == RN_PC))		// not a data processing instruction, or unusual
+			return Outcome::NotSupported;
+		if (compare && !setFlags)	// MRS, MSR
+			return Outcome::NotSupported;
+		if (rd == RN_PC && setFlags)	// back to the previous mode
+			return Outcome::NotSupported;
+
+		spendTime(stepsOf(opcode));
+
+		const bool needCarry = setFlags && logical;
+		const auto [op2, carry] = secondOperand(needCarry);
+		Reg result = T0;
+		if (op == MOV || op == MVN)
+		{
+			if (op2.isImm())
+				e.mov(T0, op == MVN ? ~op2.imm : op2.imm);
+			else
+			{
+				result = op2.reg;
+				if (op == MVN)
+					e.invert(result);
+			}
 		}
 		else
 		{
-			// LDM/STM
-			u32 reg_list = opcode & 0xffff;
-			// one register selected and no PSR
-			if (!(opcode & (1 << 22)) && cpuBitsSet[reg_list & 255] + cpuBitsSet[(reg_list >> 8) & 255] == 1)
+			loadReg(T0, rn, pcOffset());
+			if (op == RSB || op == RSC)
 			{
-				if (opcode & (1 << 20))
-				{
-					// LDM
-					//One register xfered
-					//Can be rewriten as normal mem opcode ..
-					ArmOpBits newbits(0x04000000 | (opcode & 0xf0000000));
-
-					//Imm offset
-					//opcd |= 0<<25;
-					//Post incr
-					newbits.pre_index = bits.pre_index;
-					//Up/Dn
-					newbits.up = bits.up;
-					//Word/Byte
-					//newbits.byte = 0;
-					//Write back (must be 0 for post-incr)
-					newbits.write_back = bits.write_back & bits.pre_index;
-					//Load
-					newbits.load = 1;
-
-					//Rn
-					newbits.rn = bits.rn;
-
-					//Rd
-					newbits.rd = findfirstset(reg_list) - 1;
-
-					//Offset
-					newbits.full |= 4;
-
-					arm_printf("ARM: MEM TFX R %08X -> %08X", opcode, newbits.full);
-
-					op = decodeArmOp(newbits.full, arm_pc);
-					op.cycles += 4;
-					return op;
-				}
-				//STM common case
-				else
-				{
-					ArmOpBits newbits(0x04000000 | (opcode & 0xf0000000));
-
-					//Imm offset
-					//opcd |= 0<<25;
-					//Post incr
-					newbits.pre_index = bits.pre_index;
-					//Up/Dn
-					newbits.up = bits.up;
-					//Word/Byte
-					//newbits.byte = 0;
-					//Write back (must be 0 for PI)
-					newbits.write_back = bits.pre_index;
-					//Load
-					newbits.load = 0;
-
-					//Rn
-					newbits.rn = bits.rn;
-
-					//Rd
-					newbits.rd = findfirstset(reg_list) - 1;
-
-					//Offset
-					newbits.full |= 4;
-
-					arm_printf("ARM: MEM TFX W %08X -> %08X", opcode, newbits.full);
-
-					op = decodeArmOp(newbits.full, arm_pc);
-					op.cycles += 4;
-					return op;
-				}
+				if (op2.isImm())
+					e.mov(T1, op2);
+				result = T1;
+				e.alu(op == RSB ? Alu::SUB : Alu::SBC, T1, T0, setFlags);
 			}
-			op.op_type = ArmOp::FALLBACK;
-			op.arg[0] = ArmOp::Operand(opcode);
-			op.cycles = 0;
-
-			if ((opcode & 0x8000) && bits.load)	// LDM w/ pc
-				op.flags |= ArmOp::OP_SETS_PC;
+			else
+			{
+				static const Alu ops[] = { Alu::AND, Alu::EOR, Alu::SUB, Alu::SUB, Alu::ADD, Alu::ADC, Alu::SBC, Alu::SBC,
+						Alu::AND, Alu::EOR, Alu::SUB, Alu::ADD, Alu::ORR, Alu::ORR, Alu::BIC, Alu::BIC };
+				e.alu(ops[op], T0, op2, setFlags && !logical);
+			}
 		}
-		break;
-
-	case 3: // coproc, SWI
-		op.op_type = ArmOp::FALLBACK;
-		op.arg[0] = ArmOp::Operand(opcode);
-		op.cycles = 0;
-		if (bits.imm_op == 1 && (bits.op_type & 8)) // SWI
-			op.flags |= ArmOp::OP_SETS_PC;
-		break;
+		if (needCarry)
+			e.logicFlags(result, carry);
+		if (rd == RN_PC)
+		{
+			if (result != T0)
+				e.mov(T0, result);
+			e.alu(Alu::AND, T0, ~3u);
+			e.dispatch();
+			return Outcome::Jumps;
+		}
+		if (!compare)
+			e.storeArmReg(rd, result);
+		return Outcome::Continues;
 	}
 
-	return op;
-}
-
-static void block_ssa_pass()
-{
-	std::array<u32, RN_ARM_REG_COUNT> versions{};
-	for (auto it = block_ops.begin(); it != block_ops.end(); it++)
+	Outcome loadStore()
 	{
-		if (it->op_type == ArmOp::FALLBACK)
-			for (auto& v : versions)
-				v++;
+		const bool regOffset = opcode & (1 << 25);
+		const bool pre = opcode & (1 << 24);
+		const bool up = opcode & (1 << 23);
+		const bool byte = opcode & (1 << 22);
+		const bool w = opcode & (1 << 21);
+		const bool load = opcode & (1 << 20);
+		const bool writeBack = !pre || w;
+		const int rn = (opcode >> 16) & 15;
+		const int rd = (opcode >> 12) & 15;
+		const int rm = opcode & 15;
+		const int offset = up ? (opcode & 0xfff) : -(int)(opcode & 0xfff);
+
+		if (rd == RN_PC && (!load || byte || (w && !pre)))
+			return Outcome::NotSupported;
+		if (rn == RN_PC && writeBack)
+			return Outcome::NotSupported;
+		if (regOffset && ((opcode & 0x70) != 0 || rm == RN_PC))		// only LSL
+			return Outcome::NotSupported;
+
+		// T3: address
+		const auto addOffset = [&]() {
+			if (regOffset)
+				e.alu(up ? Alu::ADD : Alu::SUB, T3, T4);
+			else if (offset != 0)
+				e.add(T3, T3, offset);
+		};
+		if (rn == RN_PC && !regOffset)
+			e.mov(T3, pc + 8 + offset);
 		else
 		{
-			if ((it->op_type == ArmOp::STR || it->op_type == ArmOp::LDR) && it->write_back)
+			loadReg(T3, rn);
+			if (regOffset)
 			{
-				// Extract add/sub operation from STR/LDR
-				if (it->op_type == ArmOp::LDR && !it->pre_index && it->arg[1].isReg()
-						&& it->arg[1].getReg().armreg == it->rd.getReg().armreg)
-				{
-					// Edge case where the offset reg is the target register but its value before the op
-					// must be used in post-increment/decrement
-					// Thus we save its value in a scratch register.
-					ArmOp newop(ArmOp::MOV, it->condition);
-					newop.rd = ArmOp::Operand(RN_SCRATCH);
-					newop.arg[0] = ArmOp::Operand(it->rd);
-					// Insert before
-					it = block_ops.insert(it, newop);
-					it++;
-					ArmOp newop2(it->add_offset ? ArmOp::ADD : ArmOp::SUB, it->condition);
-					newop2.rd = ArmOp::Operand(it->arg[0]);
-					newop2.arg[0] = newop2.rd;
-					newop2.arg[1] = it->arg[1];
-					newop2.arg[1].setReg(RN_SCRATCH);
-					if (it->arg[1].shift_type == ArmOp::RRX && it->arg[1].shift_value == 0)
-						newop2.flags |= ArmOp::OP_READS_FLAGS;
-					it->flags &= ~ArmOp::OP_READS_FLAGS;
-					it->write_back = false;
-					it->arg[1] = ArmOp::Operand();
-					// Insert after
-					it = block_ops.insert(it + 1, newop2);
-					it--;
-					it--;
-				}
-				else
-				{
-					ArmOp newop(it->add_offset ? ArmOp::ADD : ArmOp::SUB, it->condition);
-					newop.rd = ArmOp::Operand(it->arg[0]);
-					newop.arg[0] = newop.rd;
-					newop.arg[1] = it->arg[1];
-					if (it->arg[1].shift_type == ArmOp::RRX && it->arg[1].shift_value == 0)
-						newop.flags |= ArmOp::OP_READS_FLAGS;
-					if (it->condition == ArmOp::AL)
-						it->flags &= ~ArmOp::OP_READS_FLAGS;
-					it->write_back = false;
-					it->arg[1] = ArmOp::Operand();
-					if (it->pre_index)
-						// Insert before
-						it = block_ops.insert(it, newop);
-					else
-					{
-						// Insert after
-						it = block_ops.insert(it + 1, newop);
-						it--;
-					}
-				}
+				e.loadArmReg(T4, rm);
+				const u32 amount = (opcode >> 7) & 31;
+				if (amount != 0)
+					e.shift(Shift::LSL, T4, amount);
 			}
-			// Set versions
-			for (auto& arg : it->arg)
+			if (pre)
+				addOffset();
+		}
+		e.jumpIfBitSet(T3, 23, toInterpreter());
+
+		spendTime(stepsOf(opcode));
+
+		e.mov(T1, T3);
+		e.alu(Alu::AND, T1, ARAM_MASK & (byte ? ~0u : ~3u));
+		if (load)
+		{
+			e.loadRam(T0, T1, 0, byte);
+			if (!byte)
+				e.rotateLoaded(T0, T3);
+			if (rd != RN_PC)
+				e.storeArmReg(rd, T0);
+		}
+		else
+		{
+			e.loadArmReg(T0, rd);
+			e.storeRam(T1, 0, T0, byte);
+		}
+		if (!pre && (!load || rd != rn))
+		{
+			addOffset();
+			e.storeArmReg(rn, T3);
+		}
+		else if (pre && w && (!load || rd != rn))
+			e.storeArmReg(rn, T3);
+		if (rd == RN_PC)
+		{
+			e.alu(Alu::AND, T0, ~3u);
+			e.dispatch();
+			return Outcome::Jumps;
+		}
+		return Outcome::Continues;
+	}
+
+	void branch()
+	{
+		spendTime(stepsOf(opcode));
+		if (opcode & (1 << 24))	// BL
+			e.storeArmReg(RN_LR, pc + 4);
+		jumpTo(pc + 8 + ((s32)(opcode << 8) >> 6));
+	}
+
+	Outcome blockTransfer()
+	{
+		const bool pre = opcode & (1 << 24);
+		const bool up = opcode & (1 << 23);
+		const bool user = opcode & (1 << 22);
+		const bool writeBack = opcode & (1 << 21);
+		const bool load = opcode & (1 << 20);
+		const int rn = (opcode >> 16) & 15;
+		const u32 list = opcode & 0xffff;
+		int count = 0;
+		for (int i = 0; i < 16; i++)
+			count += (list >> i) & 1;
+		if (user || rn == RN_PC || count == 0)
+			return Outcome::NotSupported;
+
+		// T3: lowest address, T4: base
+		e.loadArmReg(T4, rn);
+		e.add(T3, T4, (up ? 0 : -4 * count) + (pre == up ? 4 : 0));
+		// Check the whole transfer, including the base used for timing.
+		// The base is one word outside the list for pre-indexed transfers.
+		// Leave mirrors, registers and wraparound to the interpreter.
+		const int span = 4 * (pre ? count : count - 1);
+		e.jumpIfAbove(up ? T4 : T3, ARAM_SIZE - 1 - span, toInterpreter());
+		e.alu(Alu::AND, T3, ~3u);
+
+		spendTime(stepsOf(opcode));
+
+		if (writeBack)
+			e.add(T4, T4, up ? 4 * count : -4 * count);
+		int offset = 0;
+		for (int i = 0; i < 16; i++)
+		{
+			if (!(list & (1 << i)))
+				continue;
+			if (load)
 			{
-				if (arg.isReg())
-					arg.getReg().version = versions[(size_t)arg.getReg().armreg];
-				if (!arg.shift_imm)
-					arg.shift_reg.version = versions[(size_t)arg.shift_reg.armreg];
+				e.loadRam(T0, T3, offset, false);
+				if (i != RN_PC)
+					e.storeArmReg(i, T0);
 			}
-			if (it->rd.isReg())
-				it->rd.getReg().version = ++versions[(size_t)it->rd.getReg().armreg];
+			else
+			{
+				loadReg(T0, i, 12);
+				e.storeRam(T3, offset, T0, false);
+				if (offset == 0 && writeBack)
+					// the registers that follow are stored after this
+					e.storeArmReg(rn, T4);
+			}
+			offset += 4;
+		}
+		if (load && writeBack && !(list & (1 << rn)))
+			e.storeArmReg(rn, T4);
+		if (load && (list & (1 << RN_PC)))
+		{
+			e.dispatch();
+			return Outcome::Jumps;
+		}
+		return Outcome::Continues;
+	}
+
+	Outcome instruction()
+	{
+		switch (instructionKind(opcode))
+		{
+		case 0:
+			if ((opcode & 0x0fbf0fff) == 0x010f0000)	// MRS
+				return readStatus();
+			if ((opcode & 0x0fc000f0) == 0x00000090)
+				return multiply();
+			[[fallthrough]];
+		case 1:
+			return dataProcessing();
+		case 2:
+		case 3:
+			return loadStore();
+		case 4:
+			return blockTransfer();
+		case 5:	// B, BL
+			branch();
+			return Outcome::Jumps;
+		default:
+			return Outcome::NotSupported;
 		}
 	}
-}
 
-void compile()
-{
-	//Get the code ptr
-	void* rv = icPtr;
+public:
+	Compiler(Emitter& e) : e(e) {}
 
-	//setup local pc counter
-	u32 pc = arm_Reg[R15_ARM_NEXT].I;
-
-	//update the block table
-	// Note that we mask with the max aica size (8 MB), which is
-	// also the size of the EntryPoints table. This way the dynarec
-	// main loop doesn't have to worry about the actual aica
-	// ram size. The aica ram always wraps to 8 MB anyway.
-	EntryPoints[(pc & (ARAM_SIZE_MAX - 1)) / 4] = (void (*)())writeToExec(rv);
-
-	block_ops.clear();
-
-	u32 cycles = 0;
-
-	arm_printf("ARM7 Block %x", pc);
-	//the ops counter is used to terminate the block (max op count for a single block is 32 currently)
-	//We don't want too long blocks for timing accuracy
-	for (u32 ops = 0; ops < 32; ops++)
+	void compile(u32 start)
 	{
-		//Read opcode ...
-		u32 opcd = *(u32*)&aica_ram[pc & ARAM_MASK];
-
-#if 0
-		std::ostringstream ostr;
-		vixl::aarch32::Disassembler disassembler(ostr, pc);
-		disassembler.DecodeA32(opcd);
-		arm_printf("%s", ostr.str().c_str());
-#endif
-
-		ArmOp last_op = decodeArmOp(opcd, pc);
-		cycles += last_op.cycles;
-
-		//Goto next opcode
-		pc += 4;
-
-		if (opcd != 0 && opcd != 0x41474553)	// andeq r0, r0, r0 (== NOP) and 'SEGA'
-		{										// ARAM is filled with these at start up
-
-			if (last_op.op_type == ArmOp::FALLBACK)
+		pc = start;
+		for (int count = 0; ; count++, pc += 4)
+		{
+			if (count > 0 && (count == MAX_INSTRUCTIONS || pc >= ARAM_SIZE
+					|| (entryPoints[pc / 4] != 0 && opcodes[pc / 4] == readOpcode(pc))))
 			{
-				// Interpreter needs pc + 8 in r15
-				ArmOp armop(ArmOp::MOV, ArmOp::AL);
-				armop.rd = ArmOp::Operand(RN_PC);
-				armop.arg[0] = ArmOp::Operand(pc + 4);
-				block_ops.push_back(armop);
-			}
-			//Branch ?
-			if (last_op.flags & ArmOp::OP_SETS_PC)
-			{
-				if (last_op.condition != ArmOp::AL)
-				{
-					// insert a "mov armNextPC, pc + 4" before the jump if not taken
-					ArmOp armop(ArmOp::MOV, ArmOp::AL);
-					armop.rd = ArmOp::Operand(R15_ARM_NEXT);
-					armop.arg[0] = ArmOp::Operand(pc);
-					block_ops.push_back(armop);
-				}
-				if (last_op.op_type == ArmOp::BL)
-				{
-					// Save pc+4 into r14
-					ArmOp armop(ArmOp::MOV, last_op.condition);
-					armop.rd = ArmOp::Operand(RN_LR);
-					armop.arg[0] = ArmOp::Operand(pc);
-					block_ops.push_back(armop);
-				}
-				block_ops.push_back(last_op);
-				arm_printf("ARM: %06X: Block End %d", pc, ops);
+				jumpTo(pc);
 				break;
 			}
-			block_ops.push_back(last_op);
-		}
+			// A forward branch to an instruction compiled in this block
+			// can go straight to its opcode check.
+			auto target = targets.find(pc);
+			if (target != targets.end())
+			{
+				e.bind(target->second);
+				targets.erase(target);
+			}
+			opcode = readOpcode(pc);
+			interpretLabel = changedLabel = sampleEndLabel = -1;
+			if (entryPoints[pc / 4] == 0)
+				compiled.push_back(pc);
+			entryPoints[pc / 4] = e.offset();
+			opcodes[pc / 4] = opcode;
 
-		//block size limit ?
-		if (ops == 31)
+			e.jumpIfChanged(pc, opcode, changed());
+			const u32 condition = opcode >> 28;
+			const bool conditional = condition != 14;
+			const Emitter::Label failed = conditional ? e.newLabel() : -1;
+			if (conditional)
+				e.jumpIfConditionFails(condition, failed);
+			const Outcome outcome = instruction();
+			const bool continues = outcome == Outcome::Continues;
+			if (outcome == Outcome::NotSupported)
+				e.jump(toInterpreter());
+			if (conditional)
+			{
+				const Emitter::Label done = continues ? e.newLabel() : -1;
+				if (continues)
+					e.jump(done);
+				e.bind(failed);
+				spendTime(Steps());	// only the fetch
+				if (continues)
+					e.bind(done);
+			}
+			else if (outcome == Outcome::Jumps || isSoftwareInterrupt(opcode))
+				break;		// nothing after it can be reached from here
+		}
+		for (const Exit& exit : exits)
 		{
-			// Update armNextPC
-			ArmOp armop(ArmOp::MOV, ArmOp::AL);
-			armop.rd = ArmOp::Operand(R15_ARM_NEXT);
-			armop.arg[0] = ArmOp::Operand(pc);
-			block_ops.push_back(armop);
-			arm_printf("ARM: %06X: Block split", pc);
+			e.bind(exit.label);
+			e.exit(exit.pc, exit.result);
 		}
+		// The targets that are left were not compiled here. The dispatcher finds them.
+		for (const auto& [target, label] : targets)
+		{
+			verify(entryPoints[target / 4] == 0);
+			e.bind(label);
+			e.mov(T0, target);
+			e.dispatch();
+		}
+		e.finish();
 	}
+};
 
-	block_ssa_pass();
+static void setExecutable(bool executable)
+{
+#ifdef TARGET_IPHONE
+	if (executable)
+		virtmem::region_set_exec(codeCache, CACHE_SIZE);
+	else
+		virtmem::region_unlock(codeCache, CACHE_SIZE);
+#elif HOST_CPU == CPU_ARM64
+	JITWriteProtect(executable);
+#else
+	virtmem::jit_set_exec(codeCache, CACHE_SIZE, executable);
+#endif
+}
 
-	backend::compile(block_ops, cycles);
+template<typename Func>
+static void emit(Func func)
+{
+	setExecutable(false);
+	std::unique_ptr<Emitter> emitter = newEmitter(codeCache + codeSize, CACHE_SIZE - codeSize);
+	func(*emitter);
+	codeSize = (emitter->offset() + 15) & ~15;
+	emitter.reset();
+	setExecutable(true);
+}
 
-	arm_printf("arm7rec_compile done: %p,%p", rv, icPtr);
+static void compile(u32 pc)
+{
+	if (codeSize + MAX_CODE_SIZE > CACHE_SIZE)
+		flush();
+	emit([pc](Emitter& e) { Compiler(e).compile(pc); });
 }
 
 void flush()
 {
-	icPtr = ICache;
-	backend::flush();
-	verify(arm_compilecode != nullptr);
-	for (u32 i = 0; i < std::size(EntryPoints); i++)
-		EntryPoints[i] = arm_compilecode;
+	for (u32 pc : compiled)
+		entryPoints[pc / 4] = 0;
+	compiled.clear();
+	clearUnwindInfo();
+	codeSize = 0;
+	emit([](Emitter& e) {
+		e.runtime();
+		e.finish();
+	});
 }
 
 void init()
 {
 #ifdef FEAT_NO_RWX_PAGES
-	bool rc = virtmem::prepare_jit_block(ARM7_TCB, ICacheSize, (void**)&ICache, &rx_offset);
+	bool rc = virtmem::prepare_jit_block(ARM7_TCB, CACHE_SIZE, (void **)&codeCache, &rx_offset);
 #else
-	bool rc = virtmem::prepare_jit_block(ARM7_TCB, ICacheSize, (void**)&ICache);
+	bool rc = virtmem::prepare_jit_block(ARM7_TCB, CACHE_SIZE, (void **)&codeCache);
 #endif
 	verify(rc);
 
@@ -677,79 +673,30 @@ void init()
 
 void term()
 {
-	backend::term();
+	clearUnwindInfo();
 #ifdef FEAT_NO_RWX_PAGES
-	if (ICache != nullptr)
-		virtmem::release_jit_block(ARM7_TCB, ICache, ICacheSize);
+	if (codeCache != nullptr)
+		virtmem::release_jit_block(ARM7_TCB, codeCache, CACHE_SIZE);
 #else
-	if (ICache != nullptr && ICache != ARM7_TCB)
-		virtmem::release_jit_block(ICache, ICacheSize);
+	if (codeCache != nullptr && codeCache != ARM7_TCB)
+		virtmem::release_jit_block(codeCache, CACHE_SIZE);
 #endif
-	ICache = nullptr;
+	codeCache = nullptr;
 }
 
-template <bool Load, bool Byte>
-u32 DYNACALL DoMemOp(u32 addr,u32 data)
+Result run(State& state)
 {
-	u32 rv=0;
-
-	if (Load)
+	for (;;)
 	{
-		if (Byte)
-			rv = readMem<u8>(addr);
-		else
-			rv = readMem<u32>(addr);
-	}
-	else
-	{
-		if (Byte)
-			writeMem<u8>(addr,data);
-		else
-			writeMem<u32>(addr,data);
-	}
-
-	return rv;
-}
-
-void *getMemOp(bool Load, bool Byte)
-{
-	if (Load)
-	{
-		if (Byte)
-			return (void*)(u32(DYNACALL*)(u32,u32))&DoMemOp<true,true>;
-		else
-			return (void*)(u32(DYNACALL*)(u32,u32))&DoMemOp<true,false>;
-	}
-	else
-	{
-		if (Byte)
-			return (void*)(u32(DYNACALL*)(u32,u32))&DoMemOp<false,true>;
-		else
-			return (void*)(u32(DYNACALL*)(u32,u32))&DoMemOp<false,false>;
+		// The dispatcher and each compiled instruction already check for missing or changed code.
+		const Result result = (Result)runCode(&state);
+		if (result != Compile)
+			return result;
+		const u32 pc = arm_Reg[R15_ARM_NEXT].I;
+		if (entryPoints[pc / 4] == 0 || opcodes[pc / 4] != readOpcode(pc))
+			compile(pc);
 	}
 }
 
-} // namespace recompiler
-
-// Run a timeslice of arm7
-
-void run(u32 samples)
-{
-	for (u32 i = 0; i < samples; i++)
-	{
-		if (Arm7Enabled)
-		{
-			arm_Reg[CYCL_CNT].I += ARM_CYCLES_PER_SAMPLE;
-			arm_mainloop(arm_Reg, recompiler::EntryPoints);
-		}
-		timeStep();
-	}
-}
-
-void avoidRaceCondition()
-{
-	arm_Reg[CYCL_CNT].I = std::max((int)arm_Reg[CYCL_CNT].I, 50);
-}
-
-} // namespace aica::arm
+} // namespace aica::arm::recompiler
 #endif // FEAT_AREC != DYNAREC_NONE
