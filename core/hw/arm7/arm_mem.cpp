@@ -1,5 +1,6 @@
 #include "arm_mem.h"
 #include "hw/aica/aica_mem.h"
+#include "oslib/oslib.h"
 
 namespace aica::arm
 {
@@ -14,13 +15,16 @@ u32 aica_reg_L;
 bool e68k_out;
 u32 e68k_reg_L;
 u32 e68k_reg_M; //constant ?
+// Levels that were read from L but not ended by a write to M yet, one bit for each
+u32 e68k_inService;
 
+// The rules below were measured on a Dreamcast.
+// An interrupt must wait until those of the same or a higher level have ended.
 void update_e68k()
 {
-	if (!e68k_out && aica_interr)
+	if (!e68k_out && aica_interr && (1u << aica_reg_L) > e68k_inService)
 	{
 		//Set the pending signal
-		//Is L register held here too ?
 		e68k_out = true;
 		e68k_reg_L = aica_reg_L;
 
@@ -28,19 +32,34 @@ void update_e68k()
 	}
 }
 
-void interruptChange(u32 bits,u32 L)
+void interruptChange(u32 L)
 {
-	aica_interr = bits != 0;
+	aica_interr = L != 0;
 	if (aica_interr)
 		aica_reg_L = L;
 	update_e68k();
 }
 
-void e68k_AcceptInterrupt()
+// Reading L lowers the interrupt line. A higher level can raise it again at once.
+static u32 e68k_AcceptInterrupt()
 {
-	e68k_out = false;
+	const u32 level = e68k_reg_L;
+	if (e68k_out)
+	{
+		e68k_out = false;
+		e68k_inService |= 1 << level;
+		update_e68k();
+		update_armintc();
+	}
+	return level;
+}
+
+// Writing any value to M ends the highest level in service
+static void e68k_EndInterrupt()
+{
+	if (e68k_inService != 0)
+		e68k_inService &= ~(1u << bitscanrev(e68k_inService));
 	update_e68k();
-	update_armintc();
 }
 
 //Reg reads from arm side ..
@@ -49,7 +68,7 @@ T readReg(u32 addr)
 {
 	addr &= 0x7FFF;
 	if (addr == REG_L)
-		return (T)e68k_reg_L;
+		return (T)e68k_AcceptInterrupt();
 	else if (addr == REG_M)
 		return (T)e68k_reg_M;	//shouldn't really happen
 	else if (sizeof(T) == 4)
@@ -68,9 +87,7 @@ void writeReg(u32 addr, T data)
 	}
 	else if (addr == REG_M)
 	{
-		//accept interrupts
-		if (data & 1)
-			e68k_AcceptInterrupt();
+		e68k_EndInterrupt();
 	}
 	else
 	{
