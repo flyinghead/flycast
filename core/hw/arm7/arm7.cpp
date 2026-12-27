@@ -262,6 +262,42 @@ static bool interpret(Timing& t, const u32 *cachedEnds)
 	return true;
 }
 
+#if FEAT_AREC != DYNAREC_NONE
+
+bool useRecompiler = true;	// the unit tests also run without it
+
+// A late interrupt can end past the table. At cycle zero, the next access may
+// wait four more cycles after an internal step, which the table doesn't know.
+static bool canRunCompiled(const Timing& t) {
+	return t.now >= slotToCycle(0) && t.now <= LAST_INSTRUCTION_CYCLE && (t.now & 3) == 0 && !(t.now == 0 && t.internal);
+}
+
+// Return Interpret for a single instruction or interrupt that needs the interpreter.
+static recompiler::Result runCompiled(Timing& t, recompiler::State& state)
+{
+	if (!canRunCompiled(t) || (armNextPC & 3) != 0 || armNextPC >= ARAM_SIZE
+			|| (t.fiqLine && (t.sampledFiqEnabled || armFiqEnable)))
+		return recompiler::Interpret;
+	// state.previousStep needs no value: every instruction sets it, even a
+	// skipped one. If none runs, t stays as it is.
+	const int start = cycleToSlot(t.now);
+	state.now = start;
+	// The last step can start before the table: its slot is then negative
+	state.lastStep = SAMPLE_START_SLOT + t.lastStep / CYCLES_PER_SLOT;
+	const recompiler::Result result = recompiler::run(state);
+	if (state.now != start)
+	{
+		t.now = slotToCycle(state.now);
+		t.lastStep = slotToCycle(state.lastStep);
+		t.previousStep = slotToCycle(state.previousStep);
+		t.internal = false;		// compiled code never ends an internal step at cycle zero
+		t.sampledFiqEnabled = armFiqEnable;
+	}
+	return result;
+}
+
+#endif
+
 // Account for sound RAM contention and sample the interrupt line before
 // running the ARM7. Keep the last two step times relative to the next sample.
 static void runSample()
@@ -274,7 +310,21 @@ static void runSample()
 		t.fiqLineChangedAt = 0;
 	}
 	const u32 *cachedEnds = cachedAccessEnds();
-	interpret<InterpretMode::UntilSampleEnd>(t, cachedEnds);
+#if FEAT_AREC != DYNAREC_NONE
+	if (useRecompiler)
+	{
+		recompiler::State state { 0, 0, 0, &aica_ram[0], cachedEnds };
+		while (runCompiled(t, state) == recompiler::Interpret)
+		{
+			if (!interpret<InterpretMode::OneInstructionOrInterrupt>(t, cachedEnds))
+				break;
+		}
+	}
+	else
+#endif
+	{
+		interpret<InterpretMode::UntilSampleEnd>(t, cachedEnds);
+	}
 	timing = t;
 	timing.now -= CYCLES_PER_SAMPLE;
 	timing.lastStep -= CYCLES_PER_SAMPLE;

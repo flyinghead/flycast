@@ -74,7 +74,11 @@
 #endif
 
 #ifndef FEAT_AREC
-	#define FEAT_AREC DYNAREC_NONE
+	#if HOST_CPU == CPU_ARM64
+		#define FEAT_AREC DYNAREC_JIT
+	#else
+		#define FEAT_AREC DYNAREC_NONE
+	#endif
 #endif
 
 #ifndef FEAT_DSPREC
