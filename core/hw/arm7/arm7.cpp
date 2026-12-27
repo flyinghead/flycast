@@ -293,6 +293,7 @@ void reset()
 	e68k_out = false;
 	e68k_reg_L = 0;
 	e68k_reg_M = 0;
+	e68k_inService = 0;
 
 	Arm7Enabled = false;
 	// clean registers

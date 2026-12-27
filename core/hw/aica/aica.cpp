@@ -39,26 +39,18 @@ static u32 GetL(u32 which)
 
 static void update_arm_interrupts()
 {
-	u32 p_ints=SCIEB->full & SCIPD->full;
+	const u32 p_ints = SCIEB->full & SCIPD->full;
 
-	u32 Lval=0;
-	if (p_ints)
+	// The highest level comes first. Level 0 is no interrupt.
+	u32 Lval = 0;
+	if (p_ints != 0)
 	{
-		u32 bit_value=1;//first bit
-		//scan all interrupts , lo to hi bit.I assume low bit ints have higher priority over others
-		for (u32 i=0;i<11;i++)
-		{
-			if (p_ints & bit_value)
-			{
-				//for the first one , Set the L reg & exit
-				Lval=GetL(i);
-				break;
-			}
-			bit_value<<=1; //next bit
-		}
+		for (u32 i = 0; i < 11; i++)
+			if (p_ints & (1 << i))
+				Lval = std::max(Lval, GetL(i));
 	}
 
-	arm::interruptChange(p_ints,Lval);
+	arm::interruptChange(Lval);
 }
 
 //sh4 side

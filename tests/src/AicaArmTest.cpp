@@ -2,6 +2,8 @@
 
 #if FEAT_AREC != DYNAREC_NONE
 #include "hw/arm7/arm7.h"
+#include "hw/arm7/arm_mem.h"
+#include "hw/aica/aica.h"
 #include "hw/aica/aica_if.h"
 #include "hw/arm7/arm7_rec.h"
 #include "emulator.h"
@@ -1084,6 +1086,105 @@ TEST_F(AicaArmTest, ConditionRegAllocTest)
 	ASSERT_EQ(arm_Reg[0].I, 22);
 	ASSERT_EQ(arm_Reg[1].I, 0);
 	ASSERT_EQ(arm_Reg[2].I, 22);
+}
+
+// The steps and the results of the next two tests come from a Dreamcast
+TEST_F(AicaArmTest, InterruptLineTest)
+{
+	const auto level = [] { return (int)readReg<u8>(REG_L); };
+	const auto end = [] { writeReg<u8>(REG_M, 1); };
+
+	reset();
+	// level 2 comes while level 1 is in service
+	interruptChange(1);
+	ASSERT_TRUE(e68k_out);
+	ASSERT_EQ(1, level());
+	ASSERT_FALSE(e68k_out);
+	ASSERT_EQ(1, level());
+	interruptChange(2);
+	ASSERT_TRUE(e68k_out);
+	ASSERT_EQ(2, level());
+	ASSERT_FALSE(e68k_out);
+	end();
+	ASSERT_TRUE(e68k_out);	// still pending
+	ASSERT_EQ(2, level());
+	ASSERT_FALSE(e68k_out);
+	interruptChange(1);
+	end();
+	ASSERT_FALSE(e68k_out);	// level 1 is still in service
+	interruptChange(0);
+	end();
+	ASSERT_FALSE(e68k_out);
+
+	// level 2 comes before level 1 is read
+	interruptChange(1);
+	interruptChange(2);
+	ASSERT_EQ(1, level());
+	ASSERT_TRUE(e68k_out);
+	ASSERT_EQ(2, level());
+	ASSERT_FALSE(e68k_out);
+	interruptChange(0);
+	end();
+	end();
+
+	// a lower level has to wait
+	interruptChange(2);
+	ASSERT_EQ(2, level());
+	interruptChange(1);
+	ASSERT_FALSE(e68k_out);
+	end();
+	ASSERT_TRUE(e68k_out);
+	ASSERT_EQ(1, level());
+	interruptChange(0);
+	end();
+
+	// the line stays up until the level is read, even if nothing is pending any more
+	interruptChange(1);
+	interruptChange(0);
+	ASSERT_TRUE(e68k_out);
+	end();
+	ASSERT_TRUE(e68k_out);
+	ASSERT_EQ(1, level());
+	ASSERT_FALSE(e68k_out);
+
+	// a reset forgets the interrupt in service
+	interruptChange(1);
+	ASSERT_FALSE(e68k_out);
+	reset();
+	ASSERT_EQ(0, level());
+	interruptChange(1);
+	ASSERT_TRUE(e68k_out);
+	reset();
+}
+
+TEST_F(AicaArmTest, InterruptLevelTest)
+{
+	constexpr u16 TIMER_A_INT = 1 << 6;
+	constexpr u16 TIMER_B_INT = 1 << 7;
+	const auto levelOf = [](u16 level1, u16 level2, u16 pending) {
+		reset();
+		writeReg<u16>(SCIEB_addr, 0);
+		writeReg<u16>(SCIRE_addr, 0x7ff);
+		writeReg<u16>(SCILV0_addr, level1);
+		writeReg<u16>(SCILV1_addr, level2);
+		writeReg<u16>(SCILV2_addr, 0);
+		SCIPD->full = pending;
+		writeReg<u16>(SCIEB_addr, TIMER_A_INT | TIMER_B_INT);
+		return e68k_out ? (int)readReg<u8>(REG_L) : -1;
+	};
+	// the highest level comes first
+	ASSERT_EQ(2, levelOf(TIMER_A_INT, TIMER_B_INT, TIMER_A_INT | TIMER_B_INT));
+	ASSERT_EQ(2, levelOf(TIMER_B_INT, TIMER_A_INT, TIMER_A_INT | TIMER_B_INT));
+	ASSERT_EQ(1, levelOf(TIMER_A_INT, TIMER_B_INT, TIMER_A_INT));
+	// Masking the last pending source still clears the input to the interrupt controller.
+	ASSERT_TRUE(aica_interr);
+	writeReg<u16>(SCIEB_addr, 0);
+	ASSERT_FALSE(aica_interr);
+	writeReg<u8>(REG_M, 1);
+	ASSERT_FALSE(e68k_out);
+	// level 0 is no interrupt
+	ASSERT_EQ(-1, levelOf(0, TIMER_B_INT, TIMER_A_INT));
+	reset();
 }
 }
 #endif

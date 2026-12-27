@@ -49,8 +49,9 @@ extern u32 aica_reg_L;
 extern bool e68k_out;
 extern u32 e68k_reg_L;
 extern u32 e68k_reg_M;
+extern u32 e68k_inService;
 
 void update_armintc();
-void interruptChange(u32 bits, u32 L);
+void interruptChange(u32 L);
 
 } // namespace aica::arm
