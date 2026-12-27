@@ -19,6 +19,7 @@
  */
 
 #include "sgc_if.h"
+#include "log/BitSet.h"
 #include "aica.h"
 #include "aica_if.h"
 #include "aica_mem.h"
@@ -30,6 +31,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <type_traits>
 
 #undef FAR
 
@@ -79,11 +81,6 @@ static const char* stream_names[]=
 static constexpr s32 adpcm_qs[8] =
 {
 	0x0e6, 0x0e6, 0x0e6, 0x0e6, 0x133, 0x199, 0x200, 0x266,
-};
-//x.3 format
-static constexpr s32 adpcm_scale[8] =
-{
-	1, 3, 5, 7, 9, 11, 13, 15,
 };
 
 static const s32 qtable[32] = {
@@ -359,6 +356,8 @@ struct ChannelCommonData
 #pragma pack(pop)
 
 
+constexpr s32 AEG_SILENCE = 0x3C0;	// the voice stops at this level
+
 enum EGState
 {
 	EG_Attack = 0,
@@ -391,13 +390,50 @@ enum PCMSType
 
 */
 
-static u64 playingChannels;	// one bit per channel that is on
+static u64 adpcmChannels;	// channels whose memory use depends on sample position
+static u64 playingChannels;	// playing samples
 static u64 envelopeOnlyChannels;	// playback has ended, envelope still running
 static bool keyChangePending;	// apply KYONEX after mixing this sample
+
+// Visits the channels whose bits are set, in order. Works on one
+// host word at a time, which is faster on 32-bit processors.
+template<typename F>
+static void forEachChannel(u64 channels, F visit)
+{
+	using Mask = std::conditional_t<sizeof(void *) == 4, u32, u64>;
+	for (int base = 0; base < 64; base += sizeof(Mask) * 8)
+		for (Mask bits = (Mask)(channels >> base); bits != 0; bits &= bits - 1)
+			visit(base + Common::LeastSignificantSetBit(bits));
+}
 
 struct ChannelEx
 {
 	static ChannelEx Chans[64];
+
+	// Chans never moves. Visit a snapshot of the selected channels in
+	// order, rebuilding the list only when the mask changes.
+	struct ChannelList
+	{
+		u64 mask = 0;
+		int count = 0;
+		ChannelEx *channels[64]{};
+
+		const ChannelList& operator()(u64 active)
+		{
+			if (mask != active)
+			{
+				mask = active;
+				count = 0;
+				forEachChannel(active, [this](int v) {
+					channels[count++] = &Chans[v];
+				});
+			}
+			return *this;
+		}
+
+		auto begin() const { return channels; }
+		auto end() const { return channels + count; }
+	};
 
 	ChannelCommonData* ccd;
 
@@ -407,6 +443,7 @@ struct ChannelEx
 	static constexpr u32 STEP_BITS = 14;
 	u32 step;
 	u32 update_rate;
+	u32 adpcmThreshold;
 
 	SampleType s0, s1;
 
@@ -449,7 +486,6 @@ struct ChannelEx
 		SampleType* DSPOut;
 	} VolMix;
 	
-	void (ChannelEx::*StepAEG)();
 	void (ChannelEx::*StepFEG)();
 	void (ChannelEx::*StepStream)();
 	void (ChannelEx::*StepStreamInitial)();
@@ -497,8 +533,6 @@ struct ChannelEx
 		u8 alfo_shft;
 		fp_22_10 plfo_step;
 		int *plfo_scale;
-		LFOType alfoType;
-		LFOType plfoType;
 		void (Lfo::*alfo_calc)();
 		void (Lfo::*plfo_calc)();
 
@@ -509,6 +543,7 @@ struct ChannelEx
 
 		void Step()
 		{
+			// All four waveforms, including random, depend only on state and the LFO registers.
 			counter--;
 			if (counter == 0)
 			{
@@ -516,14 +551,6 @@ struct ChannelEx
 				counter = start_value;
 				(this->*alfo_calc)();
 				(this->*plfo_calc)();
-			}
-			else
-			{
-				// Random a/plfo doesn't depend on freq (LFOF)
-				if (alfoType == LFOType::Random)
-					(this->*alfo_calc)();
-				if (plfoType == LFOType::Random)
-					(this->*plfo_calc)();
 			}
 		}
 		void Reset()
@@ -547,7 +574,6 @@ struct ChannelEx
 
 	static void (ChannelEx::*STREAM_STEP_LUT[5][2][2])();
 	static void (ChannelEx::*STREAM_INITAL_STEP_LUT[5])();
-	static void (ChannelEx::*AEG_STEP_LUT[4])();
 	static void (ChannelEx::*FEG_STEP_LUT[4])();
 
 	template<PCMSType PCMS, bool Last>
@@ -562,7 +588,6 @@ struct ChannelEx
 	template<PCMSType PCMS, bool LPCTL, bool LPSLNK>
 	void StreamStep();
 
-	template<EGState state>
 	void AegStep();
 	template<EGState state>
 	void FegStep();
@@ -606,14 +631,11 @@ struct ChannelEx
 		setActivity(false, true);
 	}
 
-	// Does it read the sound memory in this sample? PCM always does. For ADPCM 16 bits hold 4 samples,
-	// and the next 16 are read when the position comes close to them.
-	bool readsMemory() const
+	// Each 16-bit ADPCM word holds four samples. Read the next word as the position approaches it.
+	bool readsAdpcmMemory() const
 	{
-		if (ccd->PCMS < ADPCM)
-			return true;
 		const u32 position = (((SA * 2 + CA) & 3) << STEP_BITS) + step;
-		return position + update_rate >= 3 << STEP_BITS;
+		return position >= adpcmThreshold;
 	}
 
 	void enable()
@@ -658,45 +680,22 @@ struct ChannelEx
 		return sample;
 	}
 
-	bool Step(SampleType& oLeft, SampleType& oRight, SampleType& oDsp)
+	// StepAll visits only the playing channels.
+	void Step(SampleType& mixl, SampleType& mixr)
 	{
-		if (!enabled) {
-			oLeft = oRight = oDsp = 0;
-			return false;
-		}
-
+		SampleType oLeft, oRight, oDsp;
 		SampleType sample = InterpolateSample() << 4;
 		sample = lowPassFilter(sample);
 
-
-		//Volume & Mixer processing
-		//All attenuations are added together then applied and mixed :)
-
-		//offset is up to 511
-		//*Att is up to 511
-		//logtable handles up to 1024, anything >=255 is mute
-
-		u32 ofsatt;
-		if (ccd->VOFF == 1)
-		{
-			ofsatt = 0;
-		}
-		else
-		{
-			ofsatt = lfo.alfo + (AEG.GetValue() >> 2);
-			ofsatt = std::min(ofsatt, (u32)255); // make sure it never gets more 255 -- it can happen with some alfo/aeg combinations
-		}
-		u32 const max_att = ((16 << 4) - 1) - ofsatt;
-		
-		s32* logtable = ofsatt + tl_lut;
-
-		u32 dl = std::min(VolMix.DLAtt, max_att);
-		u32 dr = std::min(VolMix.DRAtt, max_att);
-		u32 ds = std::min(VolMix.DSPAtt, max_att);
-
-		oLeft = FPMul<s64>(sample, logtable[dl], 19);	// 16 bits
-		oRight = FPMul<s64>(sample, logtable[dr], 19);	// 16 bits
-		oDsp = FPMul<s64>(sample, logtable[ds], 15);	// 20 bits
+		// Apply the envelope and LFO before adding the channel and pan attenuation.
+		u32 ofsatt = lfo.alfo + (AEG.GetValue() >> 2);
+		if (ofsatt != 0)
+			ofsatt = ccd->VOFF ? 0 : std::min(ofsatt, 255u);
+		// Attenuation can add up to 255 + 3 * 255. All entries from 255 on are zero.
+		const s32 *logtable = tl_lut + ofsatt;
+		oLeft = FPMul<s64>(sample, logtable[VolMix.DLAtt], 19);	// 16 bits
+		oRight = FPMul<s64>(sample, logtable[VolMix.DRAtt], 19);
+		oDsp = FPMul<s64>(sample, logtable[VolMix.DSPAtt], 15);	// 20 bits
 
 		clip_verify((s16)oLeft == oLeft);
 		clip_verify((s16)oRight == oRight);
@@ -705,41 +704,36 @@ struct ChannelEx
 		clip_verify((s64)sample * oRight >= 0);
 		clip_verify((s64)sample * oDsp >= 0);
 
-		(this->*StepAEG)();
-		if (enabled)
-		{
-			(this->*StepFEG)();
-			(this->*StepStream)();
-			lfo.Step();
-		}
-		return true;
-	}
-
-	void Step(SampleType& mixl, SampleType& mixr)
-	{
-		SampleType oLeft, oRight, oDsp;
-
-		Step(oLeft, oRight, oDsp);
-
 		*VolMix.DSPOut += oDsp;
 		if (oLeft + oRight == 0 && !config::DSPEnabled)
 			oLeft = oRight = oDsp >> 4;
 
 		mixl += oLeft;
 		mixr += oRight;
+
+		// A held envelope still has to stop a voice already at the silence threshold.
+		if (AEG.state != EG_Decay2 || AEG.Decay2Rate != 0 || AEG.GetValue() >= AEG_SILENCE)
+			AegStep();
+		if (enabled)
+		{
+			if (FEG.active)
+				(this->*StepFEG)();
+			step += ((u64)update_rate * lfo.plfo_step.full) >> 10;
+			if (step >> STEP_BITS != 0)
+				(this->*StepStream)();
+			lfo.Step();
+		}
 	}
 
 	static void StepAll(SampleType& mixl, SampleType& mixr)
 	{
-		for (int v = 0; v < 64 && (envelopeOnlyChannels >> v) != 0; v++)
-			if ((envelopeOnlyChannels >> v) & 1)
-			{
-				Chans[v].CA = 0;
-				(Chans[v].*Chans[v].StepAEG)();
-			}
-		for (int v = 0; v < 64 && (playingChannels >> v) != 0; v++)
-			if ((playingChannels >> v) & 1)
-				Chans[v].Step(mixl, mixr);
+		forEachChannel(envelopeOnlyChannels, [](int v) {
+			Chans[v].CA = 0;
+			Chans[v].AegStep();
+		});
+		static ChannelList playing;
+		for (ChannelEx *channel : playing(playingChannels))
+			channel->Step(mixl, mixr);
 		egClock++;
 		if (keyChangePending)
 		{
@@ -756,7 +750,6 @@ struct ChannelEx
 
 	void SetAegState(EGState newstate)
 	{
-		StepAEG = AEG_STEP_LUT[newstate];
 		AEG.state = newstate;
 	}
 
@@ -813,6 +806,10 @@ struct ChannelEx
 	void UpdateStreamStep()
 	{
 		PCMSType fmt = (PCMSType)ccd->PCMS;
+		if (fmt >= ADPCM)
+			adpcmChannels |= 1ull << ChannelNumber;
+		else
+			adpcmChannels &= ~(1ull << ChannelNumber);
 		if (ccd->SSCTL)
 			fmt = NOISE;
 
@@ -860,14 +857,15 @@ struct ChannelEx
 		u32 oct = ccd->OCT;
 
 		update_rate = ((1024 | ccd->FNS) << (oct ^ 8)) >> (18 - STEP_BITS);
+		// The ADPCM memory check uses the base pitch, before modulation.
+		// At three or more samples per tick it always needs the memory slot.
+		adpcmThreshold = (3 << STEP_BITS) - std::min(3u << STEP_BITS, update_rate);
 	}
 
 	//LFORE,LFOF,PLFOWS,PLFOS,ALFOWS,ALFOS
 	void UpdateLFO(bool derivedState)
 	{
-		lfo.alfoType = (LFOType)ccd->ALFOWS;
-		lfo.plfoType = (LFOType)ccd->PLFOWS;
-		if (lfo.alfoType == LFOType::Random && lfo.plfoType == LFOType::Random)
+		if ((LFOType)ccd->ALFOWS == LFOType::Random && (LFOType)ccd->PLFOWS == LFOType::Random)
 		{
 			// Ignore LFOF if both are random
 			lfo.SetStartValue(1);
@@ -1054,7 +1052,6 @@ struct ChannelEx
 
 void (ChannelEx::*ChannelEx::STREAM_STEP_LUT[5][2][2])();
 void (ChannelEx::*ChannelEx::STREAM_INITAL_STEP_LUT[5])();
-void (ChannelEx::*ChannelEx::AEG_STEP_LUT[4])();
 void (ChannelEx::*ChannelEx::FEG_STEP_LUT[4])();
 void (ChannelEx::Lfo::*ChannelEx::Lfo::ALFOWS_CALC[4])();
 void (ChannelEx::Lfo::*ChannelEx::Lfo::PLFOWS_CALC[4])();
@@ -1063,10 +1060,10 @@ static SampleType DecodeADPCM(u32 sample, s32 prev, s32 quant)
 {
 	s32 sign = 1 - 2 * (sample / 8);
 
-	u32 data = sample & 7;
+	const s32 data = sample & 7;
 
 	/*(1 - 2 * L4) * (L3 + L2/2 +L1/4 + 1/8) * quantized width (Dn) + decode value (Xn - 1) */
-	SampleType rv = (quant * adpcm_scale[data]) >> 3;
+	SampleType rv = (quant * (data * 2 + 1)) >> 3;
 	if (rv > 0x7FFF)
 		rv = 0x7FFF;
 	rv = sign * rv + prev;
@@ -1186,7 +1183,6 @@ void ChannelEx::StepDecodeSample(u32 CA)
 template<PCMSType PCMS, bool LPCTL, bool LPSLNK>
 void ChannelEx::StreamStep()
 {
-	step += ((u64)update_rate * lfo.plfo_step.full) >> 10;
 	u32 count = step >> STEP_BITS;
 	step &= (1 << STEP_BITS) - 1;
 
@@ -1286,12 +1282,9 @@ void ChannelEx::Lfo::CalcPlfo()
 	plfo_step.full = plfo_scale[(u8)rv];
 }
 
-constexpr s32 AEG_SILENCE = 0x3C0;	// the voice stops at this level
-
-template<EGState state>
 void ChannelEx::AegStep()
 {
-	switch(state)
+	switch (AEG.state)
 	{
 	case EG_Attack:
 		if (AEG.GetValue() == 0)
@@ -1339,8 +1332,6 @@ void ChannelEx::AegStep()
 template<EGState state>
 void ChannelEx::FegStep()
 {
-	if (!FEG.active)
-		return;
 	u32 delta;
 	u32 target;
 	switch(state)
@@ -1437,11 +1428,6 @@ static void staticinitialise()
 	ChannelEx::STREAM_INITAL_STEP_LUT[ADPCM] = &ChannelEx::StepDecodeSampleInitial<ADPCM>;
 	ChannelEx::STREAM_INITAL_STEP_LUT[ADPCM_STREAM] = &ChannelEx::StepDecodeSampleInitial<ADPCM_STREAM>;
 	ChannelEx::STREAM_INITAL_STEP_LUT[NOISE] = &ChannelEx::StepDecodeSampleInitial<NOISE>;
-
-	ChannelEx::AEG_STEP_LUT[EG_Attack] = &ChannelEx::AegStep<EG_Attack>;
-	ChannelEx::AEG_STEP_LUT[EG_Decay1] = &ChannelEx::AegStep<EG_Decay1>;
-	ChannelEx::AEG_STEP_LUT[EG_Decay2] = &ChannelEx::AegStep<EG_Decay2>;
-	ChannelEx::AEG_STEP_LUT[EG_Release] = &ChannelEx::AegStep<EG_Release>;
 
 	ChannelEx::FEG_STEP_LUT[EG_Attack] = &ChannelEx::FegStep<EG_Attack>;
 	ChannelEx::FEG_STEP_LUT[EG_Decay1] = &ChannelEx::FegStep<EG_Decay1>;
@@ -1750,10 +1736,10 @@ void deserialize(Deserializer& deser)
 
 u64 memoryUse()
 {
-	u64 use = 0;
-	for (int v = 0; v < 64 && (playingChannels >> v) != 0; v++)
-		if ((playingChannels >> v) & 1)
-			use |= (u64)Chans[v].readsMemory() << v;
+	static ChannelEx::ChannelList adpcm;
+	u64 use = playingChannels & ~adpcmChannels;
+	for (const ChannelEx *channel : adpcm(playingChannels & adpcmChannels))
+		use |= (u64)channel->readsAdpcmMemory() << channel->ChannelNumber;
 	return use;
 }
 
