@@ -21,7 +21,7 @@ struct DSPState
 	// volatile dsp regs
 	int SHIFTED;	// 24 bit
 	int B;			// 26 bit
-	int MEMVAL[4];
+	int MEMVAL[4];	// delayed reads from sound RAM
 	int FRC_REG;	// 13 bit
 	int Y_REG;		// 24 bit
 	u32 ADRS_REG;	// 13 bit
@@ -38,6 +38,10 @@ struct DSPState
 		ser << RBP;
 		ser << RBL;
 		ser << MDEC_CT;
+		// Only odd steps read sound RAM. The next sample can still use
+		// either result before another read replaces it.
+		ser << MEMVAL[1];
+		ser << MEMVAL[3];
 	}
 
 	void deserialize(Deserializer& deser)
@@ -45,10 +49,21 @@ struct DSPState
 		deser >> TEMP;
 		deser >> MEMS;
 		deser >> MIXS;
+		const u32 oldRBP = RBP;
+		const u32 oldRBL = RBL;
 		deser >> RBP;
 		deser >> RBL;
 		deser >> MDEC_CT;
-		if (!deser.rollback())
+		MEMVAL[0] = MEMVAL[2] = 0;
+		if (deser.version() >= Deserializer::V64)
+		{
+			deser >> MEMVAL[1];
+			deser >> MEMVAL[3];
+		}
+		else
+			MEMVAL[1] = MEMVAL[3] = 0;
+		// The recompiler embeds the ring buffer address and length.
+		if (!deser.rollback() || RBP != oldRBP || RBL != oldRBL)
 			dirty = true;
 		memoryMaskDirty = true;
 	}
