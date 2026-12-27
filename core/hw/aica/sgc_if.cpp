@@ -1499,8 +1499,8 @@ void ReadCommonReg(u32 reg,bool byte)
 			CommonData->MIFUL = 0;
 		}
 		CommonData->MIOVF = 0;
-		CommonData->MOEMP = 1;
-		CommonData->MOFUL = 0;
+		CommonData->MOEMP = midiOutput.queued == 0;
+		CommonData->MOFUL = midiOutput.queued == MidiOutput::SIZE;
 		break;
 	case 0x2810: // EG, SGC, LP
 	case 0x2811:

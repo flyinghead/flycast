@@ -14,6 +14,7 @@ namespace aica
 #define SH4_IRQ_BIT (1 << (holly_SPU_IRQ & 31))
 
 std::deque<u8> midiSendBuffer;
+MidiOutput midiOutput;
 
 //Interrupts
 //arm side
@@ -89,6 +90,7 @@ void timeStep()
 {
 	for (auto& timer : timers)
 		timer.StepTimer(1);
+	midiOutput.step();
 
 	SCIPD->SAMPLE_DONE = 1;
 	MCIPD->SAMPLE_DONE = 1;
@@ -237,6 +239,34 @@ void midiSend(u8 data)
 	UpdateSh4Ints();
 }
 
+// Measured on a Dreamcast: a write cancels the interrupt request. It is made again when the last byte leaves the queue.
+void MidiOutput::write()
+{
+	if (queued < SIZE)
+		queued++;
+	SCIPD->MIDI_OUT = 0;
+	MCIPD->MIDI_OUT = 0;
+	update_arm_interrupts();
+	UpdateSh4Ints();
+}
+
+void MidiOutput::step()
+{
+	constexpr u8 BYTE_TIME = 14;	// 10 bits at 31250 baud, in samples
+
+	if (sending != 0)
+		sending--;
+	if (sending == 0 && queued != 0)
+	{
+		sending = BYTE_TIME;
+		if (--queued == 0)
+		{
+			SCIPD->MIDI_OUT = 1;
+			MCIPD->MIDI_OUT = 1;
+		}
+	}
+}
+
 static void initTimers()
 {
 	for (std::size_t i = 0; i < std::size(timers); i++)
@@ -246,6 +276,7 @@ static void initTimers()
 void init()
 {
 	initMem();
+	midiOutput = {};
 	initRtc();
 	initTimers();
 
@@ -258,6 +289,7 @@ void init()
 
 void reset()
 {
+	midiOutput = {};
 	initTimers();
 	resetRtc();
 	arm::reset();

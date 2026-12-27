@@ -1186,5 +1186,45 @@ TEST_F(AicaArmTest, InterruptLevelTest)
 	ASSERT_EQ(-1, levelOf(0, TIMER_B_INT, TIMER_A_INT));
 	reset();
 }
+
+// Measured on a Dreamcast
+TEST_F(AicaArmTest, MidiOutputTest)
+{
+	constexpr u32 MIDI_OUT = 1 << 9;
+	const auto flag = [] { return (readAicaReg<u32>(0x28a0) & MIDI_OUT) != 0; };
+	const auto status = [] { return (readAicaReg<u32>(0x2808) >> 11) & 3; };	// 1: empty, 2: full
+
+	Arm7Enabled = false;
+	ASSERT_FALSE(flag());
+	// the voice number next to it is no MIDI data
+	writeAicaReg<u8>(0x280d, 5);
+	timeStep();
+	ASSERT_FALSE(flag());
+	// one byte leaves the queue at once
+	writeAicaReg<u8>(0x280c, 0);
+	ASSERT_EQ(status(), 0u);
+	timeStep();
+	ASSERT_TRUE(flag());
+	ASSERT_EQ(status(), 1u);
+	// it stays cleared
+	writeAicaReg<u32>(0x28a4, MIDI_OUT);
+	for (int i = 0; i < 100; i++)
+		timeStep();
+	ASSERT_FALSE(flag());
+	// four bytes fit, each of them takes 14 samples
+	for (int i = 0; i < 6; i++)
+		writeAicaReg<u16>(0x280c, 0);
+	ASSERT_EQ(status(), 2u);
+	for (int i = 0; i < 1 + 3 * 14; i++)
+	{
+		ASSERT_FALSE(flag());
+		timeStep();
+	}
+	ASSERT_TRUE(flag());
+	ASSERT_EQ(status(), 1u);
+	// a write cancels it
+	writeAicaReg<u8>(0x280c, 0);
+	ASSERT_FALSE(flag());
+}
 }
 #endif
