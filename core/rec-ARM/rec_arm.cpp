@@ -114,8 +114,6 @@ static const void *ngen_LinkBlock_cond_Branch_stub;
 static const void *ngen_LinkBlock_cond_Next_stub;
 static void (*ngen_FailedToFindBlock_)();
 static void (*mainloop)(void *);
-static const void *leaveCode;		// leaves the main loop if the cpu isn't running anymore
-static bool mainloopMmu;			// the MMU mode the main loop was generated for
 static void (*handleException)();
 static void (*checkBlockFpu)();
 static void (*checkBlockAddr)();
@@ -437,9 +435,6 @@ public:
 
 	void init(Sh4Context& sh4ctx, Sh4CodeBuffer& codeBuffer) override;
 	void reset() override;
-	DynarecCodeEntryPtr leaveMainLoop() override {
-		return restarting && mainloopMmu != mmu::enabled() ? (DynarecCodeEntryPtr)leaveCode : nullptr;
-	}
 	RuntimeBlockInfo *allocateBlock() override;
 	void handleException(host_context_t &context) override;
 	bool rewrite(host_context_t& context, void *faultAddress) override;
@@ -2310,9 +2305,6 @@ void Arm32Dynarec::reset()
 	{
 		// Force the dynarec out of mainloop() to regenerate it
 		sh4ctx->CpuRunning = 0;
-		if (mainloopMmu != mmu::enabled())
-			// don't run any more linked block in the previous MMU mode
-			sh4ctx->cycle_counter = -1;
 		restarting = true;
 	}
 	else
@@ -2404,8 +2396,7 @@ void Arm32Assembler::genMainLoop()
 	unwinder.saveReg(0, r12, 8);
 	unwinder.saveReg(0, lr, 4);
 	Label longjumpLabel;
-	mainloopMmu = mmu::enabled();
-	if (!mainloopMmu)
+	if (!mmu::enabled())
 	{
 		// r8: context
 		Mov(r8, r0);
@@ -2448,7 +2439,6 @@ void Arm32Assembler::genMainLoop()
 	Bx(lr);
 // do_iter:
 	Bind(&do_iter);
-	leaveCode = GetCursorAddress<const void *>();
 	Ldr(r4, MemOperand(r8, ctxOffset(pc)));
 
 // no_update:
