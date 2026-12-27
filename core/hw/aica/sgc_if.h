@@ -45,5 +45,7 @@ void ReadCommonReg(u32 reg, bool byte);
 void serialize(Serializer& ctx);
 void deserialize(Deserializer& ctx);
 void vmuBeep(int on, int period);
+// The channels that read the sound memory in this sample, one bit each
+u64 memoryUse();
 
 } // namespace aica::sgc

@@ -5,6 +5,7 @@
 #include "hw/arm7/arm_mem.h"
 #include "hw/aica/aica.h"
 #include "hw/aica/aica_if.h"
+#include "hw/aica/dsp.h"
 #include "hw/arm7/arm7_rec.h"
 #include "emulator.h"
 
@@ -1225,6 +1226,171 @@ TEST_F(AicaArmTest, MidiOutputTest)
 	// a write cancels it
 	writeAicaReg<u8>(0x280c, 0);
 	ASSERT_FALSE(flag());
+}
+
+// Envelope and end of a sound, as read on a Dreamcast
+TEST_F(AicaArmTest, VoiceTest)
+{
+	constexpr u32 V = 5 * 0x80;
+	u32 state, level;
+	const auto read = [&] {
+		const u32 r = readAicaReg<u32>(0x2810);
+		state = (r >> 13) & 3;
+		level = r & 0x1fff;
+	};
+	const auto run = [&](int samples) {
+		for (int i = 0; i < samples; i++)
+			timeStep();
+		read();
+	};
+	const auto start = [&](bool loop, u32 env1, u32 env2, u32 pitch = 0) {
+		writeAicaReg<u32>(V + 0x14, 0x1f);
+		writeAicaReg<u32>(V, 0x8000);
+		run(600);
+		ASSERT_EQ(0x1fffu, level);
+		writeAicaReg<u32>(V + 4, 0);
+		writeAicaReg<u32>(V + 8, 0);
+		writeAicaReg<u32>(V + 0xc, 1000);
+		writeAicaReg<u32>(V + 0x10, env1);
+		writeAicaReg<u32>(V + 0x14, env2);
+		writeAicaReg<u32>(V + 0x18, pitch);
+		writeAicaReg<u32>(V, 0xc080 | (loop ? 0x200 : 0));
+		timeStep();
+		read();
+	};
+	Arm7Enabled = false;
+	writeAicaReg<u8>(0x280d, 5);
+
+	// attack rate 48: 1/16 of the rest every second sample
+	start(true, 24, 0x1f | 15 << 10);
+	ASSERT_EQ(0x280u, level);
+	std::vector<u32> levels;
+	while (levels.size() < 6)
+	{
+		const u32 last = level;
+		run(1);
+		if (level != last)
+			levels.push_back(level);
+	}
+	ASSERT_EQ((std::vector<u32>{ 0x257, 0x231, 0x20d, 0x1ec, 0x1cd, 0x1b0 }), levels);
+
+	// decay 2 of rate 28: one level in 64 samples
+	start(true, 0x1f | 14 << 11, 0x1f | 15 << 10);
+	run(100);
+	ASSERT_EQ(2u, state);
+	const u32 before = level;
+	run(6400);
+	ASSERT_EQ(before + 100, level);
+
+	// the upper half of an octave adds one step, but not when key scaling plus octave is below 0
+	start(true, 0x1f | 14 << 11, 0x1f, 0x200);
+	run(100);
+	const u32 scaled = level;
+	run(6400);
+	ASSERT_EQ(scaled + 125, level);
+	start(true, 0x1f | 14 << 11, 0x1f, 0x5a00);
+	run(100);
+	const u32 low = level;
+	run(6400);
+	ASSERT_EQ(low + 100, level);
+
+	// the pitch keeps 14 fraction bits: 127 / 16384 of a sample per tick here
+	start(true, 0x1f, 0x1f, 0x43ff);
+	run(100000);
+	ASSERT_EQ(775u, readAicaReg<u32>(0x2814));
+
+	// rate 0 doesn't move, even at a high pitch
+	start(true, 0x1f, 0x1f | 14 << 10, 0x3800);
+	run(20000);
+	ASSERT_EQ(0u, level);
+
+	// a loop start behind the loop end: from there on LSA - LEA is added once per sample
+	const auto position = [] { return readAicaReg<u32>(0x2814); };
+	start(true, 0x1f, 0x1f);
+	writeAicaReg<u32>(V + 8, 600);
+	writeAicaReg<u32>(V + 0xc, 300);
+	while (position() < 599)
+		timeStep();
+	for (u32 expected : { 600, 901, 1202, 1503 })
+	{
+		timeStep();
+		ASSERT_EQ(expected, position());
+	}
+
+	// a sound can be seen at its end for one sample, and its KYONB stays set
+	start(false, 0x1f, 0x1f);
+	while (position() < 998)
+		timeStep();
+	for (u32 expected : { 999, 1000, 0, 0 })
+	{
+		timeStep();
+		ASSERT_EQ(expected, position());
+		ASSERT_EQ(0x4000u, readAicaReg<u32>(V) & 0x4000);
+	}
+
+	// the last possible end of an ADPCM stream
+	for (bool loop : { true, false })
+	{
+		start(loop, 0x1f, 0x1f);
+		writeAicaReg<u32>(V + 8, 0x100);
+		writeAicaReg<u32>(V + 0xc, 0xfffe);
+		writeAicaReg<u32>(V, 0x4180 | (loop ? 0x200 : 0));
+		while (position() < 0xfffd)
+			timeStep();
+		timeStep();
+		ASSERT_EQ(loop ? 0x100u : 0xfffeu, position());
+		timeStep();
+		ASSERT_EQ(loop ? 0x101u : 0u, position());
+	}
+
+	// an ADPCM stream is decoded in whole words of 4 samples, wherever it loops
+	for (u32 i = 0; i < 32; i++)
+		aica_ram[i] = i * 151 + 43;
+	const auto secondPass = [&](u32 begin, u32 end) {
+		start(true, 0x1f, 0x1f);
+		writeAicaReg<u32>(V + 0x20, 0xf0);	// send to DSP input 0 at full level
+		writeAicaReg<u32>(V + 0x28, 0x24);
+		writeAicaReg<u32>(V + 8, begin);
+		writeAicaReg<u32>(V + 0xc, end);
+		writeAicaReg<u32>(V, 0x8000);
+		run(600);
+		writeAicaReg<u32>(V, 0xc380);
+		run(end + 1);
+		std::vector<s32> samples;
+		for (u32 i = begin; i < 40; i++)
+		{
+			run(1);
+			samples.push_back(dsp::state.MIXS[0]);
+		}
+		return samples;
+	};
+	auto whole = secondPass(0, 64);
+	ASSERT_EQ(whole, secondPass(0, 63));
+	ASSERT_EQ(whole, secondPass(0, 61));
+	whole.erase(whole.begin(), whole.begin() + 2);
+	ASSERT_EQ(whole, secondPass(2, 63));
+
+	// the envelope goes on after the end of the sound
+	start(false, 0x1f, 0x1f);
+	run(1100);
+	ASSERT_EQ(2u, state);
+	ASSERT_EQ(0u, level);
+	ASSERT_EQ(0u, readAicaReg<u32>(0x2814));
+	// it can't start again without a key off
+	writeAicaReg<u32>(V, 0xc080);
+	run(10);
+	ASSERT_EQ(0u, readAicaReg<u32>(0x2814));
+	// off and on within a sample does nothing
+	writeAicaReg<u32>(V, 0x8080);
+	writeAicaReg<u32>(V, 0xc080);
+	run(10);
+	ASSERT_EQ(0u, readAicaReg<u32>(0x2814));
+	writeAicaReg<u32>(V, 0x8080);
+	run(5);
+	ASSERT_EQ(3u, state);
+	writeAicaReg<u32>(V, 0xc080);
+	run(10);
+	ASSERT_NE(0u, readAicaReg<u32>(0x2814));
 }
 }
 #endif
