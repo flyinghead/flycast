@@ -5,6 +5,7 @@
 
 #include "gdromv3.h"
 #include "gdrom_if.h"
+#include "hdd.h"
 #include "cfg/option.h"
 #include "hw/holly/holly_intc.h"
 #include "hw/holly/sb.h"
@@ -1111,6 +1112,9 @@ static void gd_process_spi_cmd()
 //Read handler
 u32 ReadMem_gdrom(u32 Addr, u32 sz)
 {	
+	if (hdd::isSelected())
+		return hdd::readRegister(Addr, sz);
+
 	switch (Addr)
 	{
 		//cancel interrupt
@@ -1189,6 +1193,15 @@ u32 ReadMem_gdrom(u32 Addr, u32 sz)
 //Write Handler
 void WriteMem_gdrom(u32 Addr, u32 data, u32 sz)
 {
+	if (Addr == GD_DRVSEL) {
+		hdd::selectDrive(data);
+	}
+	else if (hdd::isSelected())
+	{
+		hdd::writeRegister(Addr, data, sz);
+		return;
+	}
+
 	switch(Addr)
 	{
 	//ATA_IOPORT_WR_CYLINDER_LOW
@@ -1237,7 +1250,7 @@ void WriteMem_gdrom(u32 Addr, u32 data, u32 sz)
 	//ATA_IOPORT_WR_DEVICE_HEAD
 	case GD_DRVSEL: 
 		DriveSel = (DriveSel & 0xe0) | (data & 0x1f);
-		if (DriveSel & 0x10)
+		if ((DriveSel & 0x10) && !hdd::isPresent())
 			INFO_LOG(GDROM, "GD_DRVSEL: slave drive selected");
 		break;
 
@@ -1391,6 +1404,11 @@ static void GDROM_DmaStart(u32 addr, u32 data)
 		}
 		SB_GDSTARD = SB_GDSTAR;
 		SB_GDLEND = 0;
+		if (hdd::isSelected())
+		{
+			hdd::startDma();
+			return;
+		}
 		DEBUG_LOG(GDROM, "GDROM-DMA start addr %08X len %d fad %x", SB_GDSTAR, SB_GDLEN, read_params.start_sector);
 
 		int ticks = getGDROMTicks();
@@ -1434,11 +1452,13 @@ void gdrom_reg_Init()
 	memcpy(GD_HardwareInfo.system_version, "Rev 6.43", sizeof(GD_HardwareInfo.system_version));
 	memcpy(GD_HardwareInfo.system_date, "990408", sizeof(GD_HardwareInfo.system_date));
 	gdr::termDrive();
+	hdd::init();
 	gdrom_reg_Reset();
 }
 
 void gdrom_reg_Term()
 {
+	hdd::term();
 	sh4_sched_unregister(gdrom_schid);
 	gdrom_schid = -1;
 	sh4_sched_unregister(statusSchid);
@@ -1449,6 +1469,7 @@ void gdrom_reg_Reset()
 {
 	SB_GDST = 0;
 	SB_GDEN = 0;
+	hdd::reset();
 
 	gd_state = gds_waitcmd;
 	sns_asc = 0;
@@ -1506,6 +1527,7 @@ void serialize(Serializer& ser)
 	ser << ByteCount;
 	sh4_sched_serialize(ser, gdrom_schid);
 	sh4_sched_serialize(ser, statusSchid);
+	hdd::serialize(ser);
 }
 
 void deserialize(Deserializer& deser)
@@ -1540,6 +1562,8 @@ void deserialize(Deserializer& deser)
 		sh4_sched_deserialize(deser, gdrom_schid);
 		sh4_sched_deserialize(deser, statusSchid);
 	}
+	hdd::deserialize(deser);
+	hdd::selectDrive(DriveSel);
 }
 
 }
