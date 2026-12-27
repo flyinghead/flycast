@@ -28,6 +28,7 @@ struct DSPState
 
 	bool stopped;	// DSP program is a no-op
 	bool dirty;		// DSP program has changed
+	bool memoryMaskDirty;	// Rebuild the RAM access masks even when DSP mixing is off.
 
 	void serialize(Serializer& ser)
 	{
@@ -49,6 +50,7 @@ struct DSPState
 		deser >> MDEC_CT;
 		if (!deser.rollback())
 			dirty = true;
+		memoryMaskDirty = true;
 	}
 };
 
@@ -58,6 +60,8 @@ void init();
 void term();
 void step();
 void writeProg(u32 addr);
+// The steps that use the sound memory: bit n is step 2n, or 2n + 1
+u64 memoryUse(bool oddSteps);
 
 void recInit();
 void recTerm();

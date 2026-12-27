@@ -1,17 +1,20 @@
 #include "types.h"
 
-#if FEAT_AREC != DYNAREC_NONE
 #include "hw/arm7/arm7.h"
+#include "hw/arm7/arm7_clock.h"
 #include "hw/arm7/arm_mem.h"
 #include "hw/aica/aica.h"
 #include "hw/aica/aica_if.h"
 #include "hw/aica/dsp.h"
 #include "hw/aica/sgc_if.h"
-#include "hw/arm7/arm7_rec.h"
 #include "emulator.h"
 #include "serialize.h"
 
 #include "gtest/gtest.h"
+
+#include <array>
+#include <random>
+#include <vector>
 
 static const u32 N_FLAG = 1 << 31;
 static const u32 Z_FLAG = 1 << 30;
@@ -20,9 +23,7 @@ static const u32 V_FLAG = 1 << 28;
 static const u32 NZCV_MASK = N_FLAG | Z_FLAG | C_FLAG | V_FLAG;
 
 
-namespace aica::arm::recompiler {
-
-extern void (*EntryPoints[])();
+namespace aica::arm {
 
 class AicaArmTest : public ::testing::Test {
 protected:
@@ -43,12 +44,9 @@ protected:
 
 	void PrepareOps(int count, u32 *ops)
 	{
-		arm_Reg[R15_ARM_NEXT].I = 0x1000;
-		for (int i = 0; i < count; i++)
-			*(u32*)&aica_ram[0x1000 + i * 4] = ops[i];
-		*(u32*)&aica_ram[0x1000 + count * 4] = 0xea000000 | ((u32)(-count * 4 - 8) << 2);	// b pc+8-12
-		flush();
-		compile();
+		for (u32 i = 0; i < 0x1400; i += 4)
+			*(u32*)&aica_ram[i] = 0xeafffffe;	// b .
+		memcpy(&aica_ram[0x1000], ops, count * 4);
 	}
 
 	// The state of the processor, its memory, the voices and the DSP
@@ -70,11 +68,16 @@ protected:
 		aica::deserialize(deser);
 	}
 
+	void RunSample() {
+		run(1);
+	}
+
 	void RunOp()
 	{
 		arm_Reg[R15_ARM_NEXT].I = 0x1000;
-		arm_Reg[CYCL_CNT].I = 1;
-		arm_mainloop(arm_Reg, EntryPoints);
+		timing = {};
+		timing.now = 8;
+		run(1);
 	}
 	void ResetNZCV()
 	{
@@ -796,6 +799,20 @@ TEST_F(AicaArmTest, PcRelativeTest)
 	arm_Reg[5].I = 0;
 	RunOp();
 	ASSERT_EQ(arm_Reg[5].I, 32000 + 0x1008);
+
+	// Change a literal without modifying the instructions that use it.
+	u32 ops[] = {
+		0xe59f0019,    // ldr r0, [pc, #25] at 0x1000, rotates by one byte
+		0xe5df1016,    // ldrb r1, [pc, #22] at 0x1004
+	};
+	PrepareOps(std::size(ops), ops);
+	for (u32 value : { 0x12345678u, 0x89abcdefu })
+	{
+		*(u32 *)&aica_ram[0x1020] = value;
+		RunOp();
+		ASSERT_EQ(arm_Reg[0].I, (value >> 8) | (value << 24));
+		ASSERT_EQ(arm_Reg[1].I, (value >> 16) & 0xff);
+	}
 }
 
 TEST_F(AicaArmTest, ConditionalTest)
@@ -1012,6 +1029,7 @@ TEST_F(AicaArmTest, JumpTest)
 	PrepareOp(0xe590f000); // ldr r15, [r0]
 	arm_Reg[0].I = 0x10000;
 	*(u32*)&aica_ram[0x10000] = 0xbaadcafc;
+	*(u32*)&aica_ram[0xbaadcafc & ARAM_MASK] = 0xeafffffe;	// b .
 	RunOp();
 	ASSERT_EQ(arm_Reg[R15_ARM_NEXT].I, 0xbaadcafc);
 
@@ -1485,5 +1503,269 @@ TEST_F(AicaArmTest, VoiceTest)
 	run(10);
 	ASSERT_NE(0u, readAicaReg<u32>(0x2814));
 }
+
+// Both engines use the same slot table, so comparing them can't find a mistake
+// in it. Check the times themselves.
+TEST_F(AicaArmTest, LastAccessTest)
+{
+	const auto check = [this](u32 op, int start, int end, int last, int before, u32 addr = 0x10000) {
+		PrepareOp(op);
+		arm_Reg[R15_ARM_NEXT].I = 0x1000;
+		arm_Reg[1].I = addr;
+		timing = {};
+		timing.now = start;
+		timing.lastStep = start - 8;
+		timing.previousStep = start - 16;
+		run(1);
+		EXPECT_EQ(end - 512, timing.now);
+		EXPECT_EQ(last - 512, timing.lastStep);
+		EXPECT_EQ(before - 512, timing.previousStep);
+	};
+	check(0xe0800002, 492, 500, 492, 484);	// add
+	check(0xe5810000, 484, 500, 492, 484);	// str
+	check(0xeafffffe, 476, 500, 492, 484);	// b .
+	check(0xe5910000, 480, 500, 496, 488);		// ldr
+	check(0xe5910000, 484, 484, 476, 468);	// ldr ends too late
+	// A multiply takes one to four internal steps. Interrupts see one
+	// more step, of length zero.
+	check(0xe0000192, 488, 500, 500, 496, 0xff);	// mul r0, r2, r1
+	check(0xe0303192, 484, 500, 500, 496, 0xffff0000);	// mlas r0, r2, r1, r3
+	check(0xe0000192, 480, 500, 500, 496, 0x10000);
+	check(0xe0000192, 476, 500, 500, 496, 0x1000000);
+	check(0xe0000192, 480, 480, 472, 464, 0x1000000);
+	check(0xe88101fc, 436, 500, 492, 484);	// stm r1, {r2-r8}
+	check(0xe89101fc, 432, 500, 496, 488);		// ldm r1, {r2-r8}
+	check(0xe89181fc, 408, 500, 492, 484);	// ldm r1, {r2-r8, pc}
+	check(0xe89181fc, 412, 412, 404, 396);	// the second fetch would end too late
+	check(0xe5910000, 488, 500, 496, 488, 0x802c00);	// reset register
+	writeAicaReg<u16>(0x3408 + 105 * 16, 0x2000);	// DSP takes cycle 484
+	check(0xe5910000, 476, 500, 496, 488);
+	// A register read need not wait for the DSP to finish using sound RAM.
+	check(0xe5910000, 476, 496, 492, 484, 0x802800);
 }
-#endif
+
+// An internal step that ends at the start of a sample delays the next
+// access by four cycles if the last memory access was off the 8-cycle grid.
+TEST_F(AicaArmTest, WaitAtSampleStartTest)
+{
+	const auto check = [this](u32 op, int start, bool waits, u32 r1) {
+		u32 ops[] = { op, 0xeafffffe };	// b .
+		PrepareOps(std::size(ops), ops);
+		arm_Reg[R15_ARM_NEXT].I = 0x1000;
+		arm_Reg[1].I = r1;
+		timing = {};
+		timing.now = start;
+		timing.lastStep = start - 8;
+		timing.previousStep = start - 16;
+		RunSample();
+		// 20 branches of 24 cycles fit from cycle 0. After a wait the 21st is still too long.
+		EXPECT_EQ((waits ? 484 : 480) - 512, timing.now) << std::hex << op;
+	};
+	check(0xe0000192, -12, true, 0xff);		// mul r0, r2, r1: one step
+	check(0xe0000192, -16, false, 0x100);	// two
+	check(0xe0000192, -20, true, 0x10000);
+	check(0xe0000192, -24, false, 0x1000000);
+	check(0xe5910000, -20, true, 0x10000);	// ldr r0, [r1]
+	check(0xe5910000, -20, false, 0x802800);	// from a register
+	check(0xe5910000, -12, true, 0x802c00);	// from the reset register: one step
+}
+
+// Each group accesses one register using six addressing forms. The
+// Dreamcast took the same time for all six forms, even when the base
+// and the final address were in different register ranges.
+TEST_F(AicaArmTest, ShiftedRegisterTiming)
+{
+	struct Transfer {
+		u32 instruction; // r0, [r1, +/- offset]
+		u32 base;
+		u32 offset;
+		int cycles;
+	};
+	constexpr Transfer transfers[] = {
+		{ 0xe5910000, 0x802bfc, 0x004, 12 }, // LDR from reset
+		{ 0xe5110000, 0x802c00, 0x400, 20 }, // LDR from main control
+		{ 0xe5810000, 0x802bfc, 0x108, 12 }, // STR to interrupt end
+		{ 0xe5010000, 0x802d04, 0x460, 16 }, // STR to interrupt clear
+	};
+	for (const Transfer& transfer : transfers)
+	{
+		auto check = [&](u32 offsetBits, u32 r2) {
+			for (u32 byte : { 0u, 1u << 22 })
+			{
+				const u32 opcode = transfer.instruction | byte | offsetBits;
+				SCOPED_TRACE(::testing::Message() << std::hex << opcode);
+				PrepareOp(opcode);
+				arm_Reg[R15_ARM_NEXT].I = 0x1000;
+				arm_Reg[0].I = 0;
+				arm_Reg[1].I = transfer.base;
+				arm_Reg[2].I = r2;
+				arm_Reg[RN_PSR_FLAGS].I = 0; // RRX shifts in a zero
+				timing = {};
+				timing.now = 500 - transfer.cycles;
+				timing.lastStep = timing.now - 8;
+				timing.previousStep = timing.now - 16;
+				RunSample();
+				EXPECT_EQ(0x1004u, arm_Reg[R15_ARM_NEXT].I);
+				EXPECT_EQ(500 - 512, timing.now);
+			}
+		};
+		check(transfer.offset, 0);
+		check(0x02000082, transfer.offset / 2); // r2, LSL #1
+		check(0x020000a2, transfer.offset * 2); // r2, LSR #1
+		check(0x020000c2, transfer.offset * 2); // r2, ASR #1
+		check(0x020000e2, transfer.offset * 2); // r2, ROR #1
+		check(0x02000062, transfer.offset * 2); // r2, RRX
+	}
+}
+
+// Taking an interrupt can run well into the next sample if the DSP
+// occupies the slots needed to fetch the vector.
+TEST_F(AicaArmTest, LateInterruptTest)
+{
+	PrepareOp(0xeafffffe);
+	for (int i = 0; i < 128; i++)
+		writeAicaReg<u16>(0x3408 + i * 16, i == 32 ? 0 : 0x2000);
+	arm_Reg[R15_ARM_NEXT].I = 0x1000;
+	armFiqEnable = true;
+	interruptChange(1);
+	timing = {};
+	timing.now = 492;
+	timing.lastStep = 484;
+	timing.previousStep = 476;
+	timing.sampledFiqEnabled = true;
+	run(1);
+	ASSERT_EQ(arm_Reg[R15_ARM_NEXT].I, 0x1cu);
+	ASSERT_GT(timing.now, 500);
+	run(1);
+}
+
+TEST_F(AicaArmTest, InstructionTimeTest)
+{
+	// cycles per round of a loop with this instruction in it
+	const auto measure = [this](u32 op) {
+		u32 ops[] = { op, 0xe28cc001, 0xeafffffc };		// add r12, r12, #1; b 0x1000
+		PrepareOps(std::size(ops), ops);
+		arm_Reg[R15_ARM_NEXT].I = 0x1000;
+		arm_Reg[1].I = 0x10000;
+		arm_Reg[12].I = 0;
+		timing = {};
+		run(1000);
+		const int rounds = arm_Reg[12].I;
+		return (512000 + rounds / 2) / rounds - 32;
+	};
+	EXPECT_EQ(8, measure(0xe0800002));	// add r0, r0, r2
+	EXPECT_EQ(12, measure(0xe0800312));	// add r0, r0, r2, lsl r3
+	EXPECT_EQ(20, measure(0xe5910000));	// ldr r0, [r1]
+	EXPECT_EQ(16, measure(0xe5810000));	// str r0, [r1]
+	EXPECT_EQ(24, measure(0xe1010092));	// swp r0, r2, [r1]
+	EXPECT_EQ(8, measure(0xe10f0000));	// mrs r0, cpsr
+	EXPECT_EQ(44, measure(0xe891001d));	// ldmia r1, {r0, r2-r4}
+	EXPECT_EQ(40, measure(0xe881001d));	// stmia r1, {r0, r2-r4}
+	arm_Reg[2].I = 5;
+	EXPECT_EQ(12, measure(0xe0000291));	// mul r0, r1, r2
+	arm_Reg[2].I = 0x12345678;
+	EXPECT_EQ(24, measure(0xe0000291));
+}
+
+// What a Dreamcast does. The status saved for the current mode is 0x500000d3.
+TEST_F(AicaArmTest, HardwareTest)
+{
+	constexpr u32 C = 1 << 29;
+	constexpr u32 Z = 1 << 30;
+	constexpr u32 N = 1u << 31;
+	constexpr u32 NZCV = 0xf0000000;
+	constexpr u32 DATA = 0x3010;
+	constexpr u32 PC = 0x1000;
+	const struct {
+		u32 op;
+		u32 flags;
+		int reg;		// this register or, if -1, the memory at address
+		u32 address;
+		u32 value;
+		u32 newFlags;
+	} tests[] = {
+		{ 0xe581f000, 0, -1, DATA, PC + 12, 0 },			// str pc, [r1]
+		{ 0xe5c1f000, 0, -1, DATA, 0x100 | ((PC + 12) & 0xff), 0 },	// strb pc, [r1]
+		{ 0xe8818000, 0, -1, DATA, PC + 12, 0 },			// stmia r1, {pc}
+		{ 0xe5a11004, 0, -1, DATA + 4, DATA, 0 },			// str r1, [r1, #4]!
+		{ 0xe5a11004, 0, 1, 0, DATA + 4, 0 },
+		{ 0xe7a11003, 0, -1, DATA + 4, DATA, 0 },			// str r1, [r1, r3]!
+		{ 0xe4811004, 0, -1, DATA, DATA, 0 },				// str r1, [r1], #4
+		{ 0xe5b11004, 0, 1, 0, 0xa6b7c8d5, 0 },				// ldr r1, [r1, #4]!
+		{ 0xe8a10003, 0, -1, DATA + 4, DATA + 8, 0 },			// stmia r1!, {r0, r1}
+		{ 0xe1b03274, 0, 3, 0, 0x12345678, 0 },				// movs r3, r4, ror r2
+		{ 0xe1b03274, NZCV, 3, 0, 0x12345678, NZCV & ~(N | Z) },
+		{ 0xe1b03270, 0, 3, 0, 0x80000001, N },				// movs r3, r0, ror r2
+		{ 0xe1b03570, 0, 3, 0, 0x80000001, N | C },			// movs r3, r0, ror r5
+		{ 0xe1b03770, 0, 3, 0, 0xc0000000, N | C },			// movs r3, r0, ror r7
+		{ 0xe1d130b0, 0, 3, 0, 0x0e, 0 },				// ldrh r3, [r1]: swpb r3, r0, [r1]
+		{ 0xe1d130b0, 0, -1, DATA, 0x101, 0 },
+		{ 0xe19130b2, 0, 3, 0, 0x10e, 0 },				// ldrh r3, [r1, r2]: swp r3, r2, [r1]
+		{ 0xe19130b2, 0, -1, DATA, 0, 0 },
+		{ 0xe0834590, 0, 3, 0, 0, 0 },					// umull r4, r3, r0, r5
+		{ 0xe0834590, 0, 4, 0, 0x12345678, 0 },
+		{ 0xe0434590, 0, 3, 0, 0, 0 },
+		{ 0xe351f000, 0, 1, 0, DATA, 0x50000000 },			// cmpp r1, #0
+		{ 0xe331f000, NZCV, 1, 0, DATA, 0x50000000 },			// teqp r1, #0
+		{ 0xe311f000, 0, 1, 0, DATA, 0x50000000 },			// tstp r1, #0
+		{ 0xe371f000, 0, 1, 0, DATA, 0x50000000 },			// cmnp r1, #0
+		{ 0xe151f001, 0, 1, 0, DATA, 0x50000000 },			// cmpp r1, r1
+		{ 0xe25ff004, NZCV, 1, 0, DATA, 0x50000000 },			// subs pc, pc, #4
+		{ 0xe10f3000, NZCV, 3, 0, 0xf00000d3, NZCV },			// mrs r3, cpsr
+	};
+	const u32 regs[] = { 0x80000001, DATA, 0, 4, 0x12345678, 32, DATA + 3, 33 };
+	for (const auto& test : tests)
+	{
+		reset();
+		Arm7Enabled = true;
+		PrepareOp(test.op);
+		for (size_t i = 0; i < std::size(regs); i++)
+			arm_Reg[i].I = regs[i];
+		arm_Reg[RN_SPSR].I = 0x500000d3;
+		arm_Reg[RN_PSR_FLAGS].I = test.flags;
+		*(u32 *)&aica_ram[DATA] = 0x10e;
+		*(u32 *)&aica_ram[DATA + 4] = 0xa6b7c8d5;
+		arm_Reg[R15_ARM_NEXT].I = PC;
+		timing = {};
+		timing.now = 8;
+		run(1);
+		const u32 value = test.reg >= 0 ? arm_Reg[test.reg].I : *(u32 *)&aica_ram[test.address];
+		EXPECT_EQ(test.value, value) << std::hex << test.op;
+		EXPECT_EQ(PC + 4, arm_Reg[R15_ARM_NEXT].I) << std::hex << test.op;	// endless loop
+		EXPECT_EQ(test.newFlags, arm_Reg[RN_PSR_FLAGS].I & NZCV_MASK) << std::hex << test.op;
+	}
+}
+
+// The cache must give the answers of the reference
+TEST_F(AicaArmTest, CachedAccessEndTest)
+{
+	std::mt19937_64 random(1);
+	for (int i = 0; i < 2000; i++)
+	{
+		// From almost free to almost full
+		for (u64& busy : busySlots)
+		{
+			busy = random();
+			if (i % 4 == 0)
+				busy &= random() & random();
+			else if (i % 4 == 1)
+				busy |= random() | random();
+		}
+		if (i < 2)
+			busySlots[0] = busySlots[1] = i == 0 ? 0 : ~0ull;
+		const u32 *cached = cachedAccessEnds();
+		for (int start = slotToCycle(0); start <= LAST_INSTRUCTION_CYCLE; start += CYCLES_PER_SLOT)
+		{
+			int end = start;
+			for (int count = 1; count <= 4; count++)
+			{
+				end = findAccessEnd(end);
+				// After the end of the sample, the cache only says that it is late
+				ASSERT_EQ(std::min(end, CYCLES_PER_SAMPLE), std::min(cachedAccessEnd(cached, start, count), CYCLES_PER_SAMPLE))
+					<< "pattern " << i << " start " << start << " count " << count;
+			}
+		}
+	}
+	updateBusySlots();
+}
+}

@@ -1,6 +1,14 @@
 #include "arm7.h"
+#include "log/BitSet.h"
 #include "arm_mem.h"
+#include "arm7_clock.h"
+#include "arm7_steps.h"
+#if FEAT_AREC != DYNAREC_NONE
 #include "arm7_rec.h"
+#endif
+#include "oslib/oslib.h"
+
+#include <array>
 
 namespace aica::arm
 {
@@ -8,19 +16,12 @@ namespace aica::arm
 #define CPUReadMemoryQuick(addr) (*(u32*)&aica_ram[(addr) & ARAM_MASK])
 #define CPUReadByte readMem<u8>
 #define CPUReadMemory readMem<u32>
-#define CPUReadHalfWord readMem<u16>
-#define CPUReadHalfWordSigned(addr) ((s16)readMem<u16>(addr))
 
 #define CPUWriteMemory writeMem<u32>
-#define CPUWriteHalfWord writeMem<u16>
 #define CPUWriteByte writeMem<u8>
 
 #define reg arm_Reg
 #define armNextPC reg[R15_ARM_NEXT].I
-
-#define CPUUpdateTicksAccessSeq32(a) 1
-#define CPUUpdateTicksAccess32(a) 1
-#define CPUUpdateTicksAccess16(a) 1
 
 alignas(8) reg_pair arm_Reg[RN_ARM_REG_COUNT];
 
@@ -52,42 +53,245 @@ static void CPUUndefinedException();
 //
 // ARM7 interpreter
 //
-int arm7ClockTicks;
+Timing timing;
 
-#if FEAT_AREC == DYNAREC_NONE
+// The PC is stored as the address of the instruction + 12
+static u32 storedValue(int r) {
+	return reg[r].I + (r == 15 ? 4 : 0);
+}
 
-static void runInterpreter(u32 CycleCount)
+// This ARM7 has no halfword or signed loads and stores: they are SWP or MUL to it
+static u32 withoutHalfwords(u32 opcode)
 {
-	if (!Arm7Enabled)
-		return;
+	if ((opcode & 0x0e000090) != 0x00000090)
+		return opcode;
+	return opcode & ((opcode & (1 << 24)) ? ~0x00b00f60 : ~0x60);
+}
 
-	arm7ClockTicks -= CycleCount;
-	while (arm7ClockTicks < 0)
+// Subtraction adds the complement of the second operand. At the top
+// bit, two ones generate a carry. A single one propagates a carry
+// when the result bit is zero. This includes ADC and SBC.
+static inline void arithmeticFlags(u32 a, u32 b, u32 result)
+{
+	const bool carry = ((a & b) | ((a | b) & ~result)) >> 31;
+	const u32 overflow = ((a ^ result) & (b ^ result)) >> 31;
+	reg[RN_PSR_FLAGS].FLG.NZCV = ((result >> 28) & 8) | ((result == 0) << 2) | (carry << 1) | overflow;
+}
+
+// Executes one instruction. reg[15] must be its address + 8, armNextPC its address + 4.
+static inline void execute(u32 opcode)
+{
+#ifndef _MSC_VER
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-but-set-variable"
+#endif
+#include "arm-new.h"
+#ifndef _MSC_VER
+#pragma GCC diagnostic pop
+#endif
+}
+
+static bool conditionPassed(u32 opcode) {
+	return (conditions[opcode >> 28] >> reg[RN_PSR_FLAGS].FLG.NZCV) & 1;
+}
+
+// Register offsets on single transfers have an immediate shift. An
+// encoded shift of zero denotes LSR #32, ASR #32 or RRX.
+static u32 shiftedOffset(u32 opcode)
+{
+	const u32 value = reg[opcode & 15].I;
+	const u32 amount = (opcode >> 7) & 31;
+	if (likely((opcode & 0x60) == 0)) // LSL, including an unshifted register
+		return value << amount;
+	switch ((opcode >> 5) & 3)
 	{
-		if (reg[INTR_PEND].I)
-			CPUFiq();
-
-		reg[15].I = armNextPC + 8;
-
-		int& clockTicks = arm7ClockTicks;
-		#include "arm-new.h"
+	case 1: // LSR
+		return amount ? value >> amount : 0;
+	case 2: // ASR
+		return (s32)value >> (amount ? amount : 31);
+	default: // ROR or RRX
+		if (amount == 0)
+			return ((u32)C_FLAG << 31) | (value >> 1);
+		return (value >> amount) | (value << (32 - amount));
 	}
 }
 
-void avoidRaceCondition()
+static u32 transferBase(u32 opcode) {
+	return reg[(opcode >> 16) & 15].I;
+}
+
+static u32 singleTransferAddress(u32 opcode)
 {
-	arm7ClockTicks = std::min(arm7ClockTicks, -50);
+	const bool regOffset = opcode & (1 << 25);
+	const bool pre = opcode & (1 << 24);
+	const bool up = opcode & (1 << 23);
+
+	const u32 addr = transferBase(opcode);
+	if (!pre)	// the offset is added after the access
+		return addr;
+	const u32 offset = regOffset ? shiftedOffset(opcode) : opcode & 0xfff;
+	return up ? addr + offset : addr - offset;
+}
+
+// The ARM7 uses a 24-bit bus. AICA registers repeat every 32 KiB.
+static bool isRegister(u32 address) {
+	return (address & 0x00800000) != 0;
+}
+
+// Within the register window, 0x2c00 through 0x2fff take one internal step.
+static bool isFastRegister(u32 address) {
+	return (address & 0x7c00) == 0x2c00;
+}
+
+// The steps of the next instruction. The operands decide the length of a
+// multiply, and whether a load or store uses sound RAM or a register.
+ALWAYS_INLINE static Steps currentSteps(u32 opcode, int kind)
+{
+	Steps steps = stepsOf(opcode, kind);
+	switch (kind)
+	{
+	case 0:	// calculations with registers, MUL, SWP
+		if (isMultiply(opcode))
+			steps.internal = multiplySteps(reg[(opcode >> 8) & 15].I);
+		break;
+	case 2:	// LDR, STR
+	case 3:
+		{
+			const u32 address = singleTransferAddress(opcode);
+			if (isRegister(address))
+			{
+				if (isFastRegister(address))
+				{
+					steps = Steps();
+					steps.internal = 1;		// replaces the access and all that follows
+				}
+				else
+					steps.useRegisters();
+			}
+		}
+		break;
+	case 4:	// LDM, STM
+		if (isRegister(transferBase(opcode)))
+			steps.useRegisters();
+		break;
+	}
+	return steps;
+}
+
+template<class Clock>
+ALWAYS_INLINE static bool spendTime(Clock clock, const Steps& steps)
+{
+	takeSteps(clock, steps);
+	if (!clock.fits())
+		return false;
+	clock.commit();
+	return true;
+}
+
+// Around cycle zero the time also depends on the step before, which the cache doesn't know.
+// Also used after an interrupt that ends too late for this sample. Kept out of the main
+// loop, because it is rare.
+NOINLINE static bool spendTimeAtStart(Timing& t, u32 opcode, bool passed, const u32 *cachedEnds)
+{
+	const Steps steps = passed ? currentSteps(opcode, instructionKind(opcode)) : Steps();
+	// A shortcut: here the cache is still right
+	if (cacheIsRightAtStart(t, steps))
+		return spendTime(SlotClock<true>(t, cachedEnds), steps);
+	return spendTime(SlotClock<false>(t, cachedEnds), steps);
+}
+
+// Returns false, and changes nothing, if the instruction ends too late for this sample
+static inline bool spendTime(Timing& t, u32 opcode, bool passed, const u32 *cachedEnds)
+{
+	if (!canUseCache(t))
+		return spendTimeAtStart(t, opcode, passed, cachedEnds);
+	const SlotClock<true> clock(t, cachedEnds);
+	if (!passed)
+		return spendTime(clock, Steps());	// only the fetch
+	// This looks like a copy-paste mistake, but one call for all kinds made the
+	// interpreter 8% slower on a Mac (M2). Written out, the compiler can build a
+	// short version for each kind.
+	switch (instructionKind(opcode))
+	{
+	case 0: return spendTime(clock, currentSteps(opcode, 0));	// calculations with registers, MUL, SWP
+	case 1: return spendTime(clock, currentSteps(opcode, 1));	// calculations with a constant
+	case 2:
+	case 3: return spendTime(clock, currentSteps(opcode, 2));	// LDR, STR
+	case 4: return spendTime(clock, currentSteps(opcode, 4));	// LDM, STM
+	default: return spendTime(clock, currentSteps(opcode, 5));	// B, BL, SWI
+	}
+}
+
+enum class InterpretMode { OneInstructionOrInterrupt, UntilSampleEnd };
+
+// Returns false when the next instruction belongs to the next sample
+template<InterpretMode mode>
+static bool interpret(Timing& t, const u32 *cachedEnds)
+{
+	const u8 *ram = &aica_ram[0];
+	const u32 pcMask = ARAM_MASK & ~3;
+	do
+	{
+		if (t.fiqLine && t.sampledFiqEnabled && t.previousStep >= t.fiqLineChangedAt + FIQ_LINE_DELAY)
+		{
+			CPUFiq();
+			SlotClock<false> clock(t, cachedEnds);
+			clock.access(3);
+			clock.commit();
+			t.sampledFiqEnabled = false;
+			continue;
+		}
+		const u32 pc = armNextPC;
+		const u32 opcode = withoutHalfwords(*(const u32 *)&ram[pc & pcMask]);
+		const bool passed = (opcode >> 28) == 14 || conditionPassed(opcode);
+		reg[15].I = pc + 8;
+		if (!spendTime(t, opcode, passed, cachedEnds))
+			return false;
+		t.sampledFiqEnabled = armFiqEnable;	// a change takes effect one instruction later
+		armNextPC = pc + 4;
+		if (passed)
+		{
+			execute(opcode);
+			if (e68k_out != t.fiqLine)
+			{
+				t.fiqLine = e68k_out;
+				t.fiqLineChangedAt = t.now;
+			}
+		}
+	} while (mode == InterpretMode::UntilSampleEnd);
+	return true;
+}
+
+// Account for sound RAM contention and sample the interrupt line before
+// running the ARM7. Keep the last two step times relative to the next sample.
+static void runSample()
+{
+	updateBusySlots();
+	Timing t = timing;
+	if (e68k_out != t.fiqLine)
+	{
+		t.fiqLine = e68k_out;
+		t.fiqLineChangedAt = 0;
+	}
+	const u32 *cachedEnds = cachedAccessEnds();
+	interpret<InterpretMode::UntilSampleEnd>(t, cachedEnds);
+	timing = t;
+	timing.now -= CYCLES_PER_SAMPLE;
+	timing.lastStep -= CYCLES_PER_SAMPLE;
+	timing.previousStep -= CYCLES_PER_SAMPLE;
+	timing.internal = timing.offGrid = false;	// not used again before the next access
+	timing.fiqLineChangedAt = std::max(timing.fiqLineChangedAt - CYCLES_PER_SAMPLE, -CYCLES_PER_SAMPLE);
 }
 
 void run(u32 samples)
 {
 	for (u32 i = 0; i < samples; i++)
 	{
-		runInterpreter(ARM_CYCLES_PER_SAMPLE);
-		timeStep();
+		if (Arm7Enabled)
+			runSample();
+		timeStep(); // Advance timers and MIDI, mix voices and update the interrupt lines.
 	}
 }
-#endif
 
 void staticInit()
 {
@@ -259,7 +463,6 @@ static void CPUUpdateFlags()
 
 	armIrqEnable = (CPSR & 0x80) ? false : true;
 	armFiqEnable = (CPSR & 0x40) ? false : true;
-	update_armintc();
 }
 
 static void CPUSoftwareInterrupt(int comment)
@@ -296,6 +499,7 @@ void reset()
 	e68k_inService = 0;
 
 	Arm7Enabled = false;
+	timing = {};
 	// clean registers
 	memset(&arm_Reg[0], 0, sizeof(arm_Reg));
 
@@ -306,14 +510,13 @@ void reset()
 	reg[RN_CPSR].I = 0x00000000;
 	reg[R13_IRQ].I = 0x03007FA0;
 	reg[R13_SVC].I = 0x03007FE0;
-	armIrqEnable = true;      
+	armIrqEnable = false;
 	armFiqEnable = false;
-	update_armintc();
 
 	C_FLAG = V_FLAG = N_FLAG = Z_FLAG = false;
 
-	// disable FIQ
-	reg[RN_CPSR].I |= 0x40;
+	// disable IRQ and FIQ
+	reg[RN_CPSR].I |= 0xc0;
 
 	CPUUpdateCPSR();
 
@@ -328,20 +531,9 @@ void CPUFiq()
 	reg[14].I = PC;
 	armIrqEnable = false;
 	armFiqEnable = false;
-	update_armintc();
 
 	armNextPC = 0x1c;
 }
-
-/*
-	--Seems like aica has 3 interrupt controllers actualy (damn lazy sega ..)
-	The "normal" one (the one that exists on scsp) , one to emulate the 68k intc , and , 
-	of course , the arm7 one
-
-	The output of the sci* bits is input to the e68k , and the output of e68k is inputed into the FIQ
-	pin on arm7
-*/
-
 
 void enable(bool enabled)
 {
@@ -350,86 +542,5 @@ void enable(bool enabled)
 	
 	Arm7Enabled=enabled;
 }
-
-void update_armintc()
-{
-	reg[INTR_PEND].I=e68k_out && armFiqEnable;
-}
-
-#if FEAT_AREC != DYNAREC_NONE
-//
-// Used by ARM7 Recompiler
-//
-namespace recompiler {
-
-//Emulate a single arm op, passed in opcode
-
-void DYNACALL interpret(u32 opcode)
-{
-	u32 clockTicks = 0;
-
-#define NO_OPCODE_READ
-#ifndef _MSC_VER
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-but-set-variable"
-#endif
-#include "arm-new.h"
-#ifndef _MSC_VER
-#pragma GCC diagnostic pop
-#endif
-#undef NO_OPCODE_READ
-
-	reg[CYCL_CNT].I -= clockTicks;
-}
-
-template<u32 Pd>
-void DYNACALL MSR_do(u32 v, u32 mask)
-{
-	if (Pd)
-	{
-		if(armMode > 0x10 && armMode < 0x1f) /* !=0x10 ?*/
-		{
-			u32 newValue = reg[RN_SPSR].I;
-			if (mask & 1)
-				newValue = (newValue & 0xFFFFFF00) | (v & 0x000000FF);
-			if (mask & 2)
-				newValue = (newValue & 0xFFFF00FF) | (v & 0x0000FF00);
-			if (mask & 4)
-				newValue = (newValue & 0xFF00FFFF) | (v & 0x00FF0000);
-			if (mask & 8)
-				newValue = (newValue & 0x00FFFFFF) | (v & 0xFF000000);
-			reg[RN_SPSR].I = newValue;
-		}
-	}
-	else
-	{
-		CPUUpdateCPSR();
-	
-		u32 newValue = reg[RN_CPSR].I;
-		if(armMode > 0x10)
-		{
-			if (mask & 1)
-				newValue = (newValue & 0xFFFFFF00) | (v & 0x000000FF);
-			if (mask & 2)
-				newValue = (newValue & 0xFFFF00FF) | (v & 0x0000FF00);
-			if (mask & 4)
-				newValue = (newValue & 0xFF00FFFF) | (v & 0x00FF0000);
-		}
-		if (mask & 8)
-			newValue = (newValue & 0x00FFFFFF) | (v & 0xFF000000);
-		newValue |= 0x10;
-		if(armMode > 0x10)
-		{
-			CPUSwitchMode(newValue & 0x1f, false);
-		}
-		reg[RN_CPSR].I = newValue;
-		CPUUpdateFlags();
-	}
-}
-template void DYNACALL MSR_do<0>(u32 v, u32 mask);
-template void DYNACALL MSR_do<1>(u32 v, u32 mask);
-
-} // namespace recompiler
-#endif	// FEAT_AREC != DYNAREC_NONE
 
 } // namespace aica::arm
