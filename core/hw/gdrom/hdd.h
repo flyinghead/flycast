@@ -28,7 +28,7 @@ void init();
 void term();
 void reset();
 
-// A disk image is configured and opened
+// A disk image or folder is configured and opened
 bool isPresent();
 // The disk is present and is the currently selected drive
 bool isSelected();

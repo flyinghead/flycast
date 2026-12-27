@@ -530,7 +530,7 @@ extern Option<std::vector<std::string>, false> BiosPath;
 extern Option<std::string, false> VMUPath;
 extern Option<std::vector<std::string>, false> SavestatePath;
 extern Option<std::string, false> SavePath;
-extern Option<std::string, false> HardDiskPath;		// disk image used as a hard disk on the G1 bus
+extern Option<std::string, false> HardDiskPath;		// disk image or folder used as a hard disk on the G1 bus
 extern Option<std::vector<std::string>, false> TexturePath;
 extern Option<std::string, false> TextureDumpPath;
 extern Option<std::string, false> BoxartPath;

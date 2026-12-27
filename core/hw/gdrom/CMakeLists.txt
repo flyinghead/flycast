@@ -5,5 +5,6 @@ target_sources(${PROJECT_NAME} PRIVATE
         gdromv3.h
         hdd.cpp
         hdd.h
+        hdd_folder.cpp
         hdd_image.cpp
         hdd_storage.h)

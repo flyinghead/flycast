@@ -40,5 +40,8 @@ public:
 
 // Raw disk image
 std::unique_ptr<DiskStorage> openDiskImage(const std::string& path);
+// Virtual FAT32 disk with the content of a folder.
+// The folder is never modified: what is written to the disk is kept in memory.
+std::unique_ptr<DiskStorage> openDiskFolder(const std::string& path);
 
 }

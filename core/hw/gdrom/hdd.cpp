@@ -22,6 +22,7 @@
 #include "hw/holly/sb.h"
 #include "hw/sh4/sh4_mem.h"
 #include "hw/sh4/sh4_sched.h"
+#include "oslib/storage.h"
 #include "serialize.h"
 #include <algorithm>
 #include <cstring>
@@ -148,11 +149,18 @@ static void openStorage(const std::string& path)
 	closeStorage();
 	if (path.empty())
 		return;
-	storage = openDiskImage(path);
+	bool folder = false;
+	try {
+		folder = hostfs::storage().getFileInfo(path).isDirectory;
+	} catch (const FlycastException& e) {
+		ERROR_LOG(GDROM, "HDD: %s", e.what());
+		return;
+	}
+	storage = folder ? openDiskFolder(path) : openDiskImage(path);
 	if (storage == nullptr)
 		return;
 	sectorCount = storage->getSectorCount();
-	NOTICE_LOG(GDROM, "HDD: image %s: %d MB%s", path.c_str(), (int)(sectorCount / 2048),
+	NOTICE_LOG(GDROM, "HDD: %s %s: %d MB%s", folder ? "folder" : "image", path.c_str(), (int)(sectorCount / 2048),
 			storage->isReadOnly() ? " (read only)" : "");
 }
 

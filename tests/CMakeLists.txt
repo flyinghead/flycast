@@ -35,6 +35,7 @@ target_sources(${PROJECT_NAME} PRIVATE
         src/hw/modem/v42Test.cpp
         src/hw/modem/v42bisTest.cpp
         src/hw/gdrom/GdromSubcodeTest.cpp
+        src/hw/gdrom/HddFolderTest.cpp
         src/hw/gdrom/HddTest.cpp
         src/hw/pvr/SpgTest.cpp
         src/hw/sh4/modules/TimerTest.cpp
