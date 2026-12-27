@@ -1,5 +1,6 @@
 /*
 	Copyright 2020 flyinghead
+	Copyright 2026 Edward Li
 
 	This file is part of flycast.
 
@@ -23,6 +24,7 @@
 #include "arm7_rec.h"
 #include "rec-ARM/arm_unwind.h"
 #include "oslib/virtmem.h"
+#include "oslib/oslib.h"
 
 #ifdef _M_ARM
 #pragma push_macro("MemoryBarrier")
@@ -32,543 +34,389 @@
 #endif
 
 #include <aarch32/macro-assembler-aarch32.h>
-using namespace vixl::aarch32;
 
 #ifdef _M_ARM
 #pragma pop_macro("MemoryBarrier")
 #pragma pop_macro("Yield")
 #endif
 
+#include <deque>
+
+namespace aica::arm::recompiler
+{
+using namespace vixl::aarch32;
+
 static ArmUnwindInfo unwinder;
+static u32 dispatchOffset;
+static u32 exitOffset;
 
-namespace aica
+constexpr u32 V_FLAG = 1u << 28;
+constexpr u32 C_FLAG = 1u << 29;
+constexpr u32 Z_FLAG = 1u << 30;
+constexpr u32 N_FLAG = 1u << 31;
+
+// lr is only used inside each function, r12 by vixl
+static const Register hostRegs[] = { r0, r1, r2, r3, r4, r5, r6, r7 };
+static const Register armRegs = r9;
+static const Register ram = r10;
+static const Register timeTable = r11;
+static const Register scratch = lr;
+
+class Arm32Emitter : public Emitter, private MacroAssembler
 {
+	using HostLabel = vixl::aarch32::Label;
+	using HostOperand = vixl::aarch32::Operand;
 
-namespace arm
-{
+	std::deque<HostLabel> labels;
+	u8 * const start;
 
-class Arm32Assembler : public MacroAssembler
-{
-public:
-	Arm32Assembler() = default;
-	Arm32Assembler(u8 *buffer, size_t size) : MacroAssembler(buffer, size, A32) {}
-
-	void Finalize() {
-		FinalizeCode();
-		virtmem::flush_cache(GetBuffer()->GetStartAddress<void *>(), GetCursorAddress<u8 *>() - 1,
-				GetBuffer()->GetStartAddress<void *>(), GetCursorAddress<u8 *>() - 1);
+	static Register host(Reg reg) {
+		return hostRegs[(int)reg];
 	}
-};
-
-static Arm32Assembler ass;
-
-static void (*arm_dispatch)();
-
-static void loadReg(Register host_reg, Arm7Reg guest_reg, ConditionType cc = al)
-{
-	ass.Ldr(cc, host_reg, MemOperand(r8, (u8*)&arm_Reg[guest_reg].I - (u8*)&arm_Reg[0].I));
-}
-
-static void storeReg(Register host_reg, Arm7Reg guest_reg, ConditionType cc = al)
-{
-	ass.Str(cc, host_reg, MemOperand(r8, (u8*)&arm_Reg[guest_reg].I - (u8*)&arm_Reg[0].I));
-}
-
-const std::array<Register, 6> alloc_regs{
-	r5, r6, r7, r9, r10, r11
-};
-
-class Arm32ArmRegAlloc : public ArmRegAlloc<std::size(alloc_regs), Arm32ArmRegAlloc>
-{
-	using super = ArmRegAlloc<std::size(alloc_regs), Arm32ArmRegAlloc>;
-
-	void LoadReg(int host_reg, Arm7Reg armreg, ArmOp::Condition cc = ArmOp::AL)
-	{
-		loadReg(getReg(host_reg), armreg, (ConditionType)cc);
+	static HostOperand host(const recompiler::Operand& op) {
+		return op.isImm() ? HostOperand(op.imm) : HostOperand(host(op.reg));
+	}
+	static MemOperand armReg(int reg) {
+		return MemOperand(armRegs, reg * 4);
+	}
+	static MemOperand flags() {
+		return armReg(RN_PSR_FLAGS);
 	}
 
-	void StoreReg(int host_reg, Arm7Reg armreg, ArmOp::Condition cc = ArmOp::AL)
+	void loadFlags()
 	{
-		storeReg(getReg(host_reg), armreg, (ConditionType)cc);
-	}
-
-	static Register getReg(int i)
-	{
-		return alloc_regs[i];
+		Ldr(scratch, flags());
+		Msr(APSR_nzcvq, scratch);
 	}
 
 public:
-	Arm32ArmRegAlloc(const std::vector<ArmOp>& block_ops)
-		: super(block_ops) {}
+	Arm32Emitter(void *code, size_t size)
+		: MacroAssembler((vixl::byte *)code, size, A32), start((u8 *)code) {}
 
-	Register map(Arm7Reg r)
-	{
-		int i = super::map(r);
-		return getReg(i);
+	Emitter::Label newLabel() override {
+		labels.emplace_back();
+		return (Emitter::Label)labels.size() - 1;
+	}
+	void bind(Emitter::Label label) override {
+		Bind(&labels[label]);
 	}
 
-	friend super;
-};
-
-static Arm32ArmRegAlloc *regalloc;
-
-static void loadFlags()
-{
-	//Load flags
-	loadReg(r3, RN_PSR_FLAGS);
-	//move them to flags register
-	ass.Msr(APSR_nzcvq, r3);
-}
-
-static void storeFlags()
-{
-	//get results from flags register
-	ass.Mrs(r3, APSR);
-	//Store flags
-	storeReg(r3, RN_PSR_FLAGS);
-}
-
-static Label *startConditional(ArmOp::Condition cc)
-{
-	if (cc == ArmOp::AL)
-		return nullptr;
-	ConditionType condition = (ConditionType)((u32)cc ^ 1);
-	Label *label = new Label();
-	ass.B(condition, label);
-
-	return label;
-}
-
-static void endConditional(Label *label)
-{
-	if (label != nullptr)
+	void jumpIfConditionFails(u32 condition, Emitter::Label label) override
 	{
-		ass.Bind(label);
-		delete label;
-	}
-}
-
-static Operand getOperand(const ArmOp::Operand& arg)
-{
-	Register reg;
-	if (arg.isNone())
-		return reg;
-	if (arg.isImmediate())
-	{
-		if (!arg.isShifted())
-			return Operand(arg.getImmediate());
-		// Used by pc-rel ops: pc is immediate but can be shifted by reg (or even imm if op sets flags)
-		ass.Mov(r1, arg.getImmediate());
-		reg = r1;
-	}
-	else if (arg.isReg())
-		reg = regalloc->map(arg.getReg().armreg);
-
-	if (arg.isShifted())
-	{
-		if (!arg.shift_imm)
+		if (condition == 15)
 		{
-			// Shift by register
-			Register shift_reg = regalloc->map(arg.shift_reg.armreg);
-			return Operand(reg, (ShiftType)arg.shift_type, shift_reg);
+			B(&labels[label]);
+			return;
 		}
-		else
-		{
-			// Shift by immediate
-			if (arg.shift_value != 0 || arg.shift_type != ArmOp::LSL)	// LSL 0 is a no-op
-			{
-				if (arg.shift_value == 0 && arg.shift_type == ArmOp::ROR)
-					return Operand(reg, RRX);
-				else
-				{
-					u32 shiftValue = arg.shift_value;
-					if (shiftValue == 0 && (arg.shift_type == ArmOp::LSR || arg.shift_type == ArmOp::ASR))
-						shiftValue = 32;
-					return Operand(reg, (ShiftType)arg.shift_type, shiftValue);
-				}
-			}
-		}
-	}
-
-	return reg;
-
-}
-
-static Register loadOperand(const ArmOp::Operand& arg, Register scratch_reg)
-{
-	Operand operand = getOperand(arg);
-	if (operand.IsPlainRegister())
-		return operand.GetBaseRegister();
-	ass.Mov(scratch_reg, operand);
-	return scratch_reg;
-}
-
-template <void (MacroAssembler::*Op)(FlagsUpdate flags, Condition cond, Register rd, Register rn, const Operand& operand)>
-void emit3ArgOp(const ArmOp& op)
-{
-	bool set_flags = op.flags & ArmOp::OP_SETS_FLAGS;
-	Register rd = regalloc->map(op.rd.getReg().armreg);
-	Register rn = loadOperand(op.arg[0], r2);
-	Operand operand = getOperand(op.arg[1]);
-	(ass.*Op)((FlagsUpdate)set_flags, al, rd, rn, operand);
-}
-
-template <void (MacroAssembler::*Op)(FlagsUpdate flags, Condition cond, Register rd, const Operand& operand)>
-void emit2ArgOp(const ArmOp& op)
-{
-	bool set_flags = op.flags & ArmOp::OP_SETS_FLAGS;
-	Register rd = regalloc->map(op.rd.getReg().armreg);
-	Operand operand = getOperand(op.arg[0]);
-	(ass.*Op)((FlagsUpdate)set_flags, al, rd, operand);
-}
-
-template <void (MacroAssembler::*Op)(Condition cond, Register rn, const Operand& operand)>
-void emitTestOp(const ArmOp& op)
-{
-	Register rn = loadOperand(op.arg[0], r2);
-	Operand operand = getOperand(op.arg[1]);
-	(ass.*Op)(al, rn, operand);
-}
-
-static void emitDataProcOp(const ArmOp& op)
-{
-	switch (op.op_type)
-	{
-	case ArmOp::AND:
-		emit3ArgOp<&MacroAssembler::And>(op);
-		break;
-	case ArmOp::EOR:
-		emit3ArgOp<&MacroAssembler::Eor>(op);
-		break;
-	case ArmOp::SUB:
-		emit3ArgOp<&MacroAssembler::Sub>(op);
-		break;
-	case ArmOp::RSB:
-		emit3ArgOp<&MacroAssembler::Rsb>(op);
-		break;
-	case ArmOp::ADD:
-		emit3ArgOp<&MacroAssembler::Add>(op);
-		break;
-	case ArmOp::ORR:
-		emit3ArgOp<&MacroAssembler::Orr>(op);
-		break;
-	case ArmOp::BIC:
-		emit3ArgOp<&MacroAssembler::Bic>(op);
-		break;
-	case ArmOp::ADC:
-		emit3ArgOp<&MacroAssembler::Adc>(op);
-		break;
-	case ArmOp::SBC:
-		emit3ArgOp<&MacroAssembler::Sbc>(op);
-		break;
-	case ArmOp::RSC:
-		emit3ArgOp<&MacroAssembler::Rsc>(op);
-		break;
-	case ArmOp::TST:
-		emitTestOp<&MacroAssembler::Tst>(op);
-		break;
-	case ArmOp::TEQ:
-		emitTestOp<&MacroAssembler::Teq>(op);
-		break;
-	case ArmOp::CMP:
-		emitTestOp<&MacroAssembler::Cmp>(op);
-		break;
-	case ArmOp::CMN:
-		emitTestOp<&MacroAssembler::Cmn>(op);
-		break;
-	case ArmOp::MOV:
-		emit2ArgOp<&MacroAssembler::Mov>(op);
-		break;
-	case ArmOp::MVN:
-		emit2ArgOp<&MacroAssembler::Mvn>(op);
-		break;
-	default:
-		die("invalid op");
-		break;
-	}
-}
-
-static void jump(const void *code)
-{
-	ptrdiff_t offset = reinterpret_cast<uintptr_t>(code) - ass.GetBuffer()->GetStartAddress<uintptr_t>();
-	if (offset < -32 * 1024 * 1024 || offset >= 32 * 1024 * 1024)
-	{
-		INFO_LOG(AICA_ARM, "jump offset too large: %d", offset);
-		UseScratchRegisterScope scope(&ass);
-		Register reg = scope.Acquire();
-		ass.Mov(reg, (u32)code);
-		ass.Bx(reg);
-	}
-	else
-	{
-		Label code_label(offset);
-		ass.B(&code_label);
-	}
-}
-
-static void call(const void *code, bool saveFlags = true)
-{
-	if (saveFlags)
-		storeFlags();
-	ptrdiff_t offset = reinterpret_cast<uintptr_t>(code) - ass.GetBuffer()->GetStartAddress<uintptr_t>();
-	if (offset < -32 * 1024 * 1024 || offset >= 32 * 1024 * 1024)
-	{
-		INFO_LOG(AICA_ARM, "call offset too large: %d", offset);
-		UseScratchRegisterScope scope(&ass);
-		Register reg = scope.Acquire();
-		ass.Mov(reg, (u32)code);
-		ass.Blx(reg);
-	}
-	else
-	{
-		Label code_label(offset);
-		ass.Bl(&code_label);
-	}
-	if (saveFlags)
 		loadFlags();
-}
-
-static void emitMemOp(const ArmOp& op)
-{
-	Register addr_reg = loadOperand(op.arg[0], r2);
-	if (op.pre_index)
+		B((ConditionType)(condition ^ 1), &labels[label]);
+	}
+	void jumpIfChanged(u32 pc, u32 opcode, Emitter::Label label) override
 	{
-		const ArmOp::Operand& offset = op.arg[1];
-		if (offset.isReg())
+		// A load can only add 12 bits
+		const u32 page = pc & ~0xfffu;
+		Add(scratch, ram, page);
+		Ldr(scratch, MemOperand(scratch, pc - page));
+		Cmp(scratch, opcode);
+		B(ne, &labels[label]);
+	}
+	void jumpIfAbove(Reg reg, u32 imm, Emitter::Label label) override
+	{
+		Cmp(host(reg), imm);
+		B(hi, &labels[label]);
+	}
+	void jumpIfBelow(Reg reg, u32 imm, Emitter::Label label) override
+	{
+		Cmp(host(reg), imm);
+		B(lo, &labels[label]);
+	}
+	void jumpIfBitSet(Reg reg, int bit, Emitter::Label label) override
+	{
+		Tst(host(reg), 1u << bit);
+		B(ne, &labels[label]);
+	}
+
+	void jump(Emitter::Label label) override {
+		B(&labels[label]);
+	}
+	void jumpToCode(u32 offset) override
+	{
+		HostLabel label((s32)(codeCache + offset - start));
+		B(&label);
+	}
+
+	void shift(FlagsUpdate update, Shift type, Register reg, const HostOperand& amount)
+	{
+		switch (type)
 		{
-			Register offset_reg = loadOperand(offset, r3);
-			if (op.add_offset)
-				ass.Add(r0, addr_reg, offset_reg);
-			else
-				ass.Sub(r0, addr_reg, offset_reg);
-			addr_reg = r0;
+		case Shift::LSL: Lsl(update, reg, reg, amount); break;
+		case Shift::LSR: Lsr(update, reg, reg, amount); break;
+		case Shift::ASR: Asr(update, reg, reg, amount); break;
+		case Shift::ROR: Ror(update, reg, reg, amount); break;
 		}
-		else if (offset.isImmediate() && offset.getImmediate() != 0)
+	}
+	void shift(Shift type, Reg reg, u32 amount) override {
+		shift(LeaveFlags, type, host(reg), amount);
+	}
+	void shift(Shift type, Reg reg, Reg amount, Reg carry) override
+	{
+		if (carry == NO_REG)
 		{
-			if (ImmediateA32::IsImmediateA32(offset.getImmediate()))
+			shift(LeaveFlags, type, host(reg), host(amount));
+			return;
+		}
+		// The host has the same rules
+		loadFlags();
+		shift(SetFlags, type, host(reg), host(amount));
+		Mov(host(carry), 0);
+		Adc(host(carry), host(carry), 0);
+	}
+	void rrx(Reg reg) override
+	{
+		loadFlags();
+		Rrx(host(reg), host(reg));
+	}
+	void getBit(Reg rd, Reg rs, int bit) override {
+		Ubfx(host(rd), host(rs), bit, 1);
+	}
+
+	void mov(Reg rd, recompiler::Operand op) override {
+		Mov(host(rd), host(op));
+	}
+	void add(Reg rd, Reg rs, int imm) override
+	{
+		if (imm == 0)
+			mov(rd, rs);
+		else if (imm < 0)
+			Sub(host(rd), host(rs), (u32)-imm);
+		else
+			Add(host(rd), host(rs), (u32)imm);
+	}
+	void invert(Reg reg) override {
+		Mvn(host(reg), host(reg));
+	}
+	void mul(Reg rd, Reg rs) override {
+		Mul(host(rd), host(rd), host(rs));
+	}
+	void multiplySteps(Reg rd, Reg rs) override
+	{
+		// 8 bits per step, not counting leading bits that are equal to the sign
+		Eor(scratch, host(rs), HostOperand(host(rs), ASR, 31));
+		Orr(scratch, scratch, 1);
+		Clz(scratch, scratch);
+		Rsb(scratch, scratch, 31);
+		Lsr(scratch, scratch, 3);
+		Add(host(rd), scratch, 1);
+	}
+	void alu(Alu op, Reg rd, recompiler::Operand operand, bool setFlags) override
+	{
+		const Register r = host(rd);
+		const FlagsUpdate update = setFlags ? SetFlags : LeaveFlags;
+		if (op == Alu::ADC || op == Alu::SBC)
+			loadFlags();
+		switch (op)
+		{
+		case Alu::AND:
+			if (operand.isImm() && (operand.imm == ARAM_MASK || operand.imm == (ARAM_MASK & ~3u)))
 			{
-				if (op.add_offset)
-					ass.Add(r0, addr_reg, offset.getImmediate());
-				else
-					ass.Sub(r0, addr_reg, offset.getImmediate());
+				// Sound RAM is a power of two. Word loads also clear the low bits.
+				Ubfx(r, r, 0, bitscanrev(ARAM_SIZE));
+				if ((operand.imm & 3) == 0)
+					Bic(r, r, 3);
 			}
 			else
-			{
-				ass.Mov(r0, offset.getImmediate());
-				if (op.add_offset)
-					ass.Add(r0, addr_reg, r0);
-				else
-					ass.Sub(r0, addr_reg, r0);
-			}
-			addr_reg = r0;
+				And(r, r, host(operand));
+			break;
+		case Alu::EOR: Eor(r, r, host(operand)); break;
+		case Alu::ORR: Orr(r, r, host(operand)); break;
+		case Alu::BIC: Bic(r, r, host(operand)); break;
+		case Alu::ADD: Add(update, r, r, host(operand)); break;
+		case Alu::SUB: Sub(update, r, r, host(operand)); break;
+		case Alu::ADC: Adc(update, r, r, host(operand)); break;
+		case Alu::SBC: Sbc(update, r, r, host(operand)); break;
+		}
+		if (setFlags)
+		{
+			Mrs(scratch, APSR);
+			And(scratch, scratch, N_FLAG | Z_FLAG | C_FLAG | V_FLAG);
+			Str(scratch, flags());
 		}
 	}
-	if (!addr_reg.Is(r0))
-		ass.Mov(r0, addr_reg);
-	if (op.op_type == ArmOp::STR)
+	void logicFlags(Reg result, recompiler::Operand carry) override
 	{
-		if (op.arg[2].isImmediate())
-			ass.Mov(r1, op.arg[2].getImmediate());
+		const bool setCarry = carry.isImm() || carry.isReg();
+		Ldr(scratch, flags());
+		And(scratch, scratch, setCarry ? V_FLAG : V_FLAG | C_FLAG);
+		Cmp(host(result), 0);
+		Orr(eq, scratch, scratch, Z_FLAG);
+		Orr(mi, scratch, scratch, N_FLAG);
+		if (carry.isReg())
+			Orr(scratch, scratch, HostOperand(host(carry.reg), LSL, 29));
+		else if (carry.imm != 0)
+			Orr(scratch, scratch, C_FLAG);
+		Str(scratch, flags());
+	}
+
+	void loadRam(Reg rd, Reg address, int offset, bool isByte) override
+	{
+		if (offset == 0 && isByte)
+			Ldrb(host(rd), MemOperand(ram, host(address)));
+		else if (offset == 0)
+			Ldr(host(rd), MemOperand(ram, host(address)));
 		else
-			ass.Mov(r1, regalloc->map(op.arg[2].getReg().armreg));
+		{
+			Add(scratch, ram, host(address));
+			Ldr(host(rd), MemOperand(scratch, offset));
+		}
 	}
-
-	call(recompiler::getMemOp(op.op_type == ArmOp::LDR, op.byte_xfer));
-
-	if (op.op_type == ArmOp::LDR)
-		ass.Mov(regalloc->map(op.rd.getReg().armreg), r0);
-
-}
-
-static void emitBranch(const ArmOp& op)
-{
-	if (op.arg[0].isImmediate())
-		ass.Mov(r0, op.arg[0].getImmediate());
-	else
+	void storeRam(Reg address, int offset, Reg value, bool isByte) override
 	{
-		ass.Mov(r0, regalloc->map(op.arg[0].getReg().armreg));
-		ass.Bic(r0, r0, 3);
-	}
-	storeReg(r0, R15_ARM_NEXT);
-}
-
-static void emitMRS(const ArmOp& op)
-{
-	call((void *)CPUUpdateCPSR);
-
-	if (op.spsr)
-		loadReg(regalloc->map(op.rd.getReg().armreg), RN_SPSR);
-	else
-		loadReg(regalloc->map(op.rd.getReg().armreg), RN_CPSR);
-}
-
-static void emitMSR(const ArmOp& op)
-{
-	if (op.arg[0].isImmediate())
-		ass.Mov(r0, op.arg[0].getImmediate());
-	else
-		ass.Mov(r0, regalloc->map(op.arg[0].getReg().armreg));
-	ass.Mov(r1, op.psrMask);
-
-	if (op.spsr)
-		call((void *)recompiler::MSR_do<1>);
-	else
-		call((void *)recompiler::MSR_do<0>);
-}
-
-static void emitFallback(const ArmOp& op)
-{
-	//Call interpreter
-	ass.Mov(r0, op.arg[0].getImmediate());
-	call((void *)recompiler::interpret);
-}
-
-namespace backend
-{
-
-void compile(const std::vector<ArmOp>& block_ops, u32 cycles)
-{
-	ass = Arm32Assembler((u8 *)recompiler::currentCode(), recompiler::spaceLeft());
-
-	loadReg(r2, CYCL_CNT);
-	while (!ImmediateA32::IsImmediateA32(cycles))
-	{
-		ass.Sub(r2, r2, 256);
-		cycles -= 256;
-	}
-	ass.Sub(r2, r2, cycles);
-	storeReg(r2, CYCL_CNT);
-
-	regalloc = new Arm32ArmRegAlloc(block_ops);
-
-	loadFlags();
-
-	for (u32 i = 0; i < block_ops.size(); i++)
-	{
-		const ArmOp& op = block_ops[i];
-		DEBUG_LOG(AICA_ARM, "-> %s", op.toString().c_str());
-
-		Label *condLabel = nullptr;
-
-		if (op.op_type != ArmOp::FALLBACK)
-			condLabel = startConditional(op.condition);
-
-		regalloc->load(i);
-
-		if (op.op_type <= ArmOp::MVN)
-			// data processing op
-			emitDataProcOp(op);
-		else if (op.op_type <= ArmOp::STR)
-			// memory load/store
-			emitMemOp(op);
-		else if (op.op_type <= ArmOp::BL)
-			// branch
-			emitBranch(op);
-		else if (op.op_type == ArmOp::MRS)
-			emitMRS(op);
-		else if (op.op_type == ArmOp::MSR)
-			emitMSR(op);
-		else if (op.op_type == ArmOp::FALLBACK)
-			emitFallback(op);
+		if (offset == 0 && isByte)
+			Strb(host(value), MemOperand(ram, host(address)));
+		else if (offset == 0)
+			Str(host(value), MemOperand(ram, host(address)));
 		else
-			die("invalid");
-
-		regalloc->store(i);
-
-		endConditional(condLabel);
+		{
+			Add(scratch, ram, host(address));
+			Str(host(value), MemOperand(scratch, offset));
+		}
 	}
-	storeFlags();
-
-	jump((void *)arm_dispatch);
-
-	ass.Finalize();
-	recompiler::advance(ass.GetBuffer()->GetSizeInBytes());
-
-	delete regalloc;
-	regalloc = nullptr;
-}
-
-void flush()
-{
-	if (!recompiler::empty())
+	void rotateLoaded(Reg reg, Reg address) override
 	{
-		verify(arm_mainloop != nullptr);
-		verify(arm_compilecode != nullptr);
-		return;
+		Lsl(scratch, host(address), 3);
+		Ror(host(reg), host(reg), scratch);
 	}
-	ass = Arm32Assembler((u8 *)recompiler::currentCode(), recompiler::spaceLeft());
-	Label arm_exit;
-	Label arm_dofiq;
+	void cachedAccessEnd(Reg rd, Reg time, int offset, Reg previous) override
+	{
+		if (offset == 0)
+			Ldrb(host(rd), MemOperand(timeTable, host(time), LSL, 2));
+		else if (offset < 4)
+		{
+			Ldr(scratch, MemOperand(timeTable, host(time), LSL, 2));
+			if (previous != NO_REG)
+				Ubfx(host(previous), scratch, 8 * (offset - 1), 8);
+			Ubfx(host(rd), scratch, 8 * offset, 8);
+		}
+		else
+		{
+			Add(scratch, timeTable, HostOperand(host(time), LSL, 2));
+			if (previous != NO_REG)
+				Ldrb(host(previous), MemOperand(scratch, offset - 1));
+			Ldrb(host(rd), MemOperand(scratch, offset));
+		}
+	}
+	void loadValue(Reg rd, const void *address, bool isByte) override
+	{
+		Mov(scratch, (uintptr_t)address);
+		if (isByte)
+			Ldrb(host(rd), MemOperand(scratch));
+		else
+			Ldr(host(rd), MemOperand(scratch));
+	}
 
-	// For stack unwinding purposes, we pretend that the entire code block is a single function
-	unwinder.clear();
-	unwinder.start(ass.GetCursorAddress<void *>());
+	void dispatch() override {
+		jumpToCode(dispatchOffset);
+	}
+	void exit(u32 pc, Result result) override
+	{
+		storeArmReg(R15_ARM_NEXT, pc);
+		Mov(r0, result);
+		jumpToCode(exitOffset);
+	}
 
-	// arm_mainloop:
-	arm_mainloop = ass.GetCursorAddress<arm_mainloop_t>();
-	RegisterList regList = RegisterList::Union(
-			RegisterList(r4, r5, r6, r7),
-			RegisterList(r8, r9, r10, r11),
-			RegisterList(lr));
-	ass.Push(regList);
-	ass.Sub(sp, sp, 4);						// 8-byte stack alignment
-	unwinder.allocStack(0, 40);
-	unwinder.saveReg(0, r4, 36);
-	unwinder.saveReg(0, r5, 32);
-	unwinder.saveReg(0, r6, 28);
-	unwinder.saveReg(0, r7, 24);
-	unwinder.saveReg(0, r8, 20);
-	unwinder.saveReg(0, r9, 16);
-	unwinder.saveReg(0, r10, 12);
-	unwinder.saveReg(0, r11, 8);
-	unwinder.saveReg(0, lr, 4);
+	u32 offset() override {
+		return (u32)(start - codeCache) + (u32)GetCursorOffset();
+	}
+	void finish() override
+	{
+		FinalizeCode();
+		u8 *end = start + GetSizeOfCodeGenerated();
+		virtmem::flush_cache(start + rx_offset, end + rx_offset, start, end);
+	}
+	void runtime() override
+	{
+		HostLabel exitLabel;
+		Mov(r0, Result::Compile);
+		B(&exitLabel);
 
-	ass.Mov(r8, r0);						// load regs
-	ass.Mov(r4, r1);						// load entry points
+		const u32 entry = offset();
+		runCode = (RunFunction)(codeCache + entry + rx_offset);
+		unwinder.start(codeCache + entry);
+		const RegisterList saved = RegisterList::Union(
+				RegisterList(r4, r5, r6, r7), RegisterList(r8, r9, r10, r11));
+		// Save the state pointer in r0 with the other registers.
+		// The resulting 40-byte frame keeps the stack aligned.
+		Push(RegisterList::Union(saved, RegisterList(r0, lr)));
+		unwinder.allocStack(0, 40);
+		unwinder.saveReg(0, r4, 36);
+		unwinder.saveReg(0, r5, 32);
+		unwinder.saveReg(0, r6, 28);
+		unwinder.saveReg(0, r7, 24);
+		unwinder.saveReg(0, r8, 20);
+		unwinder.saveReg(0, r9, 16);
+		unwinder.saveReg(0, r10, 12);
+		unwinder.saveReg(0, r11, 8);
+		unwinder.saveReg(0, lr, 4);
 
-	// arm_dispatch:
-	arm_dispatch = ass.GetCursorAddress<void (*)()>();
-	loadReg(r3, CYCL_CNT);					// load cycle counter
-	loadReg(r0, R15_ARM_NEXT);				// load Next PC
-	loadReg(r1, INTR_PEND);					// load Interrupt
-	ass.Cmp(r3, 0);
-	ass.B(le, &arm_exit);					// exit if counter <= 0
-	ass.Ubfx(r2, r0, 2, EntryPointBits);	// r2 = pc >> 2, inside the EntryPoints table
-	ass.Cmp(r1, 0);
-	ass.B(ne, &arm_dofiq);					// if interrupt pending, handle it
+		// In register order these are the three counters, then the two pointers.
+		static_assert(offsetof(State, now) == 0 && offsetof(State, lastStep) == 4
+				&& offsetof(State, previousStep) == 8
+				&& offsetof(State, ram) == 12 && offsetof(State, times) == 16);
+		const RegisterList counters(host(NOW), host(LAST), host(PREVIOUS));
+		Ldm(r0, NO_WRITE_BACK, RegisterList::Union(counters, RegisterList(ram, timeTable)));
+		Mov(armRegs, (u32)(uintptr_t)&arm_Reg[0]);
+		Ldr(host(T0), armReg(R15_ARM_NEXT));
 
-	ass.Ldr(pc, MemOperand(r4, r2, LSL, 2));
+		// Continues at the address in T0
+		dispatchOffset = offset();
+		HostLabel inside;
+		Str(host(T0), armReg(R15_ARM_NEXT));
+		Mov(scratch, ~(ARAM_SIZE - 4));
+		Tst(host(T0), scratch);
+		B(eq, &inside);
+		Mov(r0, Result::Interpret);
+		B(&exitLabel);
+		Bind(&inside);
+		Mov(scratch, (u32)(uintptr_t)&entryPoints[0]);
+		Ldr(scratch, MemOperand(scratch, host(T0)));
+		Mov(host(T1), (u32)(uintptr_t)(codeCache + rx_offset));
+		Add(scratch, scratch, host(T1));
+		Bx(scratch);
 
-	// arm_dofiq:
-	ass.Bind(&arm_dofiq);
-	call((void *)CPUFiq, false);
-	jump((void *)arm_dispatch);
+		Bind(&exitLabel);
+		exitOffset = offset();
+		Ldr(scratch, MemOperand(sp));
+		Stm(scratch, NO_WRITE_BACK, counters);
+		// Restore the pointer into r3 so r0 keeps the result.
+		Pop(RegisterList::Union(saved, RegisterList(r3, pc)));
 
-	// arm_exit:
-	ass.Bind(&arm_exit);
-	ass.Add(sp, sp, 4);
-	ass.Pop(regList);
-	ass.Mov(pc, lr);
+		// This covers the whole cache, and is stored at its end
+		const size_t unwindSize = unwinder.end(CACHE_SIZE - 128 - entry);
+		verify(unwindSize <= 128);
+	}
 
-	// arm_compilecode:
-	arm_compilecode = ass.GetCursorAddress<void (*)()>();
-	call((void *)recompiler::compile, false);
-	jump((void *)arm_dispatch);
+	void loadArmReg(Reg rd, int reg) override {
+		Ldr(host(rd), armReg(reg));
+	}
+	void storeArmReg(int reg, recompiler::Operand value) override
+	{
+		if (value.isImm())
+		{
+			Mov(scratch, value.imm);
+			Str(scratch, armReg(reg));
+		}
+		else
+			Str(host(value.reg), armReg(reg));
+	}
+};
 
-	ass.Finalize();
-
-	size_t unwindSize = unwinder.end(recompiler::spaceLeft() - 128);
-	verify(unwindSize <= 128);
-
-	recompiler::advance(ass.GetBuffer()->GetSizeInBytes());
+std::unique_ptr<Emitter> newEmitter(void *code, size_t size) {
+	return std::make_unique<Arm32Emitter>(code, size);
 }
 
-void term()
-{
+void clearUnwindInfo() {
 	unwinder.clear();
 }
 
-} // namespace backend
-} // namespace arm
-} // namespace aica
-#endif // HOST_CPU == CPU_ARM && FEAT_AREC != DYNAREC_NONE
+} // namespace aica::arm::recompiler
+#endif
