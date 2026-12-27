@@ -1640,6 +1640,7 @@ void serialize(Serializer& ser)
 		ser << channel.s0;
 		ser << channel.s1;
 		ser << channel.loop.looped;
+		ser << channel.loop.passedStart;
 		ser << channel.adpcm.last_quant;
 		ser << channel.adpcm.loopstart_quant;
 		ser << channel.adpcm.loopstart_prev_sample;
@@ -1661,6 +1662,8 @@ void serialize(Serializer& ser)
 	beep.serialize(ser);
 	ser << cdda_sector;
 	ser << cdda_index;
+	ser << keyChangePending;
+	ser << egClock;
 	ser << (u32)midiSendBuffer.size();
 	for (u8 b : midiSendBuffer)
 		ser << b;
@@ -1674,11 +1677,16 @@ void deserialize(Deserializer& deser)
 		deser >> channel.SA;
 		deser >> channel.CA;
 		deser >> channel.step;
+		if (deser.version() < Deserializer::V64)
+			channel.step <<= ChannelEx::STEP_BITS - 10;	// it had 10 fraction bits
 		channel.UpdatePitch();
 		deser >> channel.s0;
 		deser >> channel.s1;
 		deser >> channel.loop.looped;
-		channel.loop.passedStart = channel.CA > channel.ccd->LSA;
+		if (deser.version() >= Deserializer::V64)
+			deser >> channel.loop.passedStart;
+		else
+			channel.loop.passedStart = channel.CA > channel.ccd->LSA;
 		channel.UpdateLoop();
 		deser >> channel.adpcm.last_quant;
 		deser >> channel.adpcm.loopstart_quant;
@@ -1721,8 +1729,16 @@ void deserialize(Deserializer& deser)
 	beep.deserialize(deser);
 	deser >> cdda_sector;
 	deser >> cdda_index;
-	keyChangePending = false;
-	egClock = 0;
+	if (deser.version() >= Deserializer::V64)
+	{
+		deser >> keyChangePending;
+		deser >> egClock;
+	}
+	else
+	{
+		keyChangePending = false;
+		egClock = 0;
+	}
 	midiSendBuffer.clear();
 	u32 size;
 	deser >> size;

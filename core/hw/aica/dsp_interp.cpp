@@ -30,7 +30,7 @@ void runStep()
 	s32 Y = 0;			//13 bit
 	s32 B = 0;			//26 bit
 	s32 INPUTS = 0;		//24 bit
-	s32 MEMVAL[4] = {0};
+	auto& MEMVAL = state.MEMVAL;
 	s32 FRC_REG = 0;	//13 bit
 	s32 Y_REG = 0;		//24 bit
 	u32 ADRS_REG = 0;	//13 bit

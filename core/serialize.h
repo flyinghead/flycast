@@ -54,7 +54,8 @@ public:
 		V61,
 		V62,
 		V63,
-		Current = V63,
+		V64,
+		Current = V64,
 
 		Next = Current + 1,
 	};

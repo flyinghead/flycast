@@ -514,13 +514,22 @@ void serialize(Serializer& ser)
 	ser << arm::e68k_out;
 	ser << arm::e68k_reg_L;
 	ser << arm::e68k_reg_M;
+	ser << arm::e68k_inService;
+	ser << midiOutput.queued;
+	ser << midiOutput.sending;
 
-	ser.serialize(arm::arm_Reg, arm::RN_ARM_REG_COUNT - 1);	// Too lazy to create a new version and the scratch register is not used between blocks anyway
+	// RN_SCRATCH holds nothing worth saving
+	ser.serialize(arm::arm_Reg, arm::RN_SCRATCH);
 	ser << arm::armIrqEnable;
 	ser << arm::armFiqEnable;
 	ser << arm::armMode;
 	ser << arm::Arm7Enabled;
-	ser << int(0);	// arm7ClockTicks in V62
+	ser << arm::timing.now;
+	ser << arm::timing.lastStep;
+	ser << arm::timing.previousStep;
+	ser << arm::timing.fiqLineChangedAt;
+	ser << arm::timing.fiqLine;
+	ser << arm::timing.sampledFiqEnabled;
 
 	dsp::state.serialize(ser);
 
@@ -552,17 +561,39 @@ void deserialize(Deserializer& deser)
 	deser >> arm::e68k_out;
 	deser >> arm::e68k_reg_L;
 	deser >> arm::e68k_reg_M;
-	arm::e68k_inService = 0;
-	midiOutput = {};
+	if (deser.version() >= Deserializer::V64)
+	{
+		deser >> arm::e68k_inService;
+		deser >> midiOutput.queued;
+		deser >> midiOutput.sending;
+	}
+	else
+	{
+		arm::e68k_inService = 0;
+		midiOutput = {};
+	}
 
-	deser.deserialize(arm::arm_Reg, arm::RN_ARM_REG_COUNT - 1);
+	deser.deserialize(arm::arm_Reg, arm::RN_SCRATCH);
+	arm::arm_Reg[arm::RN_SCRATCH].I = 0;
 	deser >> arm::armIrqEnable;
 	deser >> arm::armFiqEnable;
 	deser >> arm::armMode;
 	deser >> arm::Arm7Enabled;
-	deser.skip<int>();	// arm7ClockTicks
 	arm::timing = {};
-	arm::timing.sampledFiqEnabled = arm::armFiqEnable;
+	if (deser.version() >= Deserializer::V64)
+	{
+		deser >> arm::timing.now;
+		deser >> arm::timing.lastStep;
+		deser >> arm::timing.previousStep;
+		deser >> arm::timing.fiqLineChangedAt;
+		deser >> arm::timing.fiqLine;
+		deser >> arm::timing.sampledFiqEnabled;
+	}
+	else
+	{
+		deser.skip<int>();	// arm7ClockTicks
+		arm::timing.sampledFiqEnabled = arm::armFiqEnable;
+	}
 
 	dsp::state.deserialize(deser);
 
@@ -579,7 +610,16 @@ void deserialize(Deserializer& deser)
 	deser >> rtc_EN;
 	deser >> RealTimeClock;
 
-	deser >> aica_reg;
+	if (dsp::state.dirty)
+		deser >> aica_reg;
+	else
+	{
+		// Rollback can reuse the compiled program if its instructions match.
+		decltype(DSPData->MPRO) program;
+		memcpy(program, DSPData->MPRO, sizeof(program));
+		deser >> aica_reg;
+		dsp::state.dirty = memcmp(program, DSPData->MPRO, sizeof(program)) != 0;
+	}
 
 	sgc::deserialize(deser);
 	if (deser.version() >= Deserializer::V62) {
