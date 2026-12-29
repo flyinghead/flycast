@@ -193,6 +193,7 @@ Option<std::vector<std::string>, false> BiosPath("Dreamcast.BiosPath");
 Option<std::string, false> VMUPath("Dreamcast.VMUPath");
 Option<std::vector<std::string>, false> SavestatePath("Dreamcast.SavestatePath");
 Option<std::string, false> SavePath("Dreamcast.SavePath");
+Option<std::string, false> HardDiskPath("Dreamcast.HardDiskPath");
 Option<std::vector<std::string>, false> TexturePath("Dreamcast.TexturePath");
 Option<std::string, false> TextureDumpPath("Dreamcast.TextureDumpPath");
 Option<std::string, false> BoxartPath("Dreamcast.BoxartPath");

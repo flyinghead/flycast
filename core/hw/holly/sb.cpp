@@ -657,7 +657,7 @@ void sb_Init()
 	SB_ISTNRM1 = 0;
 	SB_SBREV = 0xB;
 	SB_G2ID = 0x12;
-	SB_G1SYSM = ((0 << 4) | 1);
+	SB_G1SYSM = settings.platform.isConsole() ? 0 : 1;	// 0: retail console
 	SB_TFREM = 8;
 	SB_PDAPRO = 0x7f00;
 	SB_GDAPRO = 0x7f00;

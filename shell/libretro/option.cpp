@@ -117,6 +117,7 @@ CustomTexturePreloadMode customTexturePreloadMode()
 // Misc
 
 Option<bool> SerialConsole("");
+Option<std::string, false> HardDiskPath("");
 Option<bool> SerialPTY("");
 Option<bool> UseReios(CORE_OPTION_NAME "_hle_bios");
 
