@@ -61,9 +61,6 @@ static const u32 SendLevel[16] =
 };
 static s32 tl_lut[256 + 768];	//xx.15 format. >=255 is muted
 
-static const float PLFOS_Scale[8] = { 0.f, 3.61f, 7.22f, 14.44f, 28.88f, 57.75f, 115.5f, 231.f };
-static int PLFO_Scales[8][256];
-
 #define EG_STEP_BITS (16)
 
 static u32 egClock;	// in samples. The envelopes advance every second sample.
@@ -443,6 +440,7 @@ struct ChannelEx
 	static constexpr u32 STEP_BITS = 14;
 	u32 step;
 	u32 update_rate;
+	u32 modulated_rate;	// with the pitch LFO
 	u32 adpcmThreshold;
 
 	SampleType s0, s1;
@@ -531,41 +529,13 @@ struct ChannelEx
 		u8 state;
 		u8 alfo;
 		u8 alfo_shft;
-		fp_22_10 plfo_step;
-		int *plfo_scale;
+		bool randomPitch;	// a new pitch in every sample
 		void (Lfo::*alfo_calc)();
-		void (Lfo::*plfo_calc)();
 
 		template<LFOType Type>
 		void CalcAlfo();
-		template<LFOType Type>
-		void CalcPlfo();
-
-		void Step()
-		{
-			// All four waveforms, including random, depend only on state and the LFO registers.
-			counter--;
-			if (counter == 0)
-			{
-				state++;
-				counter = start_value;
-				(this->*alfo_calc)();
-				(this->*plfo_calc)();
-			}
-		}
-		void Reset()
-		{
-			state = 0;
-			counter = start_value;
-			(this->*alfo_calc)();
-			(this->*plfo_calc)();
-		}
-		void SetStartValue(u32 nv) {
-			start_value = nv;
-		}
 
 		static void (Lfo::*ALFOWS_CALC[4])();
-		static void (Lfo::*PLFOWS_CALC[4])();
 	} lfo;
 
 	bool enabled;	// Playing samples. The envelope can outlast playback.
@@ -588,6 +558,7 @@ struct ChannelEx
 	template<PCMSType PCMS, bool LPCTL, bool LPSLNK>
 	void StreamStep();
 
+	s32 PitchWave() const;
 	void AegStep();
 	template<EGState state>
 	void FegStep();
@@ -718,10 +689,10 @@ struct ChannelEx
 		{
 			if (FEG.active)
 				(this->*StepFEG)();
-			step += ((u64)update_rate * lfo.plfo_step.full) >> 10;
+			step += modulated_rate;
 			if (step >> STEP_BITS != 0)
 				(this->*StepStream)();
-			lfo.Step();
+			StepLFO();
 		}
 	}
 
@@ -786,6 +757,7 @@ struct ChannelEx
 		adpcm.Reset(this);
 
 		(this->*StepStreamInitial)();
+		UpdateModulatedRate();	// a noise voice has just changed noise_state
 		key_printf("[%d] KEY_ON %s @ %g Hz, loop %d - AEG AR %d DC1R %d DC2V %d DC2R %d RR %d - KRS %d OCT %d FNS %d - SA %x LSA %x LEA %x",
 				ChannelNumber, stream_names[ccd->PCMS], (44100.0 * update_rate) / (1 << STEP_BITS), ccd->LPCTL,
 				ccd->AR, ccd->D1R, ccd->DL << 5, ccd->D2R, ccd->RR,
@@ -854,22 +826,24 @@ struct ChannelEx
 	//OCT,FNS
 	void UpdatePitch()
 	{
-		u32 oct = ccd->OCT;
-
-		update_rate = ((1024 | ccd->FNS) << (oct ^ 8)) >> (18 - STEP_BITS);
+		update_rate = PlaybackRate(1024 | ccd->FNS);
 		// The ADPCM memory check uses the base pitch, before modulation.
 		// At three or more samples per tick it always needs the memory slot.
 		adpcmThreshold = (3 << STEP_BITS) - std::min(3u << STEP_BITS, update_rate);
+		UpdateModulatedRate();
+	}
+
+	u32 PlaybackRate(u32 pitch) const {
+		return (pitch << (ccd->OCT ^ 8)) >> (18 - STEP_BITS);
 	}
 
 	//LFORE,LFOF,PLFOWS,PLFOS,ALFOWS,ALFOS
-	void UpdateLFO(bool derivedState)
+	void UpdateLFO()
 	{
 		if ((LFOType)ccd->ALFOWS == LFOType::Random && (LFOType)ccd->PLFOWS == LFOType::Random)
 		{
 			// Ignore LFOF if both are random
-			lfo.SetStartValue(1);
-			lfo.counter = 1;
+			lfo.start_value = 1;
 		}
 		else
 		{
@@ -879,30 +853,51 @@ struct ChannelEx
 			int G = 128 >> S;
 			int L = (G - 1) << 2;
 			int O = L + G * (M + 1);
-			lfo.SetStartValue(O);
-			if (!derivedState)
-				lfo.counter = O;
+			lfo.start_value = O;
 		}
+		// The time to the next change goes on when a driver writes these registers
+		if (lfo.counter == 0 || lfo.counter > lfo.start_value)
+			lfo.counter = lfo.start_value;
+		if (ccd->LFORE)
+			lfo.state = 0;
 
 		lfo.alfo_shft = 8 - ccd->ALFOS;
-
 		lfo.alfo_calc = lfo.ALFOWS_CALC[ccd->ALFOWS];
-		lfo.plfo_calc = lfo.PLFOWS_CALC[ccd->PLFOWS];
-		lfo.plfo_scale = PLFO_Scales[ccd->PLFOS];
+		(lfo.*lfo.alfo_calc)();
 
-		if (ccd->LFORE && !derivedState)
-		{
-			lfo.Reset();
-		}
-		else
-		{
-			(lfo.*lfo.alfo_calc)();
-			(lfo.*lfo.plfo_calc)();
-		}
+		lfo.randomPitch = ccd->PLFOS != 0 && (LFOType)ccd->PLFOWS == LFOType::Random;
+		UpdateModulatedRate();
 		if (ccd->ALFOS != 0)
 			aeg_printf("[%d] ALFO LFOF %d wave %d scale %d", ChannelNumber, ccd->LFOF, ccd->ALFOWS, ccd->ALFOS);
 		if (ccd->PLFOS != 0)
 			feg_printf("[%d] PLFO LFOF %d wave %d scale %d", ChannelNumber, ccd->LFOF, ccd->PLFOWS, ccd->PLFOS);
+	}
+
+	// The LFO adds a whole number to the pitch. Measured on a Dreamcast.
+	void UpdateModulatedRate()
+	{
+		modulated_rate = update_rate;
+		if (ccd->PLFOS != 0)
+		{
+			const s32 pitch = 1024 | ccd->FNS;
+			modulated_rate = PlaybackRate(pitch + (((pitch >> 4) * (PitchWave() >> (7 - ccd->PLFOS))) >> 6));
+		}
+	}
+
+	void StepLFO()
+	{
+		if (lfo.randomPitch)
+		{
+			noise_state = noise_state * RAND_FACTOR + RAND_TERM;
+			UpdateModulatedRate();
+		}
+		if (--lfo.counter == 0)
+		{
+			lfo.counter = lfo.start_value;
+			lfo.state = ccd->LFORE ? 0 : lfo.state + 1;	// the reset bit holds the wave
+			(lfo.*lfo.alfo_calc)();
+			UpdateModulatedRate();
+		}
 	}
 
 	//ISEL
@@ -1003,7 +998,7 @@ struct ChannelEx
 
 		case 0x1C://ALFOS,ALFOWS,PLFOS
 		case 0x1D://PLFOWS,LFOF,LFORE
-			UpdateLFO(false);
+			UpdateLFO();
 			break;
 
 		case 0x20://ISEL,IMXL
@@ -1054,7 +1049,6 @@ void (ChannelEx::*ChannelEx::STREAM_STEP_LUT[5][2][2])();
 void (ChannelEx::*ChannelEx::STREAM_INITAL_STEP_LUT[5])();
 void (ChannelEx::*ChannelEx::FEG_STEP_LUT[4])();
 void (ChannelEx::Lfo::*ChannelEx::Lfo::ALFOWS_CALC[4])();
-void (ChannelEx::Lfo::*ChannelEx::Lfo::PLFOWS_CALC[4])();
 
 static SampleType DecodeADPCM(u32 sample, s32 prev, s32 quant)
 {
@@ -1256,30 +1250,21 @@ void ChannelEx::Lfo::CalcAlfo()
 	alfo = rv >> alfo_shft;
 }
 
-template<LFOType Type>
-void ChannelEx::Lfo::CalcPlfo()
+// The pitch LFO's wave, from -128 to 126. The lowest bit is always 0.
+inline s32 ChannelEx::PitchWave() const
 {
-	u32 rv;
-	switch(Type)
+	const u8 state = lfo.state;
+	switch ((LFOType)ccd->PLFOWS)
 	{
 	case LFOType::Sawtooth:
-		rv = state;
-		break;
-
+		return (s8)state & ~1;
 	case LFOType::Square:
-		rv = state & 0x80 ? 0xff : 0;
-		break;
-
+		return state & 0x80 ? -128 : 126;
 	case LFOType::Triangle:
-		rv = (state & 0x7f) ^ (state & 0x80 ? 0x7F : 0);
-		rv <<= 1;
-		break;
-
-	case LFOType::Random:
-		rv = (state * RAND_FACTOR + RAND_TERM) & 0xff;
-		break;
+		return (s8)((state + 64) & 0x80 ? ~state << 1 : state << 1);
+	default:
+		return ((s32)noise_state >> 24) & ~1;
 	}
-	plfo_step.full = plfo_scale[(u8)rv];
 }
 
 void ChannelEx::AegStep()
@@ -1439,24 +1424,12 @@ static void staticinitialise()
 	ChannelEx::Lfo::ALFOWS_CALC[(int)LFOType::Triangle] = &ChannelEx::Lfo::CalcAlfo<LFOType::Triangle>;
 	ChannelEx::Lfo::ALFOWS_CALC[(int)LFOType::Random] = &ChannelEx::Lfo::CalcAlfo<LFOType::Random>;
 
-	ChannelEx::Lfo::PLFOWS_CALC[(int)LFOType::Sawtooth] = &ChannelEx::Lfo::CalcPlfo<LFOType::Sawtooth>;
-	ChannelEx::Lfo::PLFOWS_CALC[(int)LFOType::Square] = &ChannelEx::Lfo::CalcPlfo<LFOType::Square>;
-	ChannelEx::Lfo::PLFOWS_CALC[(int)LFOType::Triangle] = &ChannelEx::Lfo::CalcPlfo<LFOType::Triangle>;
-	ChannelEx::Lfo::PLFOWS_CALC[(int)LFOType::Random] = &ChannelEx::Lfo::CalcPlfo<LFOType::Random>;
-
 	for (std::size_t i = 1; i < std::size(volume_lut); i++)
 		volume_lut[i] = (s32)((1 << 15) / pow(2.0, (15 - i) / 2.0));
 
 	for (int i = 0; i < 256; i++)
 		tl_lut[i] = (s32)((1 << 15) / pow(2.0, i / 16.0));
 	//tl entries 256 to 1023 are 0
-
-	for (int s = 0; s < 8; s++)
-	{
-		float limit = PLFOS_Scale[s];
-		for (int i = -128; i < 128; i++)
-			PLFO_Scales[s][i + 128] = (int)(1024.f * powf(2.f, limit * i / 128.f / 1200.f));
-}
 }
 static OnLoad staticInit(staticinitialise);
 
@@ -1719,7 +1692,7 @@ void deserialize(Deserializer& deser)
 
 		deser >> channel.lfo.counter;
 		deser >> channel.lfo.state;
-		channel.UpdateLFO(true);
+		channel.UpdateLFO();
 		bool playing;
 		deser >> playing;
 		// A key off can start the release after a non-looping sound has ended.
