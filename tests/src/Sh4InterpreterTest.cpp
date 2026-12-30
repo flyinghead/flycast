@@ -17,6 +17,7 @@
     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
  */
 #include "sh4_ops.h"
+#include "hw/sh4/dyna/idle_poll.h"
 #include "emulator.h"
 #include "hw/sh4/sh4_mem.h"
 
@@ -111,3 +112,60 @@ TEST_F(Sh4InterpreterTest, MacWTest)
 	Sh4OpTest::MacWTest();
 }
 
+TEST_F(Sh4InterpreterTest, StableRamPoll)
+{
+	ctx->pc = 0x8c001000;
+	ctx->r[1] = 0x8c002000;
+	ctx->r[2] = 0;
+	ctx->sr.T = 1;
+	addrspace::write32(ctx->r[1], 0);
+	addrspace::write16(ctx->pc, 0x6212);
+	addrspace::write16(ctx->pc + 2, 0x2228);
+	addrspace::write16(ctx->pc + 4, 0x89fc);
+	EXPECT_TRUE(sh4::stablePoll(*ctx));
+	addrspace::write32(ctx->r[1], 1);
+	EXPECT_FALSE(sh4::stablePoll(*ctx));
+	ctx->r[2] = 1;
+	EXPECT_FALSE(sh4::stablePoll(*ctx));
+	ctx->sr.T = 0;
+	addrspace::write16(ctx->pc + 4, 0x8bfc);
+	EXPECT_TRUE(sh4::stablePoll(*ctx));
+	addrspace::write16(ctx->pc + 4, 0x8ffc); // BF/S has a delay slot
+	EXPECT_FALSE(sh4::stablePoll(*ctx));
+	addrspace::write16(ctx->pc + 4, 0x8bfc);
+	ctx->r[1] = 0xa05f0000;
+	EXPECT_FALSE(sh4::stablePoll(*ctx));
+}
+
+TEST_F(Sh4InterpreterTest, PollConditionsAndTimeout)
+{
+	const u32 pc = ctx->pc = 0x8c001000;
+	const u32 stack = 0x8c002000;
+	ctx->r[1] = stack;
+	ctx->r[2] = 0xffffffff;
+	ctx->r[3] = 1;
+	addrspace::write32(stack, ctx->r[2]);
+	addrspace::write16(pc, 0x6212);
+	addrspace::write16(pc + 4, 0x89fc);
+	ctx->sr.T = 1;
+	for (u16 op : {0x3232, 0x3236, 0x3233, 0x3237})
+	{
+		addrspace::write16(pc + 2, op);
+		EXPECT_EQ((op & 1) == 0, sh4::stablePoll(*ctx));
+	}
+	addrspace::write32(stack, stack + 8);
+	addrspace::write32(stack + 4, stack + 12);
+	addrspace::write32(stack + 12, ctx->r[14]);
+	addrspace::write32(stack + 8, 4);
+	u32 carry = 0;
+	EXPECT_TRUE(sh4::poll::decrementTimeout(stack, SH4_TIMESLICE / 2, carry));
+	EXPECT_FALSE(sh4::poll::decrementTimeout(stack, SH4_TIMESLICE / 2, carry));
+	EXPECT_EQ(2u, addrspace::read32(stack + 8));
+	EXPECT_FALSE(sh4::poll::decrementTimeout(0x8cfffffc, 8, carry));
+	sh4::poll::Wait2 wait{stack + 16, stack + 20, stack + 24, stack + 28};
+	for (u32 p : {wait.a, wait.b, wait.c, wait.d})
+		addrspace::write32(p, 1);
+	EXPECT_TRUE(sh4::poll::wait2Spins(wait));
+	addrspace::write32(wait.c, 4);
+	EXPECT_FALSE(sh4::poll::wait2Spins(wait));
+}
