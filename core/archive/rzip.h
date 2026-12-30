@@ -30,7 +30,8 @@ public:
 
 	bool Open(const std::string& path, bool write);
 	bool Open(hostfs::File *file, bool write);
-	void Close();
+	void Close() { CloseChecked(); }
+	bool CloseChecked();
 	size_t Size() const { return size; }
 	size_t Read(void *data, size_t length);
 	size_t Write(const void *data, size_t length);
