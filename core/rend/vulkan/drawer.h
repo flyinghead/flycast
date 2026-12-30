@@ -293,6 +293,7 @@ private:
 		vk::DeviceSize lightsOffset = 0;
 	} offsets;
 	DescriptorSets descriptorSets;
+	vk::Pipeline lastPipeline{};
 	vk::Buffer curMainBuffer;
 	std::unique_ptr<PipelineManager> pipelineManager;
 	bool perStripSorting = false;
@@ -427,4 +428,3 @@ public:
 private:
 	vk::Image renderImage;
 };
-

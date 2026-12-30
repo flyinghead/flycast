@@ -38,6 +38,8 @@ void OITDescriptorSets::updateUniforms(vk::Buffer buffer, u32 vertexUniformOffse
 {
 	perFrameDescSet = perFrameAlloc.alloc();
 	perPolyDescSets.clear();
+	textureSets.clear();
+	beginDrawList();
 
 	std::vector<vk::DescriptorBufferInfo> bufferInfos;
 	bufferInfos.emplace_back(buffer, vertexUniformOffset, sizeof(VertexShaderUniforms));
@@ -106,30 +108,34 @@ void OITDescriptorSets::bindPerPolyDescriptorSets(vk::CommandBuffer cmdBuffer, c
 	auto it = perPolyDescSets.find(&poly);
 	if (it == perPolyDescSets.end())
 	{
+		const bool share = reuseDrawState() && !poly.isNaomi2();
+		PolyTextureKey key{};
+		const auto imageInfo0 = poly.texture != nullptr
+				? vk::DescriptorImageInfo{ samplerManager->GetSampler(poly, punchThrough, false),
+						((Texture *)poly.texture)->GetReadOnlyImageView(), vk::ImageLayout::eShaderReadOnlyOptimal }
+				: getEmptyImageInfo();
+		key.s0 = (uint64_t)(VkSampler)imageInfo0.sampler;
+		key.v0 = (uint64_t)(VkImageView)imageInfo0.imageView;
+		const auto imageInfo1 = poly.texture1 != nullptr
+				? vk::DescriptorImageInfo{ samplerManager->GetSampler(poly, punchThrough, true),
+						((Texture *)poly.texture1)->GetReadOnlyImageView(), vk::ImageLayout::eShaderReadOnlyOptimal }
+				: getEmptyImageInfo();
+		key.s1 = (uint64_t)(VkSampler)imageInfo1.sampler;
+		key.v1 = (uint64_t)(VkImageView)imageInfo1.imageView;
+		if (share)
+		{
+			auto found = textureSets.find(key);
+			if (found != textureSets.end())
+			{
+				perPolyDescSets[&poly] = found->second;
+				bindPolygon(cmdBuffer, pipelineLayout, found->second);
+				return;
+			}
+		}
 		perPolyDescSet = perPolyAlloc.alloc();
 		std::vector<vk::WriteDescriptorSet> writeDescriptorSets;
-
-		vk::DescriptorImageInfo imageInfo0;
-		if (poly.texture != nullptr)
-		{
-			imageInfo0 = vk::DescriptorImageInfo{ samplerManager->GetSampler(poly, punchThrough, false), ((Texture *)poly.texture)->GetReadOnlyImageView(),
-					vk::ImageLayout::eShaderReadOnlyOptimal };
-			writeDescriptorSets.emplace_back(perPolyDescSet, 0, 0, vk::DescriptorType::eCombinedImageSampler, imageInfo0);
-		}
-		else {
-			writeDescriptorSets.emplace_back(perPolyDescSet, 0, 0, vk::DescriptorType::eCombinedImageSampler, getEmptyImageInfo());
-		}
-
-		vk::DescriptorImageInfo imageInfo1;
-		if (poly.texture1 != nullptr)
-		{
-			imageInfo1 = vk::DescriptorImageInfo{ samplerManager->GetSampler(poly, punchThrough, true), ((Texture *)poly.texture1)->GetReadOnlyImageView(),
-				vk::ImageLayout::eShaderReadOnlyOptimal };
-			writeDescriptorSets.emplace_back(perPolyDescSet, 1, 0, vk::DescriptorType::eCombinedImageSampler, imageInfo1);
-		}
-		else {
-			writeDescriptorSets.emplace_back(perPolyDescSet, 1, 0, vk::DescriptorType::eCombinedImageSampler, getEmptyImageInfo());
-		}
+		writeDescriptorSets.emplace_back(perPolyDescSet, 0, 0, vk::DescriptorType::eCombinedImageSampler, imageInfo0);
+		writeDescriptorSets.emplace_back(perPolyDescSet, 1, 0, vk::DescriptorType::eCombinedImageSampler, imageInfo1);
 
 		vk::DescriptorBufferInfo uniBufferInfo;
 		vk::DescriptorBufferInfo lightBufferInfo;
@@ -151,11 +157,13 @@ void OITDescriptorSets::bindPerPolyDescriptorSets(vk::CommandBuffer cmdBuffer, c
 
 		getContext()->GetDevice().updateDescriptorSets(writeDescriptorSets, nullptr);
 		perPolyDescSets[&poly] = perPolyDescSet;
+		if (share)
+			textureSets.emplace(key, perPolyDescSet);
 	}
 	else {
 		perPolyDescSet = it->second;
 	}
-	cmdBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, pipelineLayout, 1, perPolyDescSet, nullptr);
+	bindPolygon(cmdBuffer, pipelineLayout, perPolyDescSet);
 }
 
 void OITDescriptorSets::bindPerPolyDescriptorSets(vk::CommandBuffer cmdBuffer, const ModifierVolumeParam& mvParam, int polyNumber,
@@ -164,6 +172,7 @@ void OITDescriptorSets::bindPerPolyDescriptorSets(vk::CommandBuffer cmdBuffer, c
 	if (!mvParam.isNaomi2())
 		return;
 	vk::DescriptorSet perPolyDescSet;
+	beginDrawList();
 	auto it = perPolyDescSets.find(&mvParam);
 	if (it == perPolyDescSets.end())
 	{
@@ -193,6 +202,8 @@ void OITDescriptorSets::nextFrame()
 	colorInputDescSets[0] = vk::DescriptorSet{};
 	colorInputDescSets[1] = vk::DescriptorSet{};
 	perPolyDescSets.clear();
+	textureSets.clear();
+	beginDrawList();
 	perFrameAlloc.nextFrame();
 	perPolyAlloc.nextFrame();
 	colorInputAlloc.nextFrame();

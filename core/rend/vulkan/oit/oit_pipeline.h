@@ -97,6 +97,8 @@ public:
 	void bindPerPolyDescriptorSets(vk::CommandBuffer cmdBuffer, const ModifierVolumeParam& mvParam, int polyNumber,
 			vk::Buffer buffer, vk::DeviceSize uniformOffset);
 
+	void beginDrawList() { lastSet = vk::DescriptorSet{}; }
+
 	void bindPerFrameDescriptorSets(vk::CommandBuffer cmdBuffer) {
 		cmdBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, pipelineLayout, 0, perFrameDescSet, nullptr);
 	}

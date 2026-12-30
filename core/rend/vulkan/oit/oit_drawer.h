@@ -127,6 +127,11 @@ private:
 	OITBuffers *oitBuffers = nullptr;
 	bool needAttachmentTransition = false;
 	OITDescriptorSets descriptorSets;
+	vk::Pipeline lastPipeline{};
+	OITDescriptorSets::PushConstants lastPush{};
+	int lastPoly = 0;
+	bool havePush = false;
+	bool havePoly = false;
 	vk::Buffer curMainBuffer;
 	bool dithering = false;
 	vk::ImageUsageFlags currentBufferUsage {};
