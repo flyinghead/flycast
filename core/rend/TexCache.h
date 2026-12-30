@@ -158,6 +158,7 @@ public:
 	void ComputeHash();
 	bool Update();
 	virtual void UploadToGPU(int width, int height, const u8 *temp_tex_buffer, bool mipmapped, bool mipmapsIncluded = false) = 0;
+	virtual bool uploadPlanarYuv(const u8 *, u32) { return false; }
 	virtual bool uploadCustomTexture(const PreparedCustomTexture& texture, bool mipmapped);
 	virtual bool useGpuPreloadedTexture(const GpuPreloadedTexture::Ptr& texture) { return false; }
 	virtual bool Force32BitTexture(TextureType type) const { return false; }

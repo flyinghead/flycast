@@ -51,6 +51,12 @@ class PixelBuffer
 	}
 
 public:
+	PixelBuffer() = default;
+
+	// Non-owning view for planar conversion. Only allocate() sets p_buffer_start.
+	PixelBuffer(Pixel *dst, u32 pitch)
+		: p_current_mipmap(dst), p_current_line(dst), p_current_pixel(dst), pixels_per_line(pitch) {}
+
 	~PixelBuffer() {
 		deinit();
 	}

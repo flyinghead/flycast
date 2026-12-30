@@ -71,6 +71,7 @@ protected:
 	std::unique_ptr<Texture> fogTexture;
 	std::unique_ptr<Texture> paletteTexture;
 	CommandPool texCommandPool;
+	YuvUploadCache yuvUploads;
 	std::vector<std::unique_ptr<Texture>> framebufferTextures;
 	int framebufferTexIndex = 0;
 	TextureCache textureCache;
