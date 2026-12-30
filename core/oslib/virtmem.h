@@ -16,6 +16,13 @@
 namespace virtmem
 {
 
+#if defined(__aarch64__) && (defined(__ANDROID__) || defined(__linux__))
+u8 *guestWindow();
+void *primaryAddress(void *addr);
+#endif
+#if !defined(__aarch64__) || (!defined(__ANDROID__) && !defined(__linux__))
+inline u8 *guestWindow() { return nullptr; }
+#endif
 struct Mapping {
 	u64 start_address, end_address;
 	u64 memoffset, memsize;

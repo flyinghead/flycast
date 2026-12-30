@@ -5,6 +5,7 @@
 #include "types.h"
 
 #ifndef __SWITCH__
+#include <cstdlib>
 #include <sys/mman.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -55,8 +56,91 @@ static int ashmem_create_region(const char *name, size_t size)
 namespace virtmem
 {
 
+#if defined(__aarch64__) && (defined(__ANDROID__) || defined(__linux__))
+// The backing file is the existing Dreamcast memory allocation.
+// No commitment for holes. Map just the commonly addressed areas of P0/P1/P2.
+namespace guestMirror {
+constexpr size_t bytes = size_t(1) << 32;
+constexpr u32 aliases[] = {0, 0x80000000u, 0xa0000000u};
+static u8 *base;
+static bool mapped;
+
+static void release()
+{
+    if (base != nullptr) {
+        munmap(base,bytes);
+        base = nullptr;
+    }
+    mapped = false;
+}
+static void create(const Mapping *maps, unsigned count, int fd)
+{
+    release();
+    const char *v = std::getenv("FLYCAST_ARM64_WINDOW");
+    if (fd < 0 || !v || v[0] != '1' || v[1] != 0 || !settings.platform.isConsole()) return;
+    // Do not change the MMU or arcade memory layouts.
+    bool dc=false;
+    for (unsigned i=0;i<count;i++)
+        if (maps[i].start_address==0x0c000000 && maps[i].memsize==0x01000000) dc=true;
+    if (!dc) return;
+    void *p=mmap(nullptr,bytes,PROT_NONE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE,-1,0);
+    if (p==MAP_FAILED) return;
+    base=static_cast<u8*>(p);
+    for (unsigned i=0;i<count;i++) {
+        const auto& m=maps[i];
+        if (!m.memsize || (m.start_address!=0x00800000 && m.start_address!=0x04000000 && m.start_address!=0x0c000000)) continue;
+        for (u32 a : aliases) {
+            for (u64 off=m.start_address;off<m.end_address;off+=m.memsize) {
+                auto *dest=base+a+off;
+                if (m.memsize>m.end_address-off ||
+                    mmap(dest,m.memsize,PROT_READ|(m.allow_writes?PROT_WRITE:0),
+                         MAP_SHARED|MAP_FIXED,fd,m.memoffset)!=dest) {
+                    release();
+                    return;
+                }
+            }
+        }
+    }
+    mapped=true;
+}
+// A write must go through the same code and texture guards in every view.
+static void protect(void *start,size_t len,int prot)
+{
+    if (!mapped || !len) return;
+    auto offset=reinterpret_cast<uintptr_t>(start)-reinterpret_cast<uintptr_t>(addrspace::ram_base);
+    size_t period=0,limit=0;
+    if (offset>=0x0c000000 && offset<0x0d000000) {
+        period=0x1000000;limit=0x10000000;
+    } else if (offset>=0x04000000 && offset<0x05000000) {
+        // Both VRAM views are individually protected by protectVram.
+        period=0x1000000;limit=0x05000000;
+    } else return;
+    const auto adjust=offset & PAGE_MASK;
+    for (u32 a : aliases)
+        for (size_t i=offset-adjust;i<limit;i+=period)
+            if (mprotect(base+a+i,len+adjust,prot)!=0) die("Guest mirror mprotect failed");
+}
+}
+u8 *guestWindow() { return guestMirror::base; }
+void *primaryAddress(void *addr)
+{
+    if (!guestMirror::mapped) return addr;
+    auto n=reinterpret_cast<uintptr_t>(addr)-reinterpret_cast<uintptr_t>(guestMirror::base);
+    if (n>=guestMirror::bytes) return addr;
+    auto area=n & 0xe0000000u;
+    if (area!=0 && area!=0x80000000u && area!=0xa0000000u) return addr;
+    auto offset=n & 0x1fffffffu;
+    if (offset>=0x0c000000 && offset<0x10000000) return addrspace::ram_base+0x0c000000+(offset&0xffffff);
+    if (offset>=0x04000000 && offset<0x05000000) return addrspace::ram_base+offset;
+    return addr;
+}
+
+#endif
 bool region_lock(void *start, size_t len)
 {
+#if defined(__aarch64__) && (defined(__ANDROID__) || defined(__linux__))
+	guestMirror::protect(start,len,PROT_READ);
+#endif
 	size_t inpage = (uintptr_t)start & PAGE_MASK;
 	if (mprotect((u8*)start - inpage, len + inpage, PROT_READ)) {
 		ERROR_LOG(VMEM, "region_lock(%p, %zx): mprotect failed. errno %d", start, len, errno);
@@ -67,6 +151,9 @@ bool region_lock(void *start, size_t len)
 
 bool region_unlock(void *start, size_t len)
 {
+#if defined(__aarch64__) && (defined(__ANDROID__) || defined(__linux__))
+	guestMirror::protect(start,len,PROT_READ|PROT_WRITE);
+#endif
 	size_t inpage = (uintptr_t)start & PAGE_MASK;
 	if (mprotect((u8*)start - inpage, len + inpage, PROT_READ | PROT_WRITE)) {
 		// Add some way to see why it failed? gdb> info proc mappings
@@ -198,6 +285,9 @@ bool init(void **vmem_base_addr, void **sh4rcb_addr, size_t ramSize)
 // Just tries to wipe as much as possible in the relevant area.
 void destroy()
 {
+#if defined(__aarch64__) && (defined(__ANDROID__) || defined(__linux__))
+	guestMirror::release();
+#endif
 	if (reserved_base != nullptr)
 	{
 		mem_region_release(reserved_base, reserved_size);
@@ -230,6 +320,9 @@ void ondemand_page(void *address, unsigned size_bytes) {
 
 // Creates mappings to the underlying file including mirroring sections
 void create_mappings(const Mapping *vmem_maps, unsigned nummaps) {
+#if defined(__aarch64__) && (defined(__ANDROID__) || defined(__linux__))
+	guestMirror::create(vmem_maps,nummaps,vmem_fd);
+#endif
 	for (unsigned i = 0; i < nummaps; i++) {
 		// Ignore unmapped stuff, it is already reserved as PROT_NONE
 		if (!vmem_maps[i].memsize)

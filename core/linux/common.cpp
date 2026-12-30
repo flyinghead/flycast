@@ -20,6 +20,7 @@
 
 #include "hw/sh4/dyna/ngen.h"
 #include "rend/TexCache.h"
+#include "oslib/virtmem.h"
 #include "hw/mem/addrspace.h"
 #include "hw/mem/mem_watch.h"
 #include "emulator.h"
@@ -42,14 +43,18 @@ static struct sigaction next_bus_handler;
 
 void fault_handler(int sn, siginfo_t * si, void *segfault_ctx)
 {
+	void *primary = si->si_addr;
+#if defined(__aarch64__) && (defined(__ANDROID__) || defined(__linux__))
+	primary = virtmem::primaryAddress(primary);
+#endif
 	// Ram watcher for net rollback
-	if (memwatch::writeAccess(si->si_addr))
+	if (memwatch::writeAccess(primary))
 		return;
 	// code protection in RAM
-	if (bm_RamWriteAccess(si->si_addr))
+	if (bm_RamWriteAccess(primary))
 		return;
 	// texture protection in VRAM
-	if (VramLockedWrite((u8*)si->si_addr))
+	if (VramLockedWrite((u8*)primary))
 		return;
 #if FEAT_SHREC == DYNAREC_JIT
 	// FPCB jump table protection
