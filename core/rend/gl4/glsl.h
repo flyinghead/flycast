@@ -38,11 +38,13 @@ struct Pixel { \n\
 #define DST_ALPHA			6 \n\
 #define INVERSE_DST_ALPHA	7 \n\
  \n\
+#if !defined(FAST_DEPTH) || FAST_DEPTH != 1 \n\
 void setFragDepth(float z) \n\
 { \n\
 	float w = 100000.0 * z; \n\
 	gl_FragDepth = log2(1.0 + max(w, -0.999999)) / 34.0; \n\
 } \n\
+#endif \n\
 \n\
 struct PolyParam { \n\
 	int tsp_isp_pcw; \n\

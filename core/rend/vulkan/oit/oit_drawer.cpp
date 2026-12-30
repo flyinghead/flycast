@@ -646,7 +646,8 @@ vk::CommandBuffer OITTextureDrawer::NewFrame()
 	framebuffer = device.createFramebufferUnique(vk::FramebufferCreateInfo(vk::FramebufferCreateFlags(),
 			rttPipelineManager->GetRenderPass(true, true), imageViews, width, height, 1));
 
-	commandBuffer.setViewport(0, vk::Viewport(0.0f, 0.0f, (float)width, (float)height, 1.0f, 0.0f));
+	commandBuffer.setViewport(0, vk::Viewport(0.0f, 0.0f, (float)width, (float)height,
+			fastDepth ? 0.f : 1.f, fastDepth ? 1.f : 0.f));
 	Rect scissor = matrices.getBaseScissor();
 	baseScissor = vk::Rect2D(vk::Offset2D(scissor.origin.x, scissor.origin.y), vk::Extent2D(scissor.size.x, scissor.size.y));
 	commandBuffer.setScissor(0, baseScissor);
@@ -720,7 +721,8 @@ vk::CommandBuffer OITScreenDrawer::NewFrame()
 	SetBaseScissor(viewport.extent);
 
 	currentCommandBuffer.setScissor(0, baseScissor);
-	currentCommandBuffer.setViewport(0, vk::Viewport((float)viewport.offset.x, (float)viewport.offset.y, (float)viewport.extent.width, (float)viewport.extent.height, 1.0f, 0.0f));
+	currentCommandBuffer.setViewport(0, vk::Viewport((float)viewport.offset.x, (float)viewport.offset.y, (float)viewport.extent.width, (float)viewport.extent.height,
+			fastDepth ? 0.f : 1.f, fastDepth ? 1.f : 0.f));
 
 	return currentCommandBuffer;
 }

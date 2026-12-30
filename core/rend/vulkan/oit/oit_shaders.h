@@ -135,6 +135,9 @@ public:
 		return *clearShader;
 	}
 
+	// Select the encoding before creating any pipelines for a new session.
+	void setFastDepth(bool enabled) { fastDepth = enabled; }
+	bool usesFastDepth() const { return fastDepth; }
 	void term();
 
 private:
@@ -167,6 +170,7 @@ private:
 
 	vk::UniqueShaderModule finalVertexShader;
 	vk::UniqueShaderModule clearShader;
+	bool fastDepth = false;
 	int maxLayers = 0;
 };
 
