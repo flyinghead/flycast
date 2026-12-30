@@ -24,6 +24,17 @@
 
 #include <algorithm>
 #include <memory>
+#include <cstdlib>
+#include <cmath>
+
+static bool optimizeAlpha()
+{
+	static const bool enabled = [] {
+		const char *v = std::getenv("FLYCAST_OIT_ALPHA");
+		return v && v[0] == '1' && v[1] == 0;
+	}();
+	return enabled;
+}
 
 void OITDrawer::DrawPoly(const vk::CommandBuffer& cmdBuffer, u32 listType, bool autosort, Pass pass,
 		const PolyParam& poly, u32 first, u32 count)
@@ -83,6 +94,8 @@ void OITDrawer::DrawPoly(const vk::CommandBuffer& cmdBuffer, u32 listType, bool 
 		pushConstants.ignore_tex_alpha0 = poly.tsp.IgnoreTexA;
 		pushConstants.ignore_tex_alpha1 = poly.tsp1.IgnoreTexA;
 	}
+	if (pass == Pass::OIT && &poly == reservedQuad)
+		pushConstants.blend_mode0.z = 1;
 	cmdBuffer.pushConstants<OITDescriptorSets::PushConstants>(pipelineManager->GetPipelineLayout(), vk::ShaderStageFlagBits::eFragment, 0, pushConstants);
 	if (!poly.isNaomi2())
 	{
@@ -244,13 +257,21 @@ void OITDrawer::UploadMainBuffer(const OITDescriptorSets::VertexShaderUniforms& 
 		trPolyParams.push_back(0);	// makes the validation layers happy
 	else
 	{
+		bool plainAlpha = optimizeAlpha() && !rendContext->isRTT && !settings.platform.isNaomi2();
 		const PolyParam *pp_end = &rendContext->global_param_tr.back() + 1;
 		const PolyParam *pp = &rendContext->global_param_tr[0];
 		for (int i = 0; pp != pp_end; i += 2, pp++)
 		{
 			trPolyParams[i] = (pp->tsp.full & 0xffff00c0) | ((pp->isp.full >> 16) & 0xe400) | ((pp->pcw.full >> 7) & 1);
 			trPolyParams[i + 1] = pp->tsp1.full;
+			if (pp->count > 2 && ((pp->tsp.full >> 24) != 0x94u || pp->tsp1.full != 0xffffffffu
+					|| pp->tcw1.full != 0xffffffffu || pp->isNaomi2()))
+				plainAlpha = false;
 		}
+		// Unused bit in the host copy. Only a single accumulation buffer
+		// with SRC_ALPHA / INV_SRC_ALPHA can discard occluded layers.
+		if (plainAlpha)
+			trPolyParams[0] |= 2u;
 	}
 	offsets.polyParamsSize = trPolyParams.size() * 4;
 	offsets.polyParamsOffset = packer.addStorage(trPolyParams.data(), offsets.polyParamsSize);
@@ -311,6 +332,77 @@ bool OITDrawer::Draw(const Texture *fogTexture, const Texture *paletteTexture)
 	fragUniforms.pixelBufferSize = oitBuffers->getPixelBufferSize() / 16;
 	fragUniforms.pixelBufferAddress = pixelBufferAddress;
 	fragUniforms.viewportWidth = maxWidth;
+	// Called once per frame. A single rectangle owns the first 640*480 slots.
+	// Other fragments use the same counter as before, reset just beyond that range.
+	reservedQuad = nullptr;
+	if (optimizeAlpha() && !rendContext->isRTT && !settings.platform.isNaomi2()
+	    && !config::ScaleVertexPos && rendContext->render_passes.size()==1
+	    && rendContext->render_passes[0].autosort && viewport.offset.x==0 && viewport.offset.y==0
+	    && viewport.extent.width==640 && viewport.extent.height==480 && maxWidth==640)
+	{
+	    const auto pickSlot = [&]() -> const PolyParam* {
+	        const auto &polys=rendContext->global_param_tr;
+	        const auto &idx=rendContext->idx;
+	        const auto &verts=rendContext->verts;
+	        const unsigned end=rendContext->render_passes[0].tr_count;
+	        if (end>polys.size()) return nullptr;
+	        glm::mat4 nativeMatrix(1.f);
+	        nativeMatrix[0][0]=1.f/320.f; nativeMatrix[1][1]=1.f/240.f;
+	        nativeMatrix[3][0]=-1.f; nativeMatrix[3][1]=-1.f;
+	        if (vtxUniforms.ndcMat!=nativeMatrix) return nullptr;
+
+	        const PolyParam *found=nullptr;
+	        for (unsigned i=end;i>0;--i) {
+	            const auto &p=polys[i-1];
+	            if (p.count!=4 || p.pcw.Texture || p.pcw.Shadow || p.pcw.Volume
+	                || p.tsp1.full!=0xffffffffu || p.tcw1.full!=0xffffffffu
+	                || (p.tsp.full>>24)!=0x94u || p.isNaomi2()) continue;
+	            if (size_t(p.first)+4>idx.size()) return nullptr;
+	            bool rectangle=true;
+	            for (unsigned j=0;j<4;++j) {
+	                unsigned k=idx[p.first+j];
+	                if (k>=verts.size()) { rectangle=false;break; }
+	                const auto &v=verts[k];
+	                if (v.x!=float(j%2)*640.f || v.y!=float(j/2)*480.f || v.z!=1.f) {
+	                    rectangle=false;break;
+	                }
+	            }
+	            if (rectangle) {found=&p;break;}
+	        }
+	        if (!found) return nullptr;
+
+	        // Only a single-sample, axis-aligned native viewport. Bound every triangle,
+	        // ignoring rejection by culling, scissor and depth. Pad for raster precision.
+	        uint64_t limit=640u*480u;
+	        if (limit>fragUniforms.pixelBufferSize) return nullptr;
+	        for (unsigned i=0;i<end;++i) {
+	            const auto &p=polys[i];
+	            if (&p==found || p.count<3) continue;
+	            if (p.isNaomi2() || size_t(p.first)+p.count>idx.size()) return nullptr;
+	            float xs[3]={},ys[3]={};
+	            unsigned run=0;
+	            for (unsigned j=0;j<p.count;++j) {
+	                unsigned k=idx[p.first+j];
+	                if (k==0xffffffffu) {run=0;continue;}
+	                if (k>=verts.size()) return nullptr;
+	                const auto &v=verts[k];
+	                if (!(v.x>=-16384.f && v.x<=16384.f && v.y>=-16384.f && v.y<=16384.f
+	                    && v.z>=0.f && v.z<=1e20f)) return nullptr;
+	                xs[run%3]=v.x; ys[run%3]=v.y;
+	                if (++run<3) continue;
+	                auto span=[](const float *a,int size){
+	                    float lo=std::min(a[0],std::min(a[1],a[2])),hi=std::max(a[0],std::max(a[1],a[2]));
+	                    return std::max(0,std::min(size,int(std::ceil(hi))+2)-std::max(0,int(std::floor(lo))-2));
+	                };
+	                limit+=span(xs,640)*span(ys,480);
+	                if (limit>fragUniforms.pixelBufferSize) return nullptr;
+	            }
+	        }
+	        return found;
+	    };
+	    reservedQuad=pickSlot();
+	}
+
 	dithering = config::EmulateFramebuffer && rendContext->fb_W_CTRL.fb_dither && rendContext->fb_W_CTRL.fb_packmode <= 3;
 	if (dithering)
 	{
@@ -392,7 +484,7 @@ bool OITDrawer::Draw(const Texture *fogTexture, const Texture *paletteTexture)
 				!!pixelBufferAddress);
 
         // Reset the pixel counter
-    	oitBuffers->ResetPixelCounter(cmdBuffer);
+		oitBuffers->ResetPixelCounter(cmdBuffer, reservedQuad ? 640u * 480u : 0u);
 
     	const bool initialPass = render_pass == 0;
     	const bool finalPass = render_pass == (int)rendContext->render_passes.size() - 1;
