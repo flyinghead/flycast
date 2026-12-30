@@ -28,13 +28,25 @@
 #include <deque>
 #include <map>
 #include <vector>
+#include <type_traits>
 
 #define ssa_printf(...) DEBUG_LOG(DYNAREC, __VA_ARGS__)
 
-template<typename nreg_t, typename nregf_t, bool AllocVec2 = false>
+template<typename nreg_t, typename nregf_t, bool AllocVec2 = false, typename FixedMap = void>
 class RegAlloc
 {
 public:
+	// An emitter can reserve registers for values that live across blocks.
+	// Such registers are synchronized by its runtime-call boundary.
+	bool fixedMapping = false;
+	int fixedRegister(Sh4RegType reg) const
+	{
+		if constexpr (!std::is_void_v<FixedMap>)
+			if (fixedMapping)
+				return FixedMap::get(reg);
+		return -1;
+	}
+
 	RegAlloc() = default;
 	virtual ~RegAlloc() = default;
 
@@ -277,6 +289,8 @@ private:
 
 	nreg_t mapg(Sh4RegType reg)
 	{
+		if (int fixed = fixedRegister(reg); fixed >= 0)
+			return (nreg_t)fixed;
 		verify(reg_alloced.count(reg));
 		return (nreg_t)reg_alloced[reg].host_reg;
 	}
@@ -296,6 +310,8 @@ private:
 
 	bool IsAllocg(Sh4RegType reg)
 	{
+		if (fixedRegister(reg) >= 0)
+			return true;
 		if (IsFloat(reg))
 			return false;
 		return reg_alloced.find(reg) != reg_alloced.end();
@@ -367,6 +383,8 @@ private:
 		for (u32 i = 0; i < param.count(); i++)
 		{
 			Sh4RegType sh4reg = (Sh4RegType)(param._reg + i);
+			if (fixedRegister(sh4reg) >= 0)
+				continue;
 			auto it = reg_alloced.find(sh4reg);
 			if (it == reg_alloced.end())
 			{
@@ -445,6 +463,8 @@ private:
 		for (u32 i = 0; i < param.count(); i++)
 		{
 			Sh4RegType sh4reg = (Sh4RegType)(param._reg + i);
+			if (fixedRegister(sh4reg) >= 0)
+				continue;
 			auto it = reg_alloced.find(sh4reg);
 			if (it == reg_alloced.end())
 			{

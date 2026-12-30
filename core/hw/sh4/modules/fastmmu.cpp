@@ -21,6 +21,8 @@
 #include "hw/sh4/sh4_core.h"
 #include "types.h"
 #include "stdclass.h"
+#include "wince_cache.h"
+#include <algorithm>
 #include "hw/sh4/sh4_mem.h"
 
 //#define TRACE_WINCE_SYSCALLS
@@ -31,9 +33,17 @@ extern TLB_Entry UTLB[64];
 namespace mmu
 {
 
-static TLB_Entry const *lru_entry;
-static u32 lru_mask;
-static u32 lru_address;
+namespace wince
+{
+Mapping current;
+Mapping instructions[256];
+u32 generation;
+static Mapping lastQueue;
+}
+
+static auto& lru_entry = wince::current.entry;
+static auto& lru_mask = wince::current.mask;
+static auto& lru_address = wince::current.base;
 
 struct TLB_LinkedEntry {
 	TLB_Entry entry;
@@ -41,8 +51,20 @@ struct TLB_LinkedEntry {
 };
 #define NBUCKETS 4096
 static TLB_LinkedEntry full_table[65536];
-static u32 full_table_size;
+// Each append can shadow a previous mapping. A flush also clears all
+// cached generations so a reused size cannot revive an old entry.
+static auto& full_table_size = wince::generation;
 static TLB_LinkedEntry *entry_buckets[NBUCKETS];
+
+// Only cache pointers to the append-only table, never to mutable UTLB slots.
+// An append can shadow an earlier entry (including a shared mapping).
+struct PageHit
+{
+	u32 tag;
+	u32 tableSize;
+	const TLB_Entry *entry;
+};
+static PageHit pageHits[256];
 
 static u16 bucket_index(u32 address, int size, u32 asid)
 {
@@ -67,6 +89,10 @@ static void cache_entry(const TLB_Entry &entry)
 static void flush_cache()
 {
 	full_table_size = 0;
+	wince::current = {};
+	wince::lastQueue = {};
+	std::fill_n(wince::instructions, std::size(wince::instructions), wince::Mapping{});
+	std::fill_n(pageHits, std::size(pageHits), PageHit{});
 	memset(entry_buckets, 0, sizeof(entry_buckets));
 }
 
@@ -97,15 +123,21 @@ bool find_entry_by_page_size(u32 address, const TLB_Entry **ret_entry)
 
 static bool find_entry(u32 address, const TLB_Entry **ret_entry)
 {
-	// 4k
-	if (find_entry_by_page_size<1>(address, ret_entry))
+	// A 4 KiB tag is also sufficient for hits within larger mappings.
+	const u32 tag = (address & ~0xfffu) | CCN_PTEH.ASID;
+	PageHit& hit = pageHits[((address >> 12) ^ (address >> 20)) & 255];
+	if (hit.tag == tag && hit.tableSize == full_table_size && hit.entry != nullptr)
+	{
+		*ret_entry = hit.entry;
 		return true;
-	// 64k
-	if (find_entry_by_page_size<2>(address, ret_entry))
+	}
+	if (find_entry_by_page_size<1>(address, ret_entry)
+			|| find_entry_by_page_size<2>(address, ret_entry)
+			|| find_entry_by_page_size<3>(address, ret_entry))
+	{
+		hit = { tag, full_table_size, *ret_entry };
 		return true;
-	// 1m
-	if (find_entry_by_page_size<3>(address, ret_entry))
-		return true;
+	}
 	return false;
 }
 
@@ -119,6 +151,7 @@ void WinCEMMU::UTLBSync(u32 entry)
 	tlb_entry.Address.VPN &= mmu_mask[sz] >> 10;
 	tlb_entry.Data.PPN &= mmu_mask[sz] >> 10;
 
+	wince::current.tag = ~0u;
 	lru_entry = &tlb_entry;
 	lru_mask = mmu_mask[sz];
 	lru_address = tlb_entry.Address.VPN << 10;
@@ -163,6 +196,14 @@ MmuError WinCEMMU::fullLookup(u32 va, const TLB_Entry** tlb_entry_ret, u32& rv)
 		lru_entry = *tlb_entry_ret;
 		lru_mask = mask;
 		lru_address = ((*tlb_entry_ret)->Address.VPN << 10);
+		auto& page = wince::current;
+		page.tag = ~0u;
+		if (mask == 0xfffff000u && lru_address == (va & mask)
+				&& !(lru_entry->Data.PPN & 3) && !(va & 0x80000000u))
+		{
+			page.delta = (lru_entry->Data.PPN << 10) - lru_address;
+			page.tag = lru_address | CCN_PTEH.ASID;
+		}
 
 		return MmuError::NONE;
 	}
@@ -178,6 +219,7 @@ MmuError WinCEMMU::fullLookup(u32 va, const TLB_Entry** tlb_entry_ret, u32& rv)
 			CCN_PTEA.reg_data = entry.Assistance.reg_data;
 			CCN_PTEH.reg_data = entry.Address.reg_data;
 
+			wince::current.tag = ~0u;
 			lru_entry = *tlb_entry_ret = &entry;
 
 			u32 sz = entry.Data.SZ1 * 2 + entry.Data.SZ0;
@@ -202,12 +244,36 @@ MmuError WinCEMMU::fullLookup(u32 va, const TLB_Entry** tlb_entry_ret, u32& rv)
 template<u32 translation_type>
 MmuError WinCEMMU::fullSQ(u32 va, u32& rv)
 {
+	// The mutable LRU always wins. Cache one SQ translation across
+	// intervening instruction lookups, including subpages of large pages.
+	auto& queued = wince::lastQueue;
+	const u32 tag = (va & ~4095u) | CCN_PTEH.ASID;
+	const bool candidate = (va >> 26) == 0x38 && !(lru_entry && lru_address == (va & lru_mask));
+	if (candidate && queued.tag == tag && queued.generation == full_table_size)
+	{
+		wince::current = queued;
+		wince::current.tag = ~0u;
+		rv = ((lru_entry->Data.PPN << 10) | (va & ~lru_mask)) & ~31u;
+		return MmuError::NONE;
+	}
+	const u32 before = full_table_size;
 	MmuError lookup = fullLookup(va, nullptr, rv);
 
 	if (lookup != MmuError::NONE)
 		return lookup;
 
-	rv &= ~31;//lower 5 bits are forced to 0
+	// Only retain immutable table hits. The optional WinCE syscall shortcut
+	// can instead return a mutable slot, including when the table is full.
+	const auto ptr = reinterpret_cast<uintptr_t>(lru_entry);
+	if (candidate && before == full_table_size && lru_mask <= 0xfffff000u
+			&& ptr >= reinterpret_cast<uintptr_t>(full_table)
+			&& ptr < reinterpret_cast<uintptr_t>(full_table + full_table_size))
+	{
+		queued = wince::current;
+		queued.tag = tag;
+		queued.generation = full_table_size;
+	}
+	rv &= ~31u;
 
 	return MmuError::NONE;
 }
@@ -258,7 +324,10 @@ MmuError WinCEMMU::translateInstruction(u32 va, u32& rv)
 		return MmuError::NONE;
 	}
 
-	return fullLookup(va, nullptr, rv);
+	const MmuError result = fullLookup(va, nullptr, rv);
+	if (result == MmuError::NONE)
+		wince::rememberInstruction(va);
+	return result;
 }
 
 void WinCEMMU::flushTable()
