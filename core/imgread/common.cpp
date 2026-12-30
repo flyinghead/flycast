@@ -1,4 +1,5 @@
 #include "common.h"
+#include "disc_read_ahead.h"
 #include "hw/gdrom/gdromv3.h"
 #include "cfg/option.h"
 #include "stdclass.h"
@@ -14,6 +15,7 @@ Disc *cdio_parse(const char *file, std::vector<u8> *digest);
 
 static u32 NullDriveDiscType;
 Disc* disc;
+static std::unique_ptr<DiscReadAhead> readAhead;
 static int schedId = -1;
 
 constexpr Disc* (*drivers[])(const char* path, std::vector<u8> *digest)
@@ -123,6 +125,15 @@ static bool loadDisk(const std::string& path)
 
 	if (disc != NULL)
 	{
+		const char *v = std::getenv("FLYCAST_DISC_READAHEAD");
+		if (v && v[0] == '1' && v[1] == 0 && !config::GGPOEnable)
+		{
+			try {
+				readAhead = std::make_unique<DiscReadAhead>(*disc);
+			} catch (const std::exception&) {
+				WARN_LOG(GDROM, "Disc read-ahead unavailable");
+			}
+		}
 		if (config::GGPOEnable)
 			MD5Sum().add(digest)
 					.getDigest(settings.network.md5.game);
@@ -186,6 +197,7 @@ static bool doDiscSwap(const std::string& path)
 void termDrive()
 {
 	sh4_sched_request(schedId, -1);
+	readAhead.reset(); // join before closing tracks
 	delete disc;
 	disc = nullptr;
 }
@@ -287,6 +299,7 @@ DiscType GuessDiscType(bool m1, bool m2, bool da)
 
 bool Disc::readSector(u32 FAD, u8 *dst, SectorFormat *sector_type, u8 *subcode, SubcodeFormat *subcode_type)
 {
+	std::lock_guard<std::mutex> guard(sectorMutex);
 	for (size_t i = tracks.size(); i-- > 0; )
 	{
 		*subcode_type = SUBFMT_NONE;
@@ -314,7 +327,11 @@ u32 Disc::ReadSectors(u32 FAD, u32 count, u8* dst, u32 fmt, bool stopOnMiss, Loa
 		}
 		if (FAD >= LeadOut.StartFAD && stopOnMiss)
 			return i;
-		if (!readSector(FAD, temp, &secfmt, q_subchannel, &subfmt))
+		// Cache unconverted sectors, including the optional subchannel.
+		// Leave drive timing, conversion and FAD-derived headers on the caller.
+		const bool cached = this == disc && readAhead && !stopOnMiss && !progress
+				&& readAhead->get(FAD, temp, secfmt, q_subchannel, subfmt);
+		if (!cached && !readSector(FAD, temp, &secfmt, q_subchannel, &subfmt))
 		{
 			WARN_LOG(GDROM, "Sector Read miss FAD: %d", FAD);
 			memset(temp, 0, sizeof(temp));
@@ -349,6 +366,8 @@ u32 Disc::ReadSectors(u32 FAD, u32 count, u8* dst, u32 fmt, bool stopOnMiss, Loa
 		dst += fmt;
 		FAD++;
 	}
+	if (this == disc && readAhead && !stopOnMiss && !progress && count)
+		readAhead->request(FAD);
 	return count;
 }
 
