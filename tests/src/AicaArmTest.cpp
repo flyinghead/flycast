@@ -14,6 +14,7 @@
 
 #include <array>
 #include <random>
+#include <set>
 #include <vector>
 
 static const u32 N_FLAG = 1 << 31;
@@ -73,6 +74,47 @@ protected:
 	{
 		Deserializer deser(state.data(), state.size());
 		aica::deserialize(deser);
+	}
+
+	static void runSamples(int count)
+	{
+		while (count-- > 0)
+			timeStep();
+	}
+
+	// A new LFO speed waits for the end of the old period, up to 1020 samples.
+	// Leaves the voice silent, with a change in every sample from now on.
+	static void fastLfo(u32 voice)
+	{
+		writeAicaReg<u32>(voice + 0x1c, 31 << 10);
+		writeAicaReg<u32>(voice + 0xc, 0xffff);
+		writeAicaReg<u32>(voice + 0x10, 31);
+		writeAicaReg<u32>(voice + 0x14, 31);
+		writeAicaReg<u32>(voice, 0xc200);
+		runSamples(1030);
+		writeAicaReg<u32>(voice, 0x8000);
+		runSamples(600);
+	}
+
+	// A looping voice at full volume that only the effects processor hears
+	static void startVoice(int voice, u32 control, u32 pitch, u32 lfo, u32 input)
+	{
+		const u32 v = voice * 0x80;
+		writeAicaReg<u32>(v + 4, 0);
+		writeAicaReg<u32>(v + 8, 0);
+		writeAicaReg<u32>(v + 0xc, 0x1000);
+		writeAicaReg<u32>(v + 0x10, 31);
+		writeAicaReg<u32>(v + 0x14, 31);
+		writeAicaReg<u32>(v + 0x18, pitch);
+		writeAicaReg<u32>(v + 0x1c, lfo);
+		writeAicaReg<u32>(v + 0x20, 0xf0 | input);
+		writeAicaReg<u32>(v + 0x24, 0);
+		writeAicaReg<u32>(v + 0x28, 0x24);
+		writeAicaReg<u32>(v, 0xc200 | control);
+	}
+
+	static u8 noiseByte(int input) {
+		return dsp::state.MIXS[input] >> 12;
 	}
 
 #if FEAT_AREC != DYNAREC_NONE
@@ -1347,6 +1389,7 @@ TEST_F(AicaArmTest, ChannelPitchTest)
 		return readAicaReg<u16>(0x2814);
 	};
 	Arm7Enabled = false;
+	fastLfo(V);
 	writeAicaReg<u8>(0x280d, 5);
 	writeAicaReg<u16>(V + 4, 0);
 	writeAicaReg<u16>(V + 8, 0);
@@ -1354,7 +1397,7 @@ TEST_F(AicaArmTest, ChannelPitchTest)
 	writeAicaReg<u16>(V + 0x10, 31);
 	writeAicaReg<u16>(V + 0x14, 31);
 	writeAicaReg<u16>(V + 0x18, 0);
-	writeAicaReg<u16>(V + 0x1c, 0);
+	writeAicaReg<u16>(V + 0x1c, 31 << 10);
 	writeAicaReg<u16>(V, 0xc200);
 	ASSERT_EQ(0u, position(1));	// key on takes effect at the end of this sample
 	ASSERT_EQ(8u, position(8));
@@ -1393,6 +1436,7 @@ TEST_F(AicaArmTest, PitchLfoTest)
 		{ 2, 5, 785, { 14687, 29374, 43609, 57844 } },
 	};
 	Arm7Enabled = false;
+	fastLfo(V);
 	writeAicaReg<u8>(0x280d, 5);
 	for (const auto& c : cases)
 	{
@@ -1431,6 +1475,127 @@ TEST_F(AicaArmTest, PitchLfoTest)
 	}
 	std::sort(steps.begin(), steps.end());
 	ASSERT_LT(16, std::unique(steps.begin(), steps.end()) - steps.begin());
+}
+
+// The LFO of one game must not go on in the next.
+TEST_F(AicaArmTest, LfoInitTest)
+{
+	const auto play = [] {
+		constexpr u32 V = 5 * 0x80;
+		Arm7Enabled = false;
+		writeAicaReg<u8>(0x280d, 5);
+		writeAicaReg<u32>(V + 0xc, 0xfff0);
+		writeAicaReg<u32>(V + 0x10, 0x1f);
+		writeAicaReg<u32>(V + 0x1c, 8 << 10 | 7 << 5);	// a new pitch every 252 samples
+		writeAicaReg<u32>(V, 0xc200);
+		std::vector<u32> positions;
+		for (int i = 0; i < 3000; i++)
+		{
+			timeStep();
+			positions.push_back(readAicaReg<u32>(0x2814));
+		}
+		return positions;
+	};
+	const auto first = play();
+	emu.term();
+	emu.init(DC_PLATFORM_DREAMCAST);
+	ASSERT_EQ(first, play());
+}
+
+// The volume LFO at full depth takes away 0 to 254 steps of 3/32 dB. The rule
+// matched a Dreamcast in 108 recordings of 1100 samples.
+TEST_F(AicaArmTest, VolumeLfoTest)
+{
+	constexpr int VOICE = 5;
+	constexpr u32 V = VOICE * 0x80;
+	Arm7Enabled = false;
+	for (u32 i = 0; i < 0x2100; i += 4)
+		*(u32 *)&aica_ram[i] = 0x7fff7fff;
+	fastLfo(V);
+	startVoice(VOICE, 0, 0, 0x8000 | 31 << 10, 0);
+	runSamples(100);
+	// each step of the total level is 4 steps of the LFO
+	std::vector<s32> levels;
+	for (u32 tl = 0; tl < 64; tl++)
+	{
+		writeAicaReg<u32>(V + 0x28, tl << 8 | 0x24);
+		runSamples(1);
+		levels.push_back(dsp::state.MIXS[0]);
+	}
+	writeAicaReg<u32>(V + 0x28, 0x24);
+	for (u32 wave = 0; wave < 3; wave++)
+		for (u32 depth = 0; depth < 8; depth++)
+		{
+			const u32 lfo = 31 << 10 | wave << 3 | depth;
+			writeAicaReg<u32>(V + 0x1c, 0x8000 | lfo);
+			runSamples(1);
+			writeAicaReg<u32>(V + 0x1c, lfo);
+			for (int i = 0; i < 300; i++)
+			{
+				runSamples(1);
+				const u32 state = i & 0xff;
+				const u32 value = wave == 0 ? state : wave == 1 ? (state < 128 ? 0 : 255) : (state < 128 ? state : 255 - state) * 2;
+				const u32 attenuation = depth == 0 ? 0 : (value & 254) >> (7 - depth);
+				ASSERT_EQ(levels[attenuation / 4], dsp::state.MIXS[0]) << "wave " << wave << " depth " << depth << " sample " << i;
+			}
+		}
+
+	// a new speed waits for the end of the old period, here 1020 samples
+	writeAicaReg<u32>(V + 0x1c, 0x8000);
+	runSamples(2);
+	writeAicaReg<u32>(V + 0x1c, 31 << 10 | 1 << 3 | 7);
+	runSamples(1019 + 126);
+	ASSERT_EQ(levels[0], dsp::state.MIXS[0]);
+	runSamples(3);
+	ASSERT_EQ(levels[63], dsp::state.MIXS[0]);
+}
+
+// Noise and the random LFO shapes of all voices come from one shift register.
+// The rules matched a Dreamcast in every sample of 47 recordings.
+TEST_F(AicaArmTest, NoiseTest)
+{
+	Arm7Enabled = false;
+	for (u32 i = 0; i < 0x2100; i += 4)
+		*(u32 *)&aica_ram[i] = 0x7fff7fff;
+	startVoice(10, 0x400, 0, 0, 0);
+	startVoice(11, 0x400, 13 << 11, 0, 1);	// the pitch doesn't matter
+	startVoice(8, 0, 0, 3 << 3 | 7, 3);	// random volume, the LFO speed doesn't matter
+	runSamples(100);
+	std::vector<u8> state;
+	std::vector<u8> bytes;
+	for (int i = 0; i < 200; i++)
+	{
+		if (i == 100)
+			save(state);
+		runSamples(1);
+		const u8 n = noiseByte(0);
+		bytes.push_back(n);
+		// one step of the register from voice to voice
+		ASSERT_EQ(n >> 1, noiseByte(1) & 0x7f);
+		if (i >= 17)
+			ASSERT_EQ(bytes[i - 17] ^ bytes[i - 12], n);
+	}
+	ASSERT_LT(100, std::set<u8>(bytes.begin(), bytes.end()).size());
+
+	// voice 8's random volume is the noise of voice 10
+	std::array<s32, 256> byNoise {};
+	for (int i = 0; i < 3000; i++)
+	{
+		runSamples(1);
+		s32& level = byNoise[noiseByte(0) & 0xfe];
+		if (level == 0)
+			level = dsp::state.MIXS[3];
+		ASSERT_EQ(level, dsp::state.MIXS[3]);
+	}
+	ASSERT_GT(byNoise[0], byNoise[64]);
+	ASSERT_GT(byNoise[64], byNoise[254]);
+
+	restore(state);
+	for (int i = 100; i < 200; i++)
+	{
+		runSamples(1);
+		ASSERT_EQ(bytes[i], noiseByte(0));
+	}
 }
 
 // Envelope and end of a sound, as read on a Dreamcast

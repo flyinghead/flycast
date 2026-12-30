@@ -25,6 +25,7 @@
 #include "aica_mem.h"
 #include "dsp.h"
 #include "audio/audiostream.h"
+#include "hw/arm7/arm7_steps.h"
 #include "hw/gdrom/gdrom_if.h"
 #include "cfg/option.h"
 #include "serialize.h"
@@ -91,8 +92,40 @@ static const s32 qtable[32] = {
 	-3584, -3648, -3712, -3776
 };
 
-static constexpr u32 RAND_FACTOR = 0x41c64e6d;
-static constexpr u32 RAND_TERM = 0x3039;
+// All random values come from one 17-bit shift register that makes one bit per
+// voice, 64 per sample: bit n = bit n-17 ^ bit n-12. Measured on a Dreamcast.
+// The same rule holds between samples, so one XOR makes the bits of all voices.
+static struct
+{
+	u64 samples[17];	// the bits of the last 17 samples, voice 0 in the lowest bit
+	u32 current;
+
+	void init()
+	{
+		u32 bits = 1;
+		for (u64& sample : samples)
+			for (int i = 0; i < 64; i++)
+			{
+				sample = sample >> 1 | (u64)(bits & 1) << 63;
+				bits = bits >> 1 | ((bits ^ bits >> 5) & 1) << 16;
+			}
+		current = 16;
+	}
+
+	void step()
+	{
+		current = (current + 1) % 17;
+		samples[current] ^= samples[(current + 5) % 17];
+	}
+
+	// The last 8 bits up to this one, the newest on top. From -56 to 63.
+	u8 get(int bit) const
+	{
+		if (bit >= 7)
+			return samples[current] >> (bit - 7);
+		return samples[current] << (7 - bit) | samples[(current + 16) % 17] >> (57 + bit);
+	}
+} noise;
 
 //Remove the fractional part by chopping..
 static SampleType FPs(SampleType a, int bits) {
@@ -388,6 +421,7 @@ enum PCMSType
 */
 
 static u64 adpcmChannels;	// channels whose memory use depends on sample position
+static u64 noiseChannels;	// use the noise for their sound, pitch or volume
 static u64 playingChannels;	// playing samples
 static u64 envelopeOnlyChannels;	// playback has ended, envelope still running
 static bool keyChangePending;	// apply KYONEX after mixing this sample
@@ -474,8 +508,6 @@ struct ChannelEx
 		}
 	} adpcm;
 
-	u32 noise_state;//for Noise generator
-
 	struct
 	{
 		u32 DLAtt;
@@ -527,15 +559,7 @@ struct ChannelEx
 		u32 counter;
 		u32 start_value;
 		u8 state;
-		u8 alfo;
-		u8 alfo_shft;
-		bool randomPitch;	// a new pitch in every sample
-		void (Lfo::*alfo_calc)();
-
-		template<LFOType Type>
-		void CalcAlfo();
-
-		static void (Lfo::*ALFOWS_CALC[4])();
+		u8 attenuation;	// by the tremolo, in the envelope's unit
 	} lfo;
 
 	bool enabled;	// Playing samples. The envelope can outlast playback.
@@ -558,6 +582,7 @@ struct ChannelEx
 	template<PCMSType PCMS, bool LPCTL, bool LPSLNK>
 	void StreamStep();
 
+	u32 TremoloWave() const;
 	s32 PitchWave() const;
 	void AegStep();
 	template<EGState state>
@@ -567,6 +592,7 @@ struct ChannelEx
 	{
 		ccd = (ChannelCommonData*)&ccd_raw[cn * 0x80];
 		ChannelNumber = cn;
+		lfo = {};
 		quiet = true;
 		for (u32 i = 0; i < 0x80; i += 2)
 			RegWrite(i, 2);
@@ -659,7 +685,7 @@ struct ChannelEx
 		sample = lowPassFilter(sample);
 
 		// Apply the envelope and LFO before adding the channel and pan attenuation.
-		u32 ofsatt = lfo.alfo + (AEG.GetValue() >> 2);
+		u32 ofsatt = (lfo.attenuation + AEG.GetValue()) >> 2;
 		if (ofsatt != 0)
 			ofsatt = ccd->VOFF ? 0 : std::min(ofsatt, 255u);
 		// Attenuation can add up to 255 + 3 * 255. All entries from 255 on are zero.
@@ -705,6 +731,13 @@ struct ChannelEx
 		static ChannelList playing;
 		for (ChannelEx *channel : playing(playingChannels))
 			channel->Step(mixl, mixr);
+		if (playingChannels & noiseChannels)
+		{
+			noise.step();
+			forEachChannel(playingChannels & noiseChannels, [](int v) {
+				Chans[v].UpdateNoise();
+			});
+		}
 		egClock++;
 		if (keyChangePending)
 		{
@@ -757,7 +790,7 @@ struct ChannelEx
 		adpcm.Reset(this);
 
 		(this->*StepStreamInitial)();
-		UpdateModulatedRate();	// a noise voice has just changed noise_state
+		UpdateNoise();
 		key_printf("[%d] KEY_ON %s @ %g Hz, loop %d - AEG AR %d DC1R %d DC2V %d DC2R %d RR %d - KRS %d OCT %d FNS %d - SA %x LSA %x LEA %x",
 				ChannelNumber, stream_names[ccd->PCMS], (44100.0 * update_rate) / (1 << STEP_BITS), ccd->LPCTL,
 				ccd->AR, ccd->D1R, ccd->DL << 5, ccd->D2R, ccd->RR,
@@ -787,6 +820,7 @@ struct ChannelEx
 
 		StepStream = STREAM_STEP_LUT[fmt][ccd->LPCTL][ccd->LPSLNK];
 		StepStreamInitial = STREAM_INITAL_STEP_LUT[fmt];
+		UpdateNoiseUse();
 	}
 	//SA,PCMS
 	void UpdateSA()
@@ -840,33 +874,22 @@ struct ChannelEx
 	//LFORE,LFOF,PLFOWS,PLFOS,ALFOWS,ALFOS
 	void UpdateLFO()
 	{
-		if ((LFOType)ccd->ALFOWS == LFOType::Random && (LFOType)ccd->PLFOWS == LFOType::Random)
-		{
-			// Ignore LFOF if both are random
-			lfo.start_value = 1;
-		}
-		else
-		{
-			int N = ccd->LFOF;
-			int S = N >> 2;
-			int M = (~N) & 3;
-			int G = 128 >> S;
-			int L = (G - 1) << 2;
-			int O = L + G * (M + 1);
-			lfo.start_value = O;
-		}
-		// The time to the next change goes on when a driver writes these registers
-		if (lfo.counter == 0 || lfo.counter > lfo.start_value)
+		int N = ccd->LFOF;
+		int S = N >> 2;
+		int M = (~N) & 3;
+		int G = 128 >> S;
+		int L = (G - 1) << 2;
+		int O = L + G * (M + 1);
+		lfo.start_value = O;
+		// A new speed takes effect after the next change of the wave.
+		if (lfo.counter == 0)
 			lfo.counter = lfo.start_value;
 		if (ccd->LFORE)
 			lfo.state = 0;
 
-		lfo.alfo_shft = 8 - ccd->ALFOS;
-		lfo.alfo_calc = lfo.ALFOWS_CALC[ccd->ALFOWS];
-		(lfo.*lfo.alfo_calc)();
-
-		lfo.randomPitch = ccd->PLFOS != 0 && (LFOType)ccd->PLFOWS == LFOType::Random;
+		UpdateNoiseUse();
 		UpdateModulatedRate();
+		UpdateTremolo();
 		if (ccd->ALFOS != 0)
 			aeg_printf("[%d] ALFO LFOF %d wave %d scale %d", ChannelNumber, ccd->LFOF, ccd->ALFOWS, ccd->ALFOS);
 		if (ccd->PLFOS != 0)
@@ -884,20 +907,41 @@ struct ChannelEx
 		}
 	}
 
+	void UpdateTremolo() {
+		lfo.attenuation = ccd->ALFOS == 0 ? 0 : TremoloWave() >> (7 - ccd->ALFOS);
+	}
+
+	// Noise changes in every sample, at any pitch and LFO speed.
+	void UpdateNoise()
+	{
+		if (ccd->SSCTL)
+			s0 = s1 = (s8)noise.get(ChannelNumber - 2) * 256;
+		UpdateModulatedRate();
+		UpdateTremolo();
+	}
+
+	void UpdateNoiseUse()
+	{
+		const bool usesNoise = ccd->SSCTL
+				|| (ccd->PLFOS != 0 && (LFOType)ccd->PLFOWS == LFOType::Random)
+				|| (ccd->ALFOS != 0 && (LFOType)ccd->ALFOWS == LFOType::Random);
+		const u64 bit = 1ull << ChannelNumber;
+		noiseChannels = usesNoise ? noiseChannels | bit : noiseChannels & ~bit;
+	}
+
+	// Rarely needed. On its own it keeps the loop over the voices fast.
+	NOINLINE void NextLfoState()
+	{
+		lfo.counter = lfo.start_value;
+		lfo.state = ccd->LFORE ? 0 : lfo.state + 1;	// the reset bit holds the wave
+		UpdateModulatedRate();
+		UpdateTremolo();
+	}
+
 	void StepLFO()
 	{
-		if (lfo.randomPitch)
-		{
-			noise_state = noise_state * RAND_FACTOR + RAND_TERM;
-			UpdateModulatedRate();
-		}
 		if (--lfo.counter == 0)
-		{
-			lfo.counter = lfo.start_value;
-			lfo.state = ccd->LFORE ? 0 : lfo.state + 1;	// the reset bit holds the wave
-			(lfo.*lfo.alfo_calc)();
-			UpdateModulatedRate();
-		}
+			NextLfoState();
 	}
 
 	//ISEL
@@ -1048,7 +1092,6 @@ struct ChannelEx
 void (ChannelEx::*ChannelEx::STREAM_STEP_LUT[5][2][2])();
 void (ChannelEx::*ChannelEx::STREAM_INITAL_STEP_LUT[5])();
 void (ChannelEx::*ChannelEx::FEG_STEP_LUT[4])();
-void (ChannelEx::Lfo::*ChannelEx::Lfo::ALFOWS_CALC[4])();
 
 static SampleType DecodeADPCM(u32 sample, s32 prev, s32 quant)
 {
@@ -1097,8 +1140,8 @@ void ChannelEx::loopAdpcmStream(u32 CA, SampleType& prev, s32& quant) const
 template<PCMSType PCMS, bool Last>
 void ChannelEx::StepDecodeSample(u32 CA)
 {
-	// Only ADPCM needs all intermediate samples to be decoded
-	if constexpr (!Last && (PCMS == PCM16 || PCMS == PCM8 || PCMS == NOISE))
+	// Only ADPCM needs all intermediate samples to be decoded. UpdateNoise makes the noise.
+	if constexpr (PCMS == NOISE || (!Last && (PCMS == PCM16 || PCMS == PCM8)))
 		return;
 
 	u32 next_addr = CA + 1;
@@ -1109,15 +1152,6 @@ void ChannelEx::StepDecodeSample(u32 CA)
 	SampleType s0, s1;
 	switch(PCMS)
 	{
-	case NOISE:
-		noise_state = noise_state * RAND_FACTOR + RAND_TERM;
-		s0 = noise_state;
-		s0 >>= 16;
-		noise_state = noise_state * RAND_FACTOR + RAND_TERM;
-		s1 = noise_state;
-		s1 >>= 16;
-		break;
-
 	case PCM16:
 		s0 = readAicaRam<s16>(SA + CA * 2);
 		s1 = readAicaRam<s16>(SA + next_addr * 2);
@@ -1224,30 +1258,21 @@ void ChannelEx::StreamStep()
 	}
 }
 
-template<LFOType Type>
-void ChannelEx::Lfo::CalcAlfo()
+// The tremolo's wave, from 0 to 254. The lowest bit is always 0.
+inline u32 ChannelEx::TremoloWave() const
 {
-	u32 rv;
-	switch(Type)
+	const u8 state = lfo.state;
+	switch ((LFOType)ccd->ALFOWS)
 	{
 	case LFOType::Sawtooth:
-		rv = state;
-		break;
-
+		return state & ~1;
 	case LFOType::Square:
-		rv = state & 0x80 ? 255 : 0;
-		break;
-
+		return state & 0x80 ? 254 : 0;
 	case LFOType::Triangle:
-		rv = (state & 0x7f) ^ (state & 0x80 ? 0x7F : 0);
-		rv <<= 1;
-		break;
-
-	case LFOType::Random:
-		rv = (state * RAND_FACTOR + RAND_TERM) & 0xff;
-		break;
+		return (u8)((state & 0x80 ? ~state : state) << 1);
+	default:
+		return noise.get(ChannelNumber) & ~1;
 	}
-	alfo = rv >> alfo_shft;
 }
 
 // The pitch LFO's wave, from -128 to 126. The lowest bit is always 0.
@@ -1263,7 +1288,7 @@ inline s32 ChannelEx::PitchWave() const
 	case LFOType::Triangle:
 		return (s8)((state + 64) & 0x80 ? ~state << 1 : state << 1);
 	default:
-		return ((s32)noise_state >> 24) & ~1;
+		return (s8)(noise.get(ChannelNumber - 6) ^ 0x80) & ~1;
 	}
 }
 
@@ -1419,11 +1444,6 @@ static void staticinitialise()
 	ChannelEx::FEG_STEP_LUT[EG_Decay2] = &ChannelEx::FegStep<EG_Decay2>;
 	ChannelEx::FEG_STEP_LUT[EG_Release] = &ChannelEx::FegStep<EG_Release>;
 
-	ChannelEx::Lfo::ALFOWS_CALC[(int)LFOType::Sawtooth] = &ChannelEx::Lfo::CalcAlfo<LFOType::Sawtooth>;
-	ChannelEx::Lfo::ALFOWS_CALC[(int)LFOType::Square] = &ChannelEx::Lfo::CalcAlfo<LFOType::Square>;
-	ChannelEx::Lfo::ALFOWS_CALC[(int)LFOType::Triangle] = &ChannelEx::Lfo::CalcAlfo<LFOType::Triangle>;
-	ChannelEx::Lfo::ALFOWS_CALC[(int)LFOType::Random] = &ChannelEx::Lfo::CalcAlfo<LFOType::Random>;
-
 	for (std::size_t i = 1; i < std::size(volume_lut); i++)
 		volume_lut[i] = (s32)((1 << 15) / pow(2.0, (15 - i) / 2.0));
 
@@ -1441,6 +1461,7 @@ void init()
 {
 	egClock = 0;
 	keyChangePending = false;
+	noise.init();
 	ChannelEx::initAll();
 	beep.init();
 	dsp::init();
@@ -1605,6 +1626,8 @@ void AICA_Sample()
 
 void serialize(Serializer& ser)
 {
+	ser << noise.samples;
+	ser << noise.current;
 	for (const ChannelEx& channel : Chans)
 	{
 		ser << channel.SA;
@@ -1618,7 +1641,6 @@ void serialize(Serializer& ser)
 		ser << channel.adpcm.loopstart_quant;
 		ser << channel.adpcm.loopstart_prev_sample;
 		ser << channel.adpcm.in_loop;
-		ser << channel.noise_state;
 
 		ser << channel.AEG.val;
 		ser << channel.AEG.state;
@@ -1644,6 +1666,13 @@ void serialize(Serializer& ser)
 
 void deserialize(Deserializer& deser)
 {
+	if (deser.version() >= Deserializer::V64)
+	{
+		deser >> noise.samples;
+		deser >> noise.current;
+	}
+	else
+		noise.init();
 	for (ChannelEx& channel : Chans)
 	{
 		channel.quiet = true;
@@ -1665,7 +1694,8 @@ void deserialize(Deserializer& deser)
 		deser >> channel.adpcm.loopstart_quant;
 		deser >> channel.adpcm.loopstart_prev_sample;
 		deser >> channel.adpcm.in_loop;
-		deser >> channel.noise_state;
+		if (deser.version() < Deserializer::V64)
+			deser.skip<u32>();	// its own noise
 		channel.UpdateAtts();
 		channel.UpdateDSPMIX();
 
