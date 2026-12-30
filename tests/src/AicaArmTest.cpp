@@ -1361,21 +1361,76 @@ TEST_F(AicaArmTest, ChannelPitchTest)
 	writeAicaReg<u8>(V + 0x19, 8);
 	ASSERT_EQ(24u, position(8));
 
-	// At one LFO tick per sample the two halves advance by 896/1024
-	// and 1168/1024 respectively for 128 samples each.
+	// At one LFO tick per sample the two halves advance by 1150/1024
+	// and 896/1024 respectively for 128 samples each.
 	writeAicaReg<u8>(V + 0x19, 0);
 	writeAicaReg<u16>(V + 0x1c, 0x8000 | (31 << 10) | (1 << 8) | (7 << 5));
-	ASSERT_EQ(135u, position(127));
+	writeAicaReg<u16>(V + 0x1c, (31 << 10) | (1 << 8) | (7 << 5));
+	ASSERT_EQ(166u, position(127));
 	std::vector<u8> state;
 	save(state);
-	ASSERT_EQ(136u, position(1));
-	ASSERT_EQ(282u, position(128));
+	ASSERT_EQ(167u, position(1));
+	ASSERT_EQ(279u, position(128));
 	writeAicaReg<u16>(V + 0x1c, 0);
 	writeAicaReg<u16>(V + 0x18, 0x200);
-	ASSERT_EQ(294u, position(8));
+	ASSERT_EQ(291u, position(8));
 	restore(state);
-	ASSERT_EQ(136u, position(1));
-	ASSERT_EQ(282u, position(128));
+	ASSERT_EQ(167u, position(1));
+	ASSERT_EQ(279u, position(128));
+}
+
+// The three shapes of the pitch LFO, with a change in every sample. The rule
+// behind these positions matched a Dreamcast in 27 recordings of 1100 samples.
+TEST_F(AicaArmTest, PitchLfoTest)
+{
+	constexpr u32 V = 5 * 0x80;
+	struct { u32 wave, depth, fns; u32 positions[4]; } cases[] = {
+		{ 0, 7, 1008, { 16744, 34504, 49216, 64945 } },
+		{ 0, 3, 471, { 11974, 23994, 35874, 47802 } },
+		{ 1, 7, 1008, { 18256, 36512, 50736, 64960 } },
+		{ 1, 4, 628, { 13408, 26816, 39824, 52832 } },
+		{ 2, 7, 1008, { 17252, 34504, 49724, 64945 } },
+		{ 2, 5, 785, { 14687, 29374, 43609, 57844 } },
+	};
+	Arm7Enabled = false;
+	writeAicaReg<u8>(0x280d, 5);
+	for (const auto& c : cases)
+	{
+		const u32 lfo = 31 << 10 | c.wave << 8 | c.depth << 5;
+		writeAicaReg<u32>(V + 0x14, 0x1f);
+		writeAicaReg<u32>(V, 0x8000);
+		for (int i = 0; i < 600; i++)
+			timeStep();
+		writeAicaReg<u32>(V + 4, 0);
+		writeAicaReg<u32>(V + 8, 0);
+		writeAicaReg<u32>(V + 0xc, 0xfff0);
+		writeAicaReg<u32>(V + 0x10, 0x1f);
+		writeAicaReg<u32>(V + 0x18, 7 << 11 | c.fns);
+		writeAicaReg<u32>(V + 0x1c, 0x8000 | lfo);	// the reset bit holds the LFO
+		writeAicaReg<u32>(V, 0xc200);
+		timeStep();
+		writeAicaReg<u32>(V + 0x1c, lfo);
+		for (u32 expected : c.positions)
+		{
+			for (int i = 0; i < 64; i++)
+				timeStep();
+			ASSERT_EQ(expected, readAicaReg<u32>(0x2814)) << "wave " << c.wave << " depth " << c.depth;
+		}
+	}
+
+	// the random shape changes the pitch in every sample
+	writeAicaReg<u32>(V + 0x1c, 3 << 8 | 7 << 5);
+	std::vector<u32> steps;
+	u32 last = readAicaReg<u32>(0x2814);
+	for (int i = 0; i < 32; i++)
+	{
+		timeStep();
+		const u32 position = readAicaReg<u32>(0x2814);
+		steps.push_back((position - last) & 0xffff);
+		last = position;
+	}
+	std::sort(steps.begin(), steps.end());
+	ASSERT_LT(16, std::unique(steps.begin(), steps.end()) - steps.begin());
 }
 
 // Envelope and end of a sound, as read on a Dreamcast
