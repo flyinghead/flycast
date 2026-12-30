@@ -28,6 +28,9 @@
 #include <type_traits>
 #include <vector>
 
+#include <cstring>
+#include <cstdlib>
+
 namespace config {
 
 class BaseOption {
@@ -571,6 +574,8 @@ extern Option<int> MultiboardSlaves;
 extern Option<bool> BattleCableEnable;
 extern Option<bool> UseDCNet;
 extern OptionString ISPUsername;
+extern Option<bool> DCNow;
+extern OptionString DCNowMac;
 
 #ifdef USE_OMX
 extern Option<int> OmxAudioLatency;
