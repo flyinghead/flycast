@@ -7,6 +7,8 @@
 #include "hw/sh4/sh4_sched.h"
 #include "hw/arm7/arm7.h"
 #include "hw/arm7/arm_mem.h"
+#include "aica_thread.h"
+#include <atomic>
 
 namespace aica
 {
@@ -62,9 +64,10 @@ static void update_arm_interrupts()
 }
 
 //sh4 side
-static bool UpdateSh4Ints()
+static std::atomic<bool> irqPending { false };
+
+static bool applySh4Interrupt(bool p_ints)
 {
-	u32 p_ints = MCIEB->full & MCIPD->full;
 	if (p_ints)
 	{
 		if ((SB_ISTEXT & SH4_IRQ_BIT) == 0)
@@ -80,12 +83,30 @@ static bool UpdateSh4Ints()
 	}
 }
 
+static bool UpdateSh4Ints()
+{
+	const bool pending = (MCIEB->full & MCIPD->full) != 0;
+	if (thread::active())
+	{
+		irqPending.store(pending, std::memory_order_release);
+		if (thread::onAicaThread())
+			return pending;
+	}
+	return applySh4Interrupt(pending);
+}
+
 AicaTimer timers[3];
 int aica_schid = -1;
 constexpr int AICA_TICK = 4535;		// 44.1 KHz
 
 static int AicaUpdate(int tag, int cycles, int jitter, void *arg)
 {
+	if (thread::active())
+	{
+		thread::sh4Tick();	// the AICA thread computes this sample
+		applySh4Interrupt(irqPending.load(std::memory_order_acquire));
+		return AICA_TICK;
+	}
 	arm::run(1);
 
 	return AICA_TICK;
@@ -238,6 +259,7 @@ template void writeTimerAndIntReg<>(u32 reg, u32 data);
 
 void midiSend(u8 data)
 {
+	thread::Sync sync;
 	midiSendBuffer.push_back(data);
 	SCIPD->MIDI_IN = 1;
 	update_arm_interrupts();
@@ -262,17 +284,28 @@ void init()
 		aica_schid = sh4_sched_register(0, &AicaUpdate);
 	sh4_sched_request(aica_schid, AICA_TICK);
 	arm::init();
+	irqPending.store(false);
+	thread::start();
 }
 
 void reset()
 {
+	thread::Sync sync;
+	irqPending.store(false);
+	thread::resync();
 	initTimers();
 	resetRtc();
 	arm::reset();
 }
 
+void refreshWorkerInterrupt()
+{
+	irqPending.store((MCIEB->full & MCIPD->full) != 0);
+}
+
 void term()
 {
+	thread::stop();
 	arm::term();
 	sgc::term();
 	termMem();

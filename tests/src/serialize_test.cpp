@@ -3,6 +3,8 @@
 #include "hw/maple/maple_cfg.h"
 #include "hw/maple/maple_devs.h"
 #include "emulator.h"
+#include "hw/aica/aica_if.h"
+#include "hw/aica/aica_thread.h"
 #include "cfg/option.h"
 
 class SerializeTest : public ::testing::Test {
@@ -77,4 +79,28 @@ TEST(SerializerBufferTest, OffByOneOverflowThrowsException)
 	std::vector<int> data(10);
 	Serializer ser(buffer.data(), buffer.size());
 	ASSERT_THROW(ser.serialize(data.data(), data.size()), Serializer::Exception);
+}
+
+TEST_F(SerializeTest, AudioWorkerDrain)
+{
+	if (!aica::thread::requested())
+		GTEST_SKIP() << "Set FLYCAST_AICA_WORKER=1 to run the catch-up test";
+	ASSERT_TRUE(aica::thread::active());
+	aica::writeAicaReg<u16>(0x2890, 0);
+	// Cross a CD-DA sector boundary and drain the last partial batch.
+	for (int i = 0; i < 601; ++i)
+		aica::thread::sh4Tick();
+	{
+		aica::thread::Sync drain;
+		EXPECT_EQ(601 & 255, aica::readAicaReg<u16>(0x2890) & 255);
+		s16 sector[2352 / 2];
+		EXPECT_FALSE(aica::thread::takeSector(sector));
+		aica::thread::resync();
+	}
+	for (int i = 0; i < 588 * 3; ++i)
+		aica::thread::sh4Tick();
+	aica::thread::Sync drain;
+	EXPECT_EQ((601 + 588 * 3) & 255, aica::readAicaReg<u16>(0x2890) & 255);
+	s16 sector[2352 / 2];
+	EXPECT_FALSE(aica::thread::takeSector(sector));
 }

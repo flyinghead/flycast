@@ -19,6 +19,7 @@
  */
 
 #include "sgc_if.h"
+#include "aica_thread.h"
 #include "aica.h"
 #include "aica_if.h"
 #include "aica_mem.h"
@@ -1537,12 +1538,15 @@ void ReadCommonReg(u32 reg,bool byte)
 
 void vmuBeep(int on, int period)
 {
+	thread::Sync sync;
 	beep.update(on, period);
 }
 
 constexpr int CDDA_SIZE = 2352 / 2;
 static s16 cdda_sector[CDDA_SIZE];
 static u32 cdda_index = CDDA_SIZE;
+
+u32 samplesLeft() { return cdda_index >= CDDA_SIZE ? 0 : (CDDA_SIZE - cdda_index) / 2; }
 
 void AICA_Sample()
 {
@@ -1559,7 +1563,8 @@ void AICA_Sample()
 	if (cdda_index >= CDDA_SIZE)
 	{
 		cdda_index = 0;
-		libCore_CDDA_Sector(cdda_sector);
+		if (!thread::active() || !thread::takeSector(cdda_sector))
+			libCore_CDDA_Sector(cdda_sector);
 	}
 	s32 EXTS0L = cdda_sector[cdda_index];
 	s32 EXTS0R = cdda_sector[cdda_index+1];
