@@ -29,6 +29,7 @@
 
 #include <glm/glm.hpp>
 #include <unordered_map>
+#include "../pipeline_history.h"
 
 class OITDescriptorSets : BaseDescriptorSets
 {
@@ -131,6 +132,18 @@ public:
 		if (pipeline != pipelines.end())
 			return pipeline->second.get();
 
+		if (pipeline_history::on() && !pp.isNaomi2())
+		{
+			history.warm(true, [&](const pipeline_history::Rec& r, const PolyParam& p) {
+				if (!pipelines.count(hash(r.listType, r.sort, &p, static_cast<Pass>(r.pass), r.gpuPalette, useBDA)))
+					CreatePipeline(r.listType, r.sort, p, static_cast<Pass>(r.pass), r.gpuPalette, useBDA);
+			});
+			auto warmed = pipelines.find(pipehash);
+			if (warmed != pipelines.end())
+				return warmed->second.get();
+			history.record(true, pipeline_history::fromPoly(listType, autosort, (u32)pass, gpuPalette, 0, pp));
+		}
+
 		CreatePipeline(listType, autosort, pp, pass, gpuPalette, useBDA);
 
 		return *pipelines[pipehash];
@@ -228,6 +241,7 @@ private:
 	void CreateClearPipeline();
 	void checkMaxLayers();
 
+	pipeline_history::History history;
 	std::map<u64, vk::UniquePipeline> pipelines;
 	std::map<u32, vk::UniquePipeline> modVolPipelines;
 	std::map<u32, vk::UniquePipeline> trModVolPipelines;
