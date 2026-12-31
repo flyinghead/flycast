@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 10:37+0100\n"
-"PO-Revision-Date: 2026-12-27 08:13\n"
+"PO-Revision-Date: 2026-12-31 07:40\n"
 "Last-Translator: \n"
 "Language: sv_SE\n"
 "MIME-Version: 1.0\n"
@@ -51,7 +51,7 @@ msgstr "Ledartavlan %s startad"
 #: core/achievements/achievements.cpp:680
 #, c-format
 msgid "Leaderboard %s failed"
-msgstr "Ledartavlan %s misslyckades"
+msgstr "Det gick inte att starta ledartavlan %s"
 
 #: core/achievements/achievements.cpp:687
 #, c-format
@@ -93,7 +93,7 @@ msgstr "Hardcore-läget inaktiverat"
 
 #: core/achievements/achievements.cpp:1019
 msgid "Unrecognized media inserted"
-msgstr "Inmatat media känns inte igen"
+msgstr "Det inmatade mediet känns inte igen"
 
 #: core/achievements/achievements.cpp:1026
 msgid "Media change failed"
@@ -273,7 +273,7 @@ msgstr "Kan inte läsa katalogen %s"
 #: core/oslib/storage.cpp:213
 #, c-format
 msgid "Cannot stat %s"
-msgstr "Kan inte ta status på %s"
+msgstr "Kan inte läsa filstatus för %s"
 
 #: core/oslib/storage.cpp:234
 #, c-format
@@ -296,7 +296,7 @@ msgstr "Okänt skivformat"
 
 #: core/imgread/common.cpp:390 core/emulator.cpp:670
 msgid "This media cannot be loaded"
-msgstr "Detta media kan inte läsas in"
+msgstr "Det här mediet kan inte läsas in"
 
 #: core/imgread/cue.cpp:48
 msgid "Invalid CUE file"
@@ -477,7 +477,7 @@ msgstr "Misslyckades med att öppna ELF %s"
 #: core/reios/reios.cpp:672
 #, c-format
 msgid "Failed to locate bootfile %s"
-msgstr "Misslyckades med att hitta bootfile %s"
+msgstr "Misslyckades med att hitta startfilen %s"
 
 #: core/reios/reios.cpp:685
 msgid "Naomi boot failure"
@@ -585,7 +585,7 @@ msgstr "Intern upplösning"
 
 #: core/ui/settings_video.cpp:219
 msgid "Internal render resolution. Higher is better, but more demanding on the GPU. Values higher than your display resolution (but no more than double your display resolution) can be used for supersampling, which provides high-quality antialiasing without reducing sharpness."
-msgstr "Intern renderingsupplösning. Ju högre desto bättre, men desto högre krav på GPU:n. Värden som är högre än din skärmupplösning (men inte mer än dubbelt så höga som din skärmupplösning) kan användas för supersampling, vilket ger högkvalitativ antialiasing utan att skärpan minskar."
+msgstr "Intern renderingsupplösning. Högre värden ger bättre bild men ställer högre krav på GPU:n. Värden som överstiger skärmupplösningen (men högst är dubbelt så höga) kan användas för supersampling, vilket ger kantutjämning av hög kvalitet utan att skärpan minskar."
 
 #: core/ui/settings_video.cpp:220
 msgid "Integer Scaling"
@@ -1114,7 +1114,7 @@ msgstr "Datamapp"
 
 #: core/ui/settings_general.cpp:329
 msgid "The folder containing BIOS files, as well as saved VMUs and states"
-msgstr "Mappen som innehåller BIOS-filer, samt sparade VMUer och tillstånd"
+msgstr "Mappen som innehåller BIOS-filer samt sparade VMU-data och tillstånd"
 
 #: core/ui/settings_general.cpp:334
 msgid "Home Folder"
@@ -1269,7 +1269,7 @@ msgstr "Visar meddelanden om prestationer i spelet."
 
 #: core/ui/settings_general.cpp:422
 msgid "Enable RetroAchievements hardcore mode. Using cheats and loading a state are not allowed in this mode."
-msgstr "Aktivera ReroAchievements hardcore-läge. Användning av fusk och läsa in tillstånd är inte tillåtna i detta läge."
+msgstr "Aktivera RetroAchievements hardcore-läge. Det är inte tillåtet att använda fusk eller läsa in ett tillstånd i det här läget."
 
 #: core/ui/settings_general.cpp:423
 msgid "Username"
@@ -1321,7 +1321,7 @@ msgstr "Välj VMU-mappen"
 
 #: core/ui/settings_general.cpp:480
 msgid "Folder where VMU (.bin) saves are stored"
-msgstr "Mapp där VMU (.bin) sparningar lagras"
+msgstr "Mapp där VMU-sparfiler (.bin) lagras"
 
 #: core/ui/settings_general.cpp:483
 msgid "Savestate Folders"
@@ -1345,7 +1345,7 @@ msgstr "Välj mappen för sparade spel"
 
 #: core/ui/settings_general.cpp:488
 msgid "Folder for game save data (e.g. arcade NVRAM)"
-msgstr "Mapp för sparat data för spel (t.ex. arcade NVRAM)"
+msgstr "Mapp för sparade speldata (t.ex. NVRAM för arkadspel)"
 
 #: core/ui/settings_general.cpp:492
 msgid "Texture Pack Folders"
@@ -2481,7 +2481,7 @@ msgstr "Nätverksroll"
 
 #: core/ui/settings_network.cpp:120
 msgid "Master"
-msgstr "Huvudserver"
+msgstr "Överordnad"
 
 #: core/ui/settings_network.cpp:122
 msgid "Create a local server for Naomi network games"
@@ -2517,11 +2517,11 @@ msgstr "Lokal port"
 
 #: core/ui/settings_network.cpp:143 core/ui/settings_network.cpp:215
 msgid "The local UDP port to use"
-msgstr "Den lokala UDP-porten att använda"
+msgstr "Den lokala UDP-port som ska användas"
 
 #: core/ui/settings_network.cpp:166
 msgid "Match Code"
-msgstr "Matcha kod"
+msgstr "Matchningskod"
 
 #: core/ui/settings_network.cpp:173
 msgid "Choose a unique word or number and share it with your opponent."
@@ -2709,7 +2709,7 @@ msgstr "Vill du återställa Vulkan för att använda ny drivrutin?"
 
 #: core/nullDC.cpp:196
 msgid "Save state failed - memory full"
-msgstr "Sparat tillstånd misslyckades - minnet är fullt"
+msgstr "Det gick inte att spara tillståndet – minnet är fullt"
 
 #: core/nullDC.cpp:223
 msgid "Cannot open save file"
