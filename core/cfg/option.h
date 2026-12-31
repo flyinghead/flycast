@@ -581,6 +581,9 @@ extern Option<bool> OmxAudioHdmi;
 // Maple
 
 extern Option<int> MouseSensitivity;
+#if defined(__APPLE__) && defined(USE_SDL) && !defined(TARGET_IPHONE)
+extern Option<bool, false> GenericControllerInput;
+#endif
 extern Option<int> VirtualGamepadVibration;
 extern Option<int> VirtualGamepadTransparency;
 extern std::array<Option<MapleDeviceType>, 4> MapleMainDevices;

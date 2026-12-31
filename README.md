@@ -58,6 +58,12 @@ Automated test results are available from the builds page as well.
 
 &emsp;See the <a href="https://github.com/flyinghead/homebrew-flycast#readme">Flycast tap</a> for updating, uninstalling, and switching channels.
 
+If a controller is listed but does not respond, try **Settings → Controls →
+Generic controller input (restart required)**, then quit and reopen Flycast.
+This saves a generic HID fallback without requiring environment variables.
+Switching input backends may require remapping the controller. If the controller
+has stopped sending input reports, it may also need to be powered off and on.
+
 ### iOS
 
 &emsp;Due to persistent harassment from an iOS user, support for this platform has been dropped.

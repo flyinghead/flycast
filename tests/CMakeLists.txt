@@ -52,6 +52,7 @@ target_sources(${PROJECT_NAME} PRIVATE
         src/input/InputSetTest.cpp
         src/input/NaomiExtraButtonsTest.cpp
         src/input/SDLControllerMappingTest.cpp
+        src/input/SDLJoystickHintsTest.cpp
         src/oslib/I18nTest.cpp
         src/rend/FramebufferWriteTest.cpp
         src/rend/opengl/GlShaderTest.cpp

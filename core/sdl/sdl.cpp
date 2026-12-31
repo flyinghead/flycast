@@ -15,6 +15,7 @@
 #endif
 #include "hw/maple/maple_devs.h"
 #include "sdl_gamepad.h"
+#include "sdl_joystick_hints.h"
 #include "sdl_keyboard.h"
 #include "sdl_keyboard_mac.h"
 #include "wsi/context.h"
@@ -219,6 +220,12 @@ void input_sdl_init()
 {
 	if (SDL_WasInit(SDL_INIT_JOYSTICK) == 0)
 	{
+#if defined(__APPLE__) && !defined(TARGET_IPHONE)
+		sdl_set_generic_controller_input(config::GenericControllerInput);
+		if (config::GenericControllerInput)
+			NOTICE_LOG(INPUT, "Generic controller input requested (MFI=%s, HIDAPI=%s)",
+				SDL_GetHint(SDL_HINT_JOYSTICK_MFI), SDL_GetHint(SDL_HINT_JOYSTICK_HIDAPI));
+#endif
 		// We want joystick events even if we loose focus
 		SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
 #ifdef _WIN32

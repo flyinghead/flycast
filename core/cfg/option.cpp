@@ -244,6 +244,9 @@ Option<bool> OmxAudioHdmi("audio_hdmi", true, "omx");
 // Maple
 
 Option<int> MouseSensitivity("MouseSensitivity", 100, "input");
+#if defined(__APPLE__) && defined(USE_SDL) && !defined(TARGET_IPHONE)
+Option<bool, false> GenericControllerInput("GenericControllerInput", false, "input");
+#endif
 Option<int> VirtualGamepadVibration("VirtualGamepadVibration", 20, "input");
 Option<int> VirtualGamepadTransparency("VirtualGamepadTransparency", 37, "input");
 

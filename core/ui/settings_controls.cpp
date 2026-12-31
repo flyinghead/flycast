@@ -1009,6 +1009,11 @@ void gui_settings_controls(std::array<bool, 4>& mapleDevicesChanges, std::array<
 	uiLanguageHandler.init();
 
 	header(T("Physical Devices"));
+#if defined(__APPLE__) && defined(USE_SDL) && !defined(TARGET_IPHONE)
+	OptionCheckbox(T("Generic controller input (restart required)"), config::GenericControllerInput,
+		T("Use this if a controller is listed but does not respond. Restart Flycast after changing this setting. "
+		  "Controller bindings may need to be remapped."));
+#endif
     {
 		if (ImGui::BeginTable("physicalDevices", 5, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoSavedSettings))
 		{
