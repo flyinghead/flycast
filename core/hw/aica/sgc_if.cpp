@@ -496,6 +496,7 @@ struct ChannelEx
 		s32 loopstart_quant;
 		SampleType loopstart_prev_sample;
 		bool in_loop;
+		bool late;	// no sound in this sample
 
 		void Reset(ChannelEx* ch)
 		{
@@ -503,6 +504,7 @@ struct ChannelEx
 			loopstart_quant = 0;
 			loopstart_prev_sample = 0;
 			in_loop = false;
+			late = false;
 
 			ch->s0 = 0;
 		}
@@ -573,7 +575,7 @@ struct ChannelEx
 	template<PCMSType PCMS, bool Last>
 	void StepDecodeSample(u32 CA);
 	u32 readAdpcm(u32 CA) const;
-	void loopAdpcmStream(u32 CA, SampleType& prev, s32& quant) const;
+	void loopAdpcmStream(u32 begin, u32 wordEnd, u32 target, SampleType& prev, s32& quant) const;
 
 	template<PCMSType PCMS>
 	void StepDecodeSampleInitial() {
@@ -642,6 +644,11 @@ struct ChannelEx
 
 	SampleType InterpolateSample()
 	{
+		if (adpcm.late)
+		{
+			adpcm.late = false;
+			return 0;
+		}
 		SampleType fp = step >> (STEP_BITS - 10);
 		SampleType rv = FPMul(s0, 1024 - fp, 10);
 		rv += FPMul(s1, fp, 10);
@@ -1122,8 +1129,8 @@ u32 ChannelEx::readAdpcm(u32 CA) const {
 }
 
 // The console decodes an ADPCM stream in whole words of 4 samples. When it loops,
-// the rest of the last word and the start of the first one are decoded, not played.
-void ChannelEx::loopAdpcmStream(u32 CA, SampleType& prev, s32& quant) const
+// the rest of the last word and the start of the target's word are decoded, not played.
+void ChannelEx::loopAdpcmStream(u32 begin, u32 wordEnd, u32 target, SampleType& prev, s32& quant) const
 {
 	const auto decode = [&](u32 begin, u32 end) {
 		for (; begin < end; begin++)
@@ -1133,8 +1140,8 @@ void ChannelEx::loopAdpcmStream(u32 CA, SampleType& prev, s32& quant) const
 			quant = nextQuant(sample, quant);
 		}
 	};
-	decode(CA, (CA + 3) & ~3);
-	decode(loop.LSA & ~3, loop.LSA);
+	decode(begin, wordEnd);
+	decode(target & ~3, target);
 }
 
 template<PCMSType PCMS, bool Last>
@@ -1189,7 +1196,7 @@ void ChannelEx::StepDecodeSample(u32 CA)
 			{
 				SampleType prev = s0;
 				if (PCMS == ADPCM_STREAM && jumps)
-					loopAdpcmStream(CA + 1, prev, q);
+					loopAdpcmStream(CA + 1, (CA | 3) + 1, loop.LSA, prev, q);
 				if (PCMS == ADPCM && next_addr == loop.LSA && adpcm.in_loop)
 				{
 					q = adpcm.loopstart_quant;
@@ -1215,6 +1222,20 @@ void ChannelEx::StreamStep()
 	step &= (1 << STEP_BITS) - 1;
 
 	bool jumped = false;
+	u32 decodeEnd = 0x10000;
+	const u32 wordEnd = (CA | 3) + 1;
+	if ((PCMS == ADPCM || PCMS == ADPCM_STREAM) && count > 1)
+	{
+		const bool reachesEnd = CA + count >= loop.LEA;
+		// The console reads one word per sample. From the end of a word, 4 samples
+		// need two words: it plays silence and skips them. Faster sounds aren't exact.
+		adpcm.late = count == 4 && CA + 1 == wordEnd && !reachesEnd;
+		if (adpcm.late)
+			decodeEnd = 0;
+		// Before a stream loops, only the current word is decoded
+		else if (PCMS == ADPCM_STREAM && LPCTL && reachesEnd && loop.LEA > loop.LSA)
+			decodeEnd = wordEnd;
+	}
 	// a sound that has ended moves no further
 	while (count > 0 && enabled)
 	{
@@ -1239,9 +1260,14 @@ void ChannelEx::StreamStep()
 			loop.looped = true;
 			if constexpr (LPCTL)
 			{
-				if constexpr (PCMS == ADPCM_STREAM)
-					loopAdpcmStream(CA, s0, adpcm.last_quant);
+				const u32 end = CA;
 				CA = (CA + loop.LSA - loop.LEA) & 0xffff;
+				if constexpr (PCMS == ADPCM_STREAM)
+				{
+					CA = (CA + count) & 0xffff;
+					count = 0;
+					loopAdpcmStream(end, wordEnd, CA, s0, adpcm.last_quant);
+				}
 				jumped = true;
 			}
 			else
@@ -1251,6 +1277,8 @@ void ChannelEx::StreamStep()
 		this->CA = CA;
 
 		//keep adpcm up to date
+		if (CA >= decodeEnd && !jumped)
+			continue;
 		if (count == 0)
 			StepDecodeSample<PCMS, true>(CA);
 		else
@@ -1641,6 +1669,7 @@ void serialize(Serializer& ser)
 		ser << channel.adpcm.loopstart_quant;
 		ser << channel.adpcm.loopstart_prev_sample;
 		ser << channel.adpcm.in_loop;
+		ser << channel.adpcm.late;
 
 		ser << channel.AEG.val;
 		ser << channel.AEG.state;
@@ -1694,8 +1723,13 @@ void deserialize(Deserializer& deser)
 		deser >> channel.adpcm.loopstart_quant;
 		deser >> channel.adpcm.loopstart_prev_sample;
 		deser >> channel.adpcm.in_loop;
-		if (deser.version() < Deserializer::V64)
+		if (deser.version() >= Deserializer::V64)
+			deser >> channel.adpcm.late;
+		else
+		{
+			channel.adpcm.late = false;
 			deser.skip<u32>();	// its own noise
+		}
 		channel.UpdateAtts();
 		channel.UpdateDSPMIX();
 

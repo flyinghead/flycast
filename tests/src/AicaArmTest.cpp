@@ -1740,6 +1740,27 @@ TEST_F(AicaArmTest, VoiceTest)
 	whole.erase(whole.begin(), whole.begin() + 2);
 	ASSERT_EQ(whole, secondPass(2, 63));
 
+	// at 3.23 times the speed, the console is late in these samples and plays nothing
+	for (u32 i = 0; i < 256; i++)
+		aica_ram[i] = i * 151 + 43;
+	start(false, 0x1f, 0x1f);
+	writeAicaReg<u32>(V + 0x18, 0x0a77);
+	writeAicaReg<u32>(V + 0x20, 0xf0);
+	writeAicaReg<u32>(V + 0x28, 0x24);
+	writeAicaReg<u32>(V + 0xc, 0xfff0);
+	writeAicaReg<u32>(V, 0x8000);
+	run(600);
+	writeAicaReg<u32>(V, 0xc180);
+	run(2);
+	std::vector<int> silent;
+	for (int i = 1; i < 100; i++)
+	{
+		run(1);
+		if (dsp::state.MIXS[0] == 0)
+			silent.push_back(i);
+	}
+	ASSERT_EQ((std::vector<int>{ 22, 48, 69, 74, 95 }), silent);
+
 	// the envelope goes on after the end of the sound
 	start(false, 0x1f, 0x1f);
 	run(1100);
