@@ -226,7 +226,7 @@ void OITDrawer::DrawModifierVolumes(const vk::CommandBuffer& cmdBuffer, int firs
 void OITDrawer::UploadMainBuffer(const OITDescriptorSets::VertexShaderUniforms& vertexUniforms,
 		const OITDescriptorSets::FragmentShaderUniforms& fragmentUniforms)
 {
-	BufferPacker packer;
+	BufferPacker& packer = startUpload();
 
 	// Vertex
 	packer.add(rendContext->verts.data(), rendContext->verts.size() * sizeof(decltype(*rendContext->verts.data())));
@@ -255,7 +255,7 @@ void OITDrawer::UploadMainBuffer(const OITDescriptorSets::VertexShaderUniforms& 
 	offsets.polyParamsSize = trPolyParams.size() * 4;
 	offsets.polyParamsOffset = packer.addStorage(trPolyParams.data(), offsets.polyParamsSize);
 
-	std::vector<u8> n2uniforms;
+	auto& n2uniforms = uploadUniforms;
 	if (settings.platform.isNaomi2())
 	{
 		packNaomi2Uniforms(packer, offsets, n2uniforms, true);

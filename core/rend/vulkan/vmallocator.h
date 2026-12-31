@@ -67,26 +67,21 @@ public:
 	}
 	void *MapMemory() const
 	{
-		if (allocInfo.pMappedData != nullptr)
-			return allocInfo.pMappedData;
-		void *p;
-		VkResult res = vmaMapMemory(allocator, allocation, &p);
-		vk::detail::resultCheck(static_cast<vk::Result>(res), "vmaMapMemory failed");
-		VkMemoryPropertyFlags flags;
-		vmaGetMemoryTypeProperties(allocator, allocInfo.memoryType, &flags);
-		if ((flags & VK_MEMORY_PROPERTY_HOST_CACHED_BIT) && (flags & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT) == 0)
-			vmaInvalidateAllocation(allocator, allocation, allocInfo.offset, allocInfo.size);
+		void *p = allocInfo.pMappedData;
+		if (p == nullptr)
+		{
+			VkResult res = vmaMapMemory(allocator, allocation, &p);
+			vk::detail::resultCheck(static_cast<vk::Result>(res), "vmaMapMemory failed");
+		}
+		// VMA offsets are relative to the allocation. Coherent memory is a no-op.
+		vmaInvalidateAllocation(allocator, allocation, 0, VK_WHOLE_SIZE);
 		return p;
 	}
-	void UnmapMemory() const
+	void UnmapMemory(VkDeviceSize offset = 0, VkDeviceSize size = VK_WHOLE_SIZE) const
 	{
-		if (allocInfo.pMappedData != nullptr)
-			return;
-		VkMemoryPropertyFlags flags;
-		vmaGetMemoryTypeProperties(allocator, allocInfo.memoryType, &flags);
-		if ((flags & VK_MEMORY_PROPERTY_HOST_CACHED_BIT) && (flags & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT) == 0)
-			vmaFlushAllocation(allocator, allocation, allocInfo.offset, allocInfo.size);
-		vmaUnmapMemory(allocator, allocation);
+		vmaFlushAllocation(allocator, allocation, offset, size);
+		if (allocInfo.pMappedData == nullptr)
+			vmaUnmapMemory(allocator, allocation);
 	}
 
 private:

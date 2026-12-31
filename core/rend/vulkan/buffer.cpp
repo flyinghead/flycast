@@ -18,6 +18,7 @@
     You should have received a copy of the GNU General Public License
     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
 */
+#include <cstdlib>
 #include "buffer.h"
 #include "vulkan_context.h"
 
@@ -43,6 +44,12 @@ BufferData::BufferData(vk::DeviceSize size, vk::BufferUsageFlags usage, vk::Memo
 		if (propertyFlags & vk::MemoryPropertyFlagBits::eHostVisible)
 		{
 			allocInfo.requiredFlags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;
+			static const bool persistent = [] {
+			const char *v = std::getenv("FLYCAST_VK_MAP");
+			return v && v[0] == '1' && v[1] == 0;
+		}();
+			if (persistent)
+				allocInfo.flags |= VMA_ALLOCATION_CREATE_MAPPED_BIT;
 			if (propertyFlags & vk::MemoryPropertyFlagBits::eHostCached)
 				allocInfo.preferredFlags |= VK_MEMORY_PROPERTY_HOST_CACHED_BIT;
 			if (propertyFlags & vk::MemoryPropertyFlagBits::eHostCoherent)

@@ -55,7 +55,7 @@ struct BufferData
 				memcpy(dataPtr, data[i], sizes[i]);
 			dataPtr = (u8 *)dataPtr + sizes[i];
 		}
-		allocation.UnmapMemory();
+		allocation.UnmapMemory(bufOffset, totalSize);
 	}
 
 	void download(u32 size, void *data, u32 bufOffset = 0) const
@@ -88,6 +88,12 @@ class BufferPacker
 {
 public:
 	BufferPacker();
+	void reset()
+	{
+		offset = 0;
+		chunks.clear();
+		chunkSizes.clear();
+	}
 
 	vk::DeviceSize addUniform(const void *p, size_t size) {
 		return add(p, size, uniformAlignment);

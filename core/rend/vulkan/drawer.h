@@ -19,6 +19,7 @@
     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
 */
 #pragma once
+#include <memory>
 #include "rend/transform_matrix.h"
 #include "vulkan.h"
 #include "buffer.h"
@@ -40,6 +41,17 @@ public:
 	}
 
 protected:
+	std::unique_ptr<BufferPacker> uploadPacker;
+	std::vector<u8> uploadUniforms;
+	BufferPacker& startUpload()
+	{
+		if (!uploadPacker)
+			uploadPacker = std::make_unique<BufferPacker>();
+		uploadPacker->reset();
+		uploadUniforms.clear();
+		return *uploadPacker;
+	}
+
 	VulkanContext *GetContext() const { return VulkanContext::Instance(); }
 	TileClipping SetTileClip(vk::CommandBuffer cmdBuffer, u32 val, vk::Rect2D& clipRect);
 	void SetBaseScissor(const vk::Extent2D& viewport = vk::Extent2D());
@@ -427,4 +439,3 @@ public:
 private:
 	vk::Image renderImage;
 };
-
