@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 10:37+0100\n"
-"PO-Revision-Date: 2026-12-31 07:40\n"
+"PO-Revision-Date: 2027-01-01 02:12\n"
 "Last-Translator: \n"
 "Language: sv_SE\n"
 "MIME-Version: 1.0\n"
@@ -429,7 +429,7 @@ msgstr "Slut på minne"
 
 #: core/hw/naomi/naomi_cart.cpp:515
 msgid "Error: Failed to load BIN/DAT file"
-msgstr "Fel: Misslyckades med att läsa in BIN/DAT-fil"
+msgstr "Fel: Det gick inte att läsa in BIN/DAT-fil"
 
 #: core/hw/naomi/naomi_cart.cpp:665 core/hw/naomi/multiboard.cpp:462
 #: core/hw/naomi/multiboard.cpp:479 core/ui/settings_controls.cpp:179
@@ -472,12 +472,12 @@ msgstr "Starta om till BIOS"
 #: core/reios/reios.cpp:663
 #, c-format
 msgid "Failed to open ELF %s"
-msgstr "Misslyckades med att öppna ELF %s"
+msgstr "Det gick inte att öppna ELF %s"
 
 #: core/reios/reios.cpp:672
 #, c-format
 msgid "Failed to locate bootfile %s"
-msgstr "Misslyckades med att hitta startfilen %s"
+msgstr "Det gick inte att hitta startfilen %s"
 
 #: core/reios/reios.cpp:685
 msgid "Naomi boot failure"
@@ -2729,7 +2729,7 @@ msgstr "Sparat tillstånd hittades inte"
 
 #: core/nullDC.cpp:332 core/nullDC.cpp:354 core/nullDC.cpp:368
 msgid "Failed to load state"
-msgstr "Misslyckades med att läsa in tillstånd"
+msgstr "Det gick inte att läsa in tillstånd"
 
 #: core/nullDC.cpp:332
 msgid "Not enough memory"
