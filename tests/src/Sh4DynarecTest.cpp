@@ -129,6 +129,10 @@ TEST_F(Sh4DynarecTest, FloatingPointTest)
 {
 	Sh4OpTest::FloatingPointTest();
 }
+TEST_F(Sh4DynarecTest, RoundingModeTest)
+{
+	Sh4OpTest::RoundingModeTest();
+}
 TEST_F(Sh4DynarecTest, DoubleFloatingPointTest)
 {
 	Sh4OpTest::DoubleFloatingPointTest();
