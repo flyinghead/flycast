@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 10:37+0100\n"
-"PO-Revision-Date: 2026-12-15 09:56\n"
+"PO-Revision-Date: 2027-01-01 21:51\n"
 "Last-Translator: \n"
 "Language: pt_PT\n"
 "MIME-Version: 1.0\n"
@@ -477,7 +477,7 @@ msgstr ""
 #: core/reios/reios.cpp:672
 #, c-format
 msgid "Failed to locate bootfile %s"
-msgstr ""
+msgstr "Falhou em localizar o arquivo de inicialização %s"
 
 #: core/reios/reios.cpp:685
 msgid "Naomi boot failure"
