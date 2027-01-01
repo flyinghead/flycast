@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 10:37+0100\n"
-"PO-Revision-Date: 2027-01-01 07:33\n"
+"PO-Revision-Date: 2027-01-01 20:34\n"
 "Last-Translator: \n"
 "Language: sv_SE\n"
 "MIME-Version: 1.0\n"
@@ -577,7 +577,7 @@ msgstr "Halv"
 
 #: core/ui/settings_video.cpp:172 core/ui/settings_network.cpp:40
 msgid "Native"
-msgstr "Inbyggt"
+msgstr "Originalupplösning"
 
 #: core/ui/settings_video.cpp:217
 msgid "Internal Resolution"
