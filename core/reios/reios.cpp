@@ -62,6 +62,21 @@ static void reios_pre_init()
 	}
 }
 
+static bool loadFile(const IsoFs::File& file, u8 *dest, u32 offset, u32 size)
+{
+	while (size != 0)
+	{
+		const u32 chunk = std::min(size, 8u * 2048u);
+		file.read(dest, chunk, offset);
+		dest += chunk;
+		offset += chunk;
+		size -= chunk;
+		if (p_sh4rcb->cntx.CpuRunning == 0)
+			return false;
+	}
+	return true;
+}
+
 static bool reios_locate_bootfile(const char* bootfile)
 {
 	if (disc == nullptr)
@@ -107,12 +122,14 @@ static bool reios_locate_bootfile(const char* bootfile)
 	if (descrambl)
 	{
 		std::vector<u8> buf(size);
-		bootFile->read(buf.data(), size, offset);
+		if (!loadFile(*bootFile, buf.data(), offset, size))
+			return false;
 		descrambl_buffer(buf.data(), dest, size);
 	}
 	else
 	{
-		bootFile->read(dest, size, offset);
+		if (!loadFile(*bootFile, dest, offset, size))
+			return false;
 	}
 
 	u8 data[24] = {0};
@@ -280,8 +297,8 @@ static void reios_sys_flashrom() {
 				u32 size = p_sh4rcb->cntx.r[6];
 
 				debugf("reios_sys_flashrom: FLASHROM_READ offs %x dest %08x size %x", offset, dest, size);
-				for (u32 i = 0; i < size; i++)
-					WriteMem8(dest++, flashrom->Read8(offset + i));
+					for (u32 i = 0; i < size; i++)
+						WriteMem8(dest++, flashrom->Read8(offset + i));
 
 				p_sh4rcb->cntx.r[0] = 0;
 			}
