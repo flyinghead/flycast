@@ -88,6 +88,20 @@ TEST_F(VulkanOITShaderTest, FragmentShader)
 	}
 }
 
+TEST_F(VulkanOITShaderTest, CombinedColorDepth)
+{
+	OITShaderManager::FragmentShaderParams params{};
+	params.pass = Pass::ColorDepth;
+	mgr.GetFragmentShader(params);
+	params.texture = true;
+	params.alphaTest = true;
+	mgr.GetFragmentShader(params);
+	params.twoVolume = true;
+	mgr.GetFragmentShader(params);
+	params.useBDA = true;
+	mgr.GetFragmentShader(params);
+}
+
 TEST_F(VulkanOITShaderTest, ModVolVertexShader)
 {
 	OITShaderManager::ModVolShaderParams params{};

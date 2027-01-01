@@ -59,7 +59,7 @@ vk::UniqueRenderPass RenderPasses::MakeRenderPass(bool initial, bool last, bool 
     vk::AttachmentReference colorInput(1, vk::ImageLayout::eShaderReadOnlyOptimal);
 
     std::array<vk::SubpassDescription, 3> subpasses = {
-    	// Depth and modvol pass	FIXME subpass 0 shouldn't reference the color attachment
+		// Depth and modvol pass	also used for combined color and depth
     	vk::SubpassDescription(vk::SubpassDescriptionFlags(), vk::PipelineBindPoint::eGraphics,
     			nullptr,
 				colorReference,
@@ -80,6 +80,8 @@ vk::UniqueRenderPass RenderPasses::MakeRenderPass(bool initial, bool last, bool 
     };
 
     std::vector<vk::SubpassDependency> dependencies = GetSubpassDependencies();
+    dependencies.emplace_back(0, 2, vk::PipelineStageFlagBits::eColorAttachmentOutput, vk::PipelineStageFlagBits::eFragmentShader,
+            vk::AccessFlagBits::eColorAttachmentWrite, vk::AccessFlagBits::eInputAttachmentRead, vk::DependencyFlagBits::eByRegion);
     dependencies.emplace_back(vk::SubpassExternal, 1, vk::PipelineStageFlagBits::eFragmentShader, vk::PipelineStageFlagBits::eColorAttachmentOutput,
     		vk::AccessFlagBits::eInputAttachmentRead, vk::AccessFlagBits::eColorAttachmentWrite, vk::DependencyFlagBits::eByRegion);
     // The OP+PT color and depth/stencil attachments and the OIT storage buffers are shared by consecutive

@@ -390,7 +390,7 @@ void OITPipelineManager::CreatePipeline(u32 listType, bool autosort, const PolyP
 	vk::PipelineColorBlendAttachmentState pipelineColorBlendAttachmentState;
 	vk::ColorComponentFlags colorComponentFlags(vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG | vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA);
 	// Apparently punch-through polys support blending, or at least some combinations
-	if (listType == ListType_Punch_Through || pass == Pass::Color)
+	if (listType == ListType_Punch_Through || pass == Pass::Color || pass == Pass::ColorDepth)
 	{
 		u32 src = pp.tsp.SrcInstr;
 		u32 dst = pp.tsp.DstInstr;
@@ -477,7 +477,7 @@ void OITPipelineManager::CreatePipeline(u32 listType, bool autosort, const PolyP
 	  &pipelineDynamicStateCreateInfo,            // pDynamicState
 	  *pipelineLayout,                            // layout
 	  renderPasses->GetRenderPass(true, true),    // renderPass
-	  pass == Pass::Depth ? (listType == ListType_Translucent ? 2 : 0) : 1 // subpass
+	  pass == Pass::ColorDepth ? 0 : pass == Pass::Depth ? (listType == ListType_Translucent ? 2 : 0) : 1 // subpass
 	);
 
 	pipelines[hash(listType, autosort, &pp, pass, gpuPalette, useBDA)] = GetContext()->GetDevice().createGraphicsPipelineUnique(GetContext()->GetPipelineCache(),
