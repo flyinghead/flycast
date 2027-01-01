@@ -96,7 +96,7 @@ static void setHostRoundingMode(u32 roundingMode, u32 denorm2zero)
 					"and    %0, %0, %1  \n\t"
 					"orr    %0, %0, %2  \n\t"
 					"fmxr   fpscr, %0   \n\t"
-					: "=r"(raa)
+					: "=&r"(raa)
 					: "r"(offMask), "r"(onMask)
 				);
 		#endif

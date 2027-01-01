@@ -17,6 +17,7 @@
     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
  */
 #pragma once
+#include <cfloat>
 #include <set>
 #define GTEST_DONT_DEFINE_ASSERT_EQ 1
 #include "gtest/gtest.h"
@@ -1347,6 +1348,21 @@ protected:
 		ASSERT_EQ(fr(6), 0.f);	// sin
 		ASSERT_EQ(fr(7), -1.f);	// cos
 		AssertState();
+	}
+
+	void RoundingModeTest()
+	{
+		for (u32 rm : { 0, 1, 0 })
+		{
+			ClearRegs();
+			r(1) = rm;
+			fr(2) = 1.f;
+			fr(3) = 0.75f * FLT_EPSILON;
+			PrepareOp(0x416A, 0xF230);	// lds r1, fpscr; fadd fr3, fr2
+			RunOp(2);
+			ASSERT_EQ(fr(2), rm == 0 ? 1.f + FLT_EPSILON : 1.f);
+			AssertState();
+		}
 	}
 
 	void DoubleFloatingPointTest()

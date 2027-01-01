@@ -133,7 +133,7 @@ static void enable_runfast()
 		"and	%0, %0, %1			\n\t"	//r0 = r0 & 0x04086060
 		"orr	%0, %0, %2			\n\t"	//r0 = r0 | 0x03000000
 		"fmxr	fpscr, %0			\n\t"	//FPSCR = r0
-		: "=r"(r)
+		: "=&r"(r)
 		: "r"(x), "r"(y)
 	);
 
