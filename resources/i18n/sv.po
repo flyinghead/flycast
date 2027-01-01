@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 10:37+0100\n"
-"PO-Revision-Date: 2027-01-01 02:12\n"
+"PO-Revision-Date: 2027-01-01 07:33\n"
 "Last-Translator: \n"
 "Language: sv_SE\n"
 "MIME-Version: 1.0\n"
@@ -577,7 +577,7 @@ msgstr "Halv"
 
 #: core/ui/settings_video.cpp:172 core/ui/settings_network.cpp:40
 msgid "Native"
-msgstr "Inbyggd"
+msgstr "Inbyggt"
 
 #: core/ui/settings_video.cpp:217
 msgid "Internal Resolution"
@@ -593,7 +593,7 @@ msgstr "Heltalsskalning"
 
 #: core/ui/settings_video.cpp:220
 msgid "Scales the output by the maximum integer multiple allowed by the display resolution."
-msgstr "Skalar utdata med det maximala heltal som tillåts av skärmupplösningen."
+msgstr "Skalar utdata med den största heltalsfaktor som ryms i skärmupplösningen."
 
 #: core/ui/settings_video.cpp:221
 msgid "Linear Interpolation"
@@ -1114,11 +1114,11 @@ msgstr "Datamapp"
 
 #: core/ui/settings_general.cpp:329
 msgid "The folder containing BIOS files, as well as saved VMUs and states"
-msgstr "Mappen som innehåller BIOS-filer samt sparade VMU-data och tillstånd"
+msgstr "Mappen som innehåller BIOS-filer samt sparade VMU-data och speltillstånd"
 
 #: core/ui/settings_general.cpp:334
 msgid "Home Folder"
-msgstr "Hemmapp"
+msgstr "Hemkatalog"
 
 #: core/ui/settings_general.cpp:343
 msgctxt "action"
@@ -1200,7 +1200,7 @@ msgstr "Välj färgtema för grafiskt gränssnitt."
 
 #: core/ui/settings_general.cpp:396
 msgid "Hide Legacy Naomi Roms"
-msgstr "Dölj föråldrade Naomi-roms"
+msgstr "Dölj äldre Naomi-ROM-filer"
 
 #: core/ui/settings_general.cpp:397
 #| msgid "Hide .bin, .dat and .lst files from the content browser"
@@ -1217,7 +1217,7 @@ msgstr "Använd Android Storage Access Framework-filväljaren för att välja ma
 
 #: core/ui/settings_general.cpp:404
 msgid "Automatic State:"
-msgstr "Automatiskt tillstånd:"
+msgstr "Automatiskt sparat tillstånd:"
 
 #: core/ui/settings_general.cpp:405 core/ui/gui_cheats.cpp:104
 msgid "Load"
@@ -1233,7 +1233,7 @@ msgstr "Spara"
 
 #: core/ui/settings_general.cpp:409
 msgid "Save the state of the game when stopping"
-msgstr "Spara tillståndet för spelet vid stopp"
+msgstr "Spara spelets tillstånd när det avslutas"
 
 #: core/ui/settings_general.cpp:410
 msgid "Naomi Free Play"
@@ -1269,7 +1269,7 @@ msgstr "Visar meddelanden om prestationer i spelet."
 
 #: core/ui/settings_general.cpp:422
 msgid "Enable RetroAchievements hardcore mode. Using cheats and loading a state are not allowed in this mode."
-msgstr "Aktivera RetroAchievements hardcore-läge. Det är inte tillåtet att använda fusk eller läsa in ett tillstånd i det här läget."
+msgstr "Aktivera hardcore-läget i RetroAchievements. Fusk och inläsning av sparade tillstånd är inte tillåtna i detta läge."
 
 #: core/ui/settings_general.cpp:423
 msgid "Username"
@@ -2185,7 +2185,7 @@ msgstr "auto - Automatiskt val av drivrutin"
 
 #: core/ui/settings_audio.cpp:80
 msgid "The audio driver to use"
-msgstr "Ljuddrivrutin att använda"
+msgstr "Ljuddrivrutin som ska användas"
 
 #: core/ui/gui_cheats.cpp:45
 msgid "ADD CHEAT"
