@@ -220,6 +220,14 @@ private:
 	};
 	std::vector<Slave> slaves;
 
+	Slave *findSlave(const sockaddr_in *addr)
+	{
+		for (auto& s : slaves)
+			if (s.addr.sin_port == addr->sin_port && s.addr.sin_addr.s_addr == addr->sin_addr.s_addr)
+				return &s;
+		return nullptr;
+	}
+
 	// Client stuff
 	u32 serverIp;
 

@@ -203,13 +203,7 @@ bool NaomiNetwork::receive(const sockaddr_in *addr, const Packet *packet, u32 si
 			break;
 		if (!_startNow)
 		{
-			Slave *slave = nullptr;
-			for (auto& s : slaves)
-				if (s.addr.sin_port == addr->sin_port && s.addr.sin_addr.s_addr == addr->sin_addr.s_addr)
-				{
-					slave = &s;
-					break;
-				}
+			Slave *slave = findSlave(addr);
 			if (slave == nullptr)
 			{
 				if (maxSlots != 0 && slaves.size() >= (unsigned)maxSlots - 1)
@@ -249,6 +243,11 @@ bool NaomiNetwork::receive(const sockaddr_in *addr, const Packet *packet, u32 si
 				slave = &slaves[reply.sync.nodeId - 1];
 				send(&slave->addr, &reply, reply.size());
 			}
+		}
+		else if (findSlave(addr) != nullptr)
+		{
+			// It asked again before our reply got there. A NAK would end its link
+			DEBUG_LOG(NETWORK, "Late request from a connected slave");
 		}
 		else
 		{
