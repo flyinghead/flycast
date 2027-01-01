@@ -631,6 +631,62 @@ void SCIFRegisters::term()
 	super::term();
 }
 
+// SCI (SCSMR1, SCSCR1 and SCSSR1 bits)
+constexpr u8 SCSMR1_CA = 0x80;		// clocked synchronous mode
+constexpr u8 SCSCR1_TE = 0x20;		// transmit enable
+constexpr u8 SCSCR1_RE = 0x10;		// receive enable
+constexpr u8 SCSSR1_TDRE = 0x80;	// transmit data register empty
+constexpr u8 SCSSR1_RDRF = 0x40;	// receive data register full
+constexpr u8 SCSSR1_ORER = 0x20;	// overrun error
+constexpr u8 SCSSR1_FER = 0x10;		// framing error
+constexpr u8 SCSSR1_PER = 0x08;		// parity error
+constexpr u8 SCSSR1_TEND = 0x04;	// transmit end
+constexpr u8 SCSSR1_MPBT = 0x01;	// multiprocessor bit transfer
+
+// Nothing is connected to the SCI port: transfers complete immediately and only ones are received.
+static void SCI_transfer()
+{
+	if (!(SCI_SCSCR1 & SCSCR1_TE))
+	{
+		SCI_SCSSR1 |= SCSSR1_TDRE | SCSSR1_TEND;
+		return;
+	}
+	const bool synchronous = SCI_SCSMR1 & SCSMR1_CA;
+	// synchronous transfers are suspended until the overrun error is cleared
+	if ((SCI_SCSSR1 & SCSSR1_TDRE) || (synchronous && (SCI_SCSSR1 & SCSSR1_ORER)))
+		return;
+
+	SCI_SCSSR1 |= SCSSR1_TDRE | SCSSR1_TEND;
+	// a byte is received for each byte sent in synchronous mode
+	if (synchronous && (SCI_SCSCR1 & SCSCR1_RE))
+	{
+		if (SCI_SCSSR1 & SCSSR1_RDRF)
+		{
+			SCI_SCSSR1 |= SCSSR1_ORER;
+		}
+		else
+		{
+			SCI_SCRDR1 = 0xff;
+			SCI_SCSSR1 |= SCSSR1_RDRF;
+		}
+	}
+}
+
+static void SCSCR1_write(u32 addr, u8 data)
+{
+	SCI_SCSCR1 = data;
+	SCI_transfer();
+}
+
+static void SCSSR1_write(u32 addr, u8 data)
+{
+	// these flags can only be cleared
+	constexpr u8 flags = SCSSR1_TDRE | SCSSR1_RDRF | SCSSR1_ORER | SCSSR1_FER | SCSSR1_PER;
+	SCI_SCSSR1 &= (data & flags) | (u8)~(flags | SCSSR1_MPBT);
+	SCI_SCSSR1 |= data & SCSSR1_MPBT;
+	SCI_transfer();
+}
+
 void SCIRegisters::init()
 {
 	super::init();
@@ -638,9 +694,9 @@ void SCIRegisters::init()
 	// Serial Communication Interface
 	setRW<SCI_SCSMR1_addr, u8>();
 	setRW<SCI_SCBRR1_addr, u8>();
-	setRW<SCI_SCSCR1_addr, u8>();
+	setWriteHandler<SCI_SCSCR1_addr>(SCSCR1_write);
 	setRW<SCI_SCTDR1_addr, u8>();
-	setRW<SCI_SCSSR1_addr, u8, 0xf9>();
+	setWriteHandler<SCI_SCSSR1_addr>(SCSSR1_write);
 	setReadOnly<SCI_SCRDR1_addr, u8>();
 	setRW<SCI_SCSPTR1_addr, u8, 0x8f>();
 
