@@ -185,6 +185,19 @@ private:
 		FirstData
 	};
 
+	// Cabinets can only link if they all have the same. Raise it when the packets change
+	static constexpr u16 LINK_VERSION = 1;
+	// "FC". A request without it comes from an older Flycast
+	static constexpr u16 REQUEST_MAGIC = 0x4346;
+	// The floating point rules. Cabinets use the newest that all of them know
+	static constexpr u16 FPU_LEGACY = 0;	// FpuMode::NetplayLegacy
+	static constexpr u16 FPU_NEWEST = FPU_LEGACY;	// the newest that this Flycast knows
+
+	enum NackReason : u16 {
+		Refused,
+		OtherVersion
+	};
+
 	#pragma pack(push, 1)
 	struct Packet
 	{
@@ -198,8 +211,17 @@ private:
 				u32 nextNodeIp;
 			} sync;
 			struct {
+				u16 magic;
+				u16 linkVersion;
+				u16 newestFpu;	// the newest rules this cabinet knows
+			} request;
+			struct {
 				u16 nodeCount;
+				u16 fpu;	// the rules all cabinets use. Only FPU_LEGACY exists, so nobody reads it yet
 			} start;
+			struct {
+				NackReason reason;
+			} nack;
 			struct {
 				u16 packetNumber;
 				u8 payload[0x4000];
@@ -215,6 +237,8 @@ private:
 			size_t sz = sizeof(type);
 			switch (type) {
 			case SyncReq:
+				sz += sizeof(request);
+				break;
 			case SyncReply:
 				sz += sizeof(sync);
 				break;
@@ -227,6 +251,9 @@ private:
 			case Ready:
 			case FirstData:
 				sz += sizeof(ring.cabinets) + dataSize;
+				break;
+			case NAck:
+				sz += sizeof(nack);
 				break;
 			default:
 				break;
@@ -286,9 +313,16 @@ private:
 
 	bool receive(const sockaddr_in *addr, const Packet *packet, u32 size);
 
-	void sendAck(const sockaddr_in *addr, bool ack = true)
+	void sendAck(const sockaddr_in *addr)
 	{
-		Packet packet(ack ? Ack : NAck);
+		Packet packet(Ack);
+		send(addr, &packet, packet.size());
+	}
+
+	void sendNack(const sockaddr_in *addr, NackReason reason)
+	{
+		Packet packet(NAck);
+		packet.nack.reason = reason;
 		send(addr, &packet, packet.size());
 	}
 
@@ -316,6 +350,7 @@ private:
 	std::vector<u8> firstData;
 	int firstDataCabinets = 0;
 	bool _startNow = false;
+	bool refusedVersion = false;	// a cabinet with another version tried to connect
 	int maxSlots = 0;
 	bool satelliteSupported = false;
 
@@ -324,6 +359,7 @@ private:
 	{
 		int state;
 		sockaddr_in addr;
+		u16 newestFpu;
 	};
 	std::vector<Slave> slaves;
 
