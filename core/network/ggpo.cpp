@@ -26,6 +26,7 @@
 #include "oslib/oslib.h"
 #include "oslib/i18n.h"
 #include "net_platform.h"
+#include "hw/sh4/fpu_mode.h"
 #include "hw/sh4/sh4_sched.h"
 #include <algorithm>
 
@@ -341,6 +342,7 @@ static bool on_event(GGPOEvent *info)
 		os_notify(T("Synchronizing with peer"), 2000);
 		break;
 	case GGPO_EVENTCODE_SYNCHRONIZED_WITH_PEER:
+		setNetplayFpuMode(info->u.synchronized.version);
 		INFO_LOG(NETWORK, "Synchronized with peer %d", info->u.synchronized.player);
 		os_notify(T("Synchronized with peer"), 2000);
 		break;
@@ -669,7 +671,7 @@ void startSession(int localPort, int localPlayerNum)
 	}
 
 	GGPOErrorCode result = ggpo_start_session(&ggpoSession, &cb, settings.content.gameId.c_str(), MAX_PLAYERS, inputSize, localPort,
-			&verif, sizeof(verif));
+			&verif, sizeof(verif), NEWEST_NETPLAY_MODE);
 	if (result != GGPO_OK)
 	{
 		WARN_LOG(NETWORK, "GGPO start session failed: %d", result);

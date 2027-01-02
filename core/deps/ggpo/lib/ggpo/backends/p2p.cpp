@@ -19,7 +19,8 @@ Peer2PeerBackend::Peer2PeerBackend(GGPOSessionCallbacks *cb,
                                    int num_players,
                                    int input_size,
 								   const void *verification,
-								   int verification_size) :
+								   int verification_size,
+								   uint8 version) :
     _sync(_local_connect_status),
 	_endpoints(nullptr),
     _num_spectators(0),
@@ -49,8 +50,10 @@ Peer2PeerBackend::Peer2PeerBackend(GGPOSessionCallbacks *cb,
    _udp.Init(localport, &_poll, this);
 
    _endpoints = new UdpProtocol[_num_players];
-   for (int i = 0; i < _num_players; i++)
+   for (int i = 0; i < _num_players; i++) {
 	   _endpoints[i].SetVerificationData(verification, verification_size);
+	   _endpoints[i].SetVersion(version);
+   }
    memset(_local_connect_status, 0, sizeof(_local_connect_status));
    for (unsigned i = 0; i < ARRAY_SIZE(_local_connect_status); i++) {
       _local_connect_status[i].last_frame = -1;
@@ -446,6 +449,7 @@ Peer2PeerBackend::OnUdpProtocolEvent(UdpProtocol::Event &evt, GGPOPlayerHandle h
    case UdpProtocol::Event::Synchronzied:
       info.code = GGPO_EVENTCODE_SYNCHRONIZED_WITH_PEER;
       info.u.synchronized.player = handle;
+      info.u.synchronized.version = evt.u.synchronized.version;
       _callbacks.on_event(&info);
 
       CheckInitialSync();

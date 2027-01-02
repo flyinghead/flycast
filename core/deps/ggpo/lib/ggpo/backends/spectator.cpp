@@ -130,6 +130,7 @@ SpectatorBackend::OnUdpProtocolEvent(UdpProtocol::Event &evt)
       if (_synchronizing) {
          info.code = GGPO_EVENTCODE_SYNCHRONIZED_WITH_PEER;
          info.u.synchronized.player = 0;
+         info.u.synchronized.version = evt.u.synchronized.version;
          _callbacks.on_event(&info);
 
          info.code = GGPO_EVENTCODE_RUNNING;

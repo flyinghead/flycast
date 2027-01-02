@@ -50,6 +50,7 @@ struct UdpMsg
       struct {
          uint32      random_reply;    /* OK, here's your random data back */
          uint8       verification_failure; /* set to one by peer if verification failed */
+         uint8       version;         /* missing if the peer is too old. Old peers ignore it */
       } sync_reply;
       
       struct {
