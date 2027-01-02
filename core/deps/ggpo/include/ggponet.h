@@ -13,6 +13,7 @@ extern "C" {
 #endif
 
 #include <stdarg.h>
+#include <stdint.h>
 
 // On windows, export at build time and import at runtime.
 // ELF systems don't need an explicit export/import.
@@ -184,6 +185,7 @@ typedef struct {
       } synchronizing;
       struct {
          GGPOPlayerHandle  player;
+         int               version;	// 0 if the peer is too old to send it
       } synchronized;
       struct {
          GGPOPlayerHandle  player;
@@ -346,6 +348,9 @@ typedef struct GGPONetworkStats {
  *
  * verification_size - Size of the verification data. Can be set to zero to not exchange verification data.
  * Maximum size is 256 bytes.
+ *
+ * version - A number that each peer receives in the GGPO_EVENTCODE_SYNCHRONIZED_WITH_PEER event.
+ * Unlike the verification data, it may differ between peers.
  */
 GGPO_API GGPOErrorCode __cdecl ggpo_start_session(GGPOSession **session,
                                                   GGPOSessionCallbacks *cb,
@@ -354,7 +359,8 @@ GGPO_API GGPOErrorCode __cdecl ggpo_start_session(GGPOSession **session,
                                                   int input_size,
                                                   unsigned short localport,
 												  const void *verification,
-												  int verification_size);
+												  int verification_size,
+												  uint8_t version);
 
 
 /*

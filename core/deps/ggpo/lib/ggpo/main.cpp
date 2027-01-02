@@ -31,7 +31,8 @@ ggpo_start_session(GGPOSession **session,
                    int input_size,
                    unsigned short localport,
 				   const void *verification,
-				   int verification_size)
+				   int verification_size,
+				   uint8_t version)
 {
 	try {
 	   *session= (GGPOSession *)new Peer2PeerBackend(cb,
@@ -40,7 +41,8 @@ ggpo_start_session(GGPOSession **session,
 													 num_players,
 													 input_size,
 													 verification,
-													 verification_size);
+													 verification_size,
+													 version);
 	   return GGPO_OK;
 	} catch (const GGPOException& e) {
 	   ERROR_LOG(NETWORK, "GGPOException in ggpo_start_session: %s", e.what());

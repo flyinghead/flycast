@@ -18,6 +18,7 @@
  */
 #include "naomi_network.h"
 #include "hw/naomi/naomi_flashrom.h"
+#include "hw/sh4/fpu_mode.h"
 #include "cfg/option.h"
 #include "stdclass.h"
 #include "oslib/oslib.h"
@@ -83,6 +84,7 @@ bool NaomiNetwork::startNetwork()
 	slotId = 0;
 	slotCount = 0;
 	slaves.clear();
+	refusedVersion = false;
 
 	using namespace std::chrono;
 
@@ -100,7 +102,7 @@ bool NaomiNetwork::startNetwork()
 
 			std::string notif;
 			if (slaves.empty()) {
-				notif = T("Waiting for players...");
+				notif = refusedVersion ? T("A cabinet runs a different version of Flycast") : T("Waiting for players...");
 			}
 			else {
 				notif = strprintf(translatePlural("%d player connected. Waiting...", "%d players connected. Waiting...", slaves.size()),
@@ -123,6 +125,10 @@ bool NaomiNetwork::startNetwork()
 			slotCount = slaves.size() + 1;
 			Packet packet(Start);
 			packet.start.nodeCount = slotCount;
+			packet.start.fpu = NEWEST_NETPLAY_MODE;
+			for (const auto& slave : slaves)
+				packet.start.fpu = std::min(packet.start.fpu, slave.newestFpu);
+			setNetplayFpuMode(packet.start.fpu);
 			for (auto& slave : slaves)
 				send(&slave.addr, &packet, packet.size());
 
@@ -175,6 +181,9 @@ bool NaomiNetwork::startNetwork()
 			if (slotId == 0)
 			{
 				Packet packet(SyncReq);
+				packet.request.magic = REQUEST_MAGIC;
+				packet.request.linkVersion = LINK_VERSION;
+				packet.request.newestFpu = NEWEST_NETPLAY_MODE;
 				sockaddr_in serverAddr{};
 				serverAddr.sin_family = AF_INET;
 				serverAddr.sin_port = htons(serverPort);
@@ -193,6 +202,23 @@ bool NaomiNetwork::startNetwork()
 	return false;
 }
 
+void NaomiNetwork::receiveData(u16 number, const u8 *data, size_t size)
+{
+	if (number < slotCount)
+		// The first packets of a link: the previous cabinet already has everybody's first data
+		firstDataCabinets = slotCount - 1;
+	if (acceptAnyNumber)
+	{
+		nextNumber = number;
+		acceptAnyNumber = false;
+	}
+	// A packet that was already returned, or one of the last link, is far ahead because the numbers wrap around
+	const bool tooOld = (u16)(number - nextNumber) >= 32;
+	const bool alreadyHere = std::any_of(received.begin(), received.end(), [number](const DataPacket& p) { return p.number == number; });
+	if (!tooOld && !alreadyHere)
+		received.push_back({ number, std::vector<u8>(data, data + size) });
+}
+
 bool NaomiNetwork::receive(const sockaddr_in *addr, const Packet *packet, u32 size)
 {
 	DEBUG_LOG(NETWORK, "Received port %d pckt %d size %x", ntohs(addr->sin_port), packet->type, size - (u32)packet->size(0));
@@ -201,28 +227,29 @@ bool NaomiNetwork::receive(const sockaddr_in *addr, const Packet *packet, u32 si
 	case SyncReq:
 		if (!config::ActAsServer)
 			break;
+		if (packet->request.magic != REQUEST_MAGIC || packet->request.linkVersion != LINK_VERSION)
+		{
+			WARN_LOG(NETWORK, "A cabinet with another link version tried to connect");
+			refusedVersion = true;
+			sendNack(addr, OtherVersion);
+			break;
+		}
 		if (!_startNow)
 		{
-			Slave *slave = nullptr;
-			for (auto& s : slaves)
-				if (s.addr.sin_port == addr->sin_port && s.addr.sin_addr.s_addr == addr->sin_addr.s_addr)
-				{
-					slave = &s;
-					break;
-				}
+			Slave *slave = findSlave(addr);
 			if (slave == nullptr)
 			{
 				if (maxSlots != 0 && slaves.size() >= (unsigned)maxSlots - 1)
 				{
 					INFO_LOG(NETWORK, "Server is full. Sending NAK");
-					Packet reply(NAck);
-					send(addr, &reply, reply.size());
+					sendNack(addr, Refused);
 					break;
 				}
 				slaves.push_back(Slave());
 				slave = &slaves.back();
 				slave->state = 0; // unused
 				slave->addr = *addr;
+				slave->newestFpu = packet->request.newestFpu;
 			}
 			Packet reply(SyncReply);
 			reply.sync.nodeId = (u16)(slave - &slaves[0] + 1);
@@ -250,11 +277,15 @@ bool NaomiNetwork::receive(const sockaddr_in *addr, const Packet *packet, u32 si
 				send(&slave->addr, &reply, reply.size());
 			}
 		}
+		else if (findSlave(addr) != nullptr)
+		{
+			// It asked again before our reply got there. A NAK would end its link
+			DEBUG_LOG(NETWORK, "Late request from a connected slave");
+		}
 		else
 		{
 			INFO_LOG(NETWORK, "Server has already started. Sending NAK");
-			Packet reply(NAck);
-			send(addr, &reply, reply.size());
+			sendNack(addr, Refused);
 		}
 		break;
 
@@ -275,25 +306,34 @@ bool NaomiNetwork::receive(const sockaddr_in *addr, const Packet *packet, u32 si
 		if (!_startNow)
 		{
 			slotCount = packet->start.nodeCount;
+			setNetplayFpuMode(packet->start.fpu);
 			sendAck(addr);
 			_startNow = true;
 		}
 		break;
 
 	case Data:
-		if (!receivedData.empty())
-			INFO_LOG(NETWORK, "Received packet overwritten");
-		receivedData.resize(size - packet->size(0));
-		memcpy(receivedData.data(), packet->data.payload, receivedData.size());
-		packetNumber = packet->data.packetNumber;
-		// TODO? sendAck(peer, port);
+		receiveData(packet->data.packetNumber, packet->data.payload, size - packet->size(0));
 		return true;
+
+	case Ready:
+		readyBefore = std::max<int>(readyBefore, packet->ring.cabinets);
+		break;
+
+	case FirstData:
+		firstDataCabinets = std::max<int>(firstDataCabinets, packet->ring.cabinets);
+		firstData.assign(packet->ring.payload, (const u8 *)packet + size);
+		// It is only sent once all cabinets are ready
+		readyBefore = slotCount - 1;
+		break;
 
 	case Ack:
 		break;
 
 	case NAck:
 		WARN_LOG(NETWORK, "NAK received");
+		if (packet->nack.reason == OtherVersion)
+			throw Exception("The main cabinet runs a different version of Flycast");
 		throw Exception("Server has already started");
 		break;
 

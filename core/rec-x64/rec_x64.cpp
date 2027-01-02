@@ -9,6 +9,7 @@
 using namespace Xbyak::util;
 
 #include "types.h"
+#include "hw/sh4/fpu_mode.h"
 #include "hw/sh4/sh4_opcode_list.h"
 #include "hw/sh4/dyna/ngen.h"
 #include "hw/sh4/modules/mmu.h"
@@ -23,6 +24,9 @@ using namespace Xbyak::util;
 #include "cfg/option.h"
 
 static void (*mainloop)();
+// Blocks run while more cycles than this are left in the time slice.
+// -1 in NetplayStandard: a block also runs at 0, like on ARM
+static int sliceEnd;
 static void (*handleException)();
 
 static u64 jmp_rsp;
@@ -448,14 +452,18 @@ public:
 					{
 						movss(rd, rs1);
 					}
-					if (cpu.has(Cpu::tFMA) && !config::GGPOEnable)
-						vfmadd231ss(rd, rs2, rs3);
-					else
+					const bool hasFma = cpu.has(Cpu::tFMA);
+					if (getFpuMode() == FpuMode::NetplayLegacy
+							|| (getFpuMode() == FpuMode::HostNative && !hasFma))
 					{
 						movss(xmm0, rs2);
 						mulss(xmm0, rs3);
 						addss(rd, xmm0);
 					}
+					else if (hasFma)
+						vfmadd231ss(rd, rs2, rs3);
+					else
+						genFmacWithoutFma(rd, rs2, rs3);
 				}
 				break;
 #endif
@@ -467,6 +475,8 @@ public:
 					shil_chf[op.op](&op);
 				break;
 			}
+			if (getFpuMode() >= FpuMode::NetplayStandard)
+				genStandardNaN(op);
 			regalloc.OpEnd(&op);
 		}
 		regalloc.Cleanup();
@@ -704,7 +714,8 @@ public:
 		call(rax);
 		mov(rax, (uintptr_t)&sh4ctx.cycle_counter);
 		mov(ecx, dword[rax]);
-		test(ecx, ecx);
+		mov(rdx, (uintptr_t)&sliceEnd);
+		cmp(ecx, dword[rdx]);
 		jg(slice_loop);
 
 		add(ecx, SH4_TIMESLICE);
@@ -1280,6 +1291,79 @@ private:
 			restoreXmmRegisters();
 	}
 
+	// rd += a * b, rounded once like FMA. a may be xmm1 and b may be xmm2
+	void genFmacWithoutFma(const Xbyak::Xmm& rd, const Xbyak::Xmm& a, const Xbyak::Xmm& b)
+	{
+		Xbyak::Label done, exact;
+
+		// In double precision, the product is exact
+		pxor(xmm0, xmm0);		// cvtss2sd would wait for the old value
+		cvtss2sd(xmm0, a);
+		if (b != xmm2)
+			pxor(xmm2, xmm2);
+		cvtss2sd(xmm2, b);
+		mulsd(xmm0, xmm2);
+		pxor(xmm1, xmm1);
+		cvtss2sd(xmm1, rd);
+		movsd(xmm2, xmm0);		// product
+		addsd(xmm0, xmm1);		// sum
+		// The sum was rounded to a double, and is now rounded again to a float.
+		// That only goes wrong when the double is exactly halfway between two floats
+		movd(eax, xmm0);
+		and_(eax, 0x1fffffff);	// the bits that don't fit in a float
+		cmp(eax, 0x10000000);
+		jne(done);
+
+		// What the first rounding lost: (rd - (sum - product)) + (product - (sum - (sum - product)))
+		movsd(xmm3, xmm0);
+		subsd(xmm3, xmm2);		// sum - product
+		subsd(xmm1, xmm3);
+		movq(rax, xmm0);
+		subsd(xmm0, xmm3);
+		subsd(xmm2, xmm0);
+		addsd(xmm1, xmm2);		// lost
+		movq(rcx, xmm1);
+		lea(rdx, ptr[rcx + rcx]);
+		test(rdx, rdx);
+		jz(exact);				// nothing lost: it really is halfway
+		// Move the sum by one bit towards the exact result
+		xor_(rcx, rax);
+		sar(rcx, 63);			// 0 if both have the same sign, -1 if not
+		lea(rax, ptr[rax + rcx * 2 + 1]);
+		L(exact);
+		movq(xmm0, rax);
+
+		L(done);
+		cvtsd2ss(rd, xmm0);
+	}
+
+	// Replaces a NaN result by the one of FpuMode::NetplayStandard. fixNaN() does it for FIPR and FTRV
+	void genStandardNaN(const shil_opcode& op)
+	{
+		switch (op.op)
+		{
+		case shop_fadd:
+		case shop_fsub:
+		case shop_fmul:
+		case shop_fdiv:
+		case shop_fmac:
+		case shop_fsqrt:
+		case shop_fsrra:
+			{
+				Xbyak::Xmm rd = regalloc.MapXRegister(op.rd);
+				Xbyak::Label notNaN;
+				ucomiss(rd, rd);
+				jnp(notNaN);
+				mov(eax, 0x7fc00000);
+				movd(rd, eax);
+				L(notNaN);
+			}
+			break;
+		default:
+			break;
+		}
+	}
+
 	struct CC_PS
 	{
 		CanonicalParamType type;
@@ -1347,6 +1431,7 @@ public:
 	void mainloop(void *) override
 	{
 		verify(::mainloop != nullptr);
+		sliceEnd = getFpuMode() >= FpuMode::NetplayStandard ? -1 : 0;
 		try {
 			::mainloop();
 		} catch (const SH4ThrownException& ex) {

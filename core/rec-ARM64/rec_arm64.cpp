@@ -31,6 +31,7 @@ using namespace vixl::aarch64;
 
 //#define NO_BLOCK_LINKING
 
+#include "hw/sh4/fpu_mode.h"
 #include "hw/sh4/sh4_opcode_list.h"
 
 #include "hw/sh4/sh4_mmr.h"
@@ -877,7 +878,13 @@ public:
 				break;
 
 			case shop_fmac:
-				Fmadd(regalloc.MapVRegister(op.rd), regalloc.MapVRegister(op.rs3), regalloc.MapVRegister(op.rs2), regalloc.MapVRegister(op.rs1));
+				if (getFpuMode() == FpuMode::NetplayLegacy)
+				{
+					Fmul(s0, regalloc.MapVRegister(op.rs2), regalloc.MapVRegister(op.rs3));
+					Fadd(regalloc.MapVRegister(op.rd), regalloc.MapVRegister(op.rs1), s0);
+				}
+				else
+					Fmadd(regalloc.MapVRegister(op.rd), regalloc.MapVRegister(op.rs3), regalloc.MapVRegister(op.rs2), regalloc.MapVRegister(op.rs1));
 				break;
 
 			case shop_fsrra:

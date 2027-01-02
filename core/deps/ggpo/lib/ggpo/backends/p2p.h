@@ -18,7 +18,7 @@
 class Peer2PeerBackend : public IQuarkBackend, IPollSink, Udp::Callbacks {
 public:
    Peer2PeerBackend(GGPOSessionCallbacks *cb, const char *gamename, uint16 localport, int num_players, int input_size,
-		   const void *verification, int verification_size);
+		   const void *verification, int verification_size, uint8 version);
    virtual ~Peer2PeerBackend();
 
 

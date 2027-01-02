@@ -374,7 +374,7 @@ sh4op(i1111_nnnn_1011_1101)
 	if (ctx->fpscr.PR == 1)
 	{
 		u32 *p = &ctx->fpul;
-		*((float *)p) = (float)getDRn(ctx, op);
+		*((float *)p) = fixNaN((float)getDRn(ctx, op));
 	}
 	else
 	{
@@ -389,7 +389,7 @@ sh4op(i1111_nnnn_1010_1101)
 	if (ctx->fpscr.PR == 1)
 	{
 		u32 *p = &ctx->fpul;
-		setDRn(ctx, op, (double)*((float *)p));
+		setDRn(ctx, op, fixNaN64((double)*((float *)p)));
 	}
 	else
 	{

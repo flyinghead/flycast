@@ -494,6 +494,7 @@ UdpProtocol::OnSyncRequest(UdpMsg *msg, int len)
    }
    UdpMsg *reply = new UdpMsg(UdpMsg::SyncReply);
    reply->u.sync_reply.random_reply = msg->u.sync_request.random_request;
+   reply->u.sync_reply.version = version;
    // Calculate incoming verif data size
    msg->verification_size = 0;
    int msgVerifSize = len - msg->PacketSize();
@@ -541,7 +542,10 @@ UdpProtocol::OnSyncReply(UdpMsg *msg, int len)
    Log("udpproto%d | Checking sync state (%d round trips remaining).", _queue, _state.sync.roundtrips_remaining);
    if (--_state.sync.roundtrips_remaining == 0) {
       Log("udpproto%d | Synchronized!", _queue);
-      QueueEvent(UdpProtocol::Event(UdpProtocol::Event::Synchronzied));
+      UdpProtocol::Event evt(UdpProtocol::Event::Synchronzied);
+      // The reply of an older peer is one byte shorter
+      evt.u.synchronized.version = len >= msg->PacketSize() ? msg->u.sync_reply.version : 0;
+      QueueEvent(evt);
       _current_state = Running;
       _last_received_input.frame = -1;
       _remote_magic_number = msg->hdr.magic;

@@ -26,6 +26,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <deque>
 #include <future>
 #include <vector>
 
@@ -63,27 +64,102 @@ public:
 		}
 	}
 
+	// Starting the link: a cabinet only hears from the one before it in the ring.
+	// So each one tells the next how many cabinets in a row are ready, itself included.
+	void sendReady(u16 cabinets)
+	{
+		Packet packet(Ready);
+		packet.ring.cabinets = cabinets;
+		send(&nextPeer, &packet, packet.size());
+	}
+
+	// How many cabinets in a row before this one are ready
+	int getReady()
+	{
+		poll();
+		return readyBefore;
+	}
+
+	void clearReady()
+	{
+		poll();
+		readyBefore = 0;
+	}
+
+	// Once all are ready, their first data goes round the ring. cabinets: how many have their data in it
+	void sendFirstData(const u8 *data, u32 size, u16 cabinets)
+	{
+		verify(size < sizeof(Packet::ring.payload));
+		Packet packet(FirstData);
+		packet.ring.cabinets = cabinets;
+		memcpy(packet.ring.payload, data, size);
+		send(&nextPeer, &packet, packet.size(size));
+	}
+
+	// Copies the first data if some has arrived. Returns how many cabinets have sent theirs so far
+	int receiveFirstData(u8 *data, u32 size)
+	{
+		poll();
+		memcpy(data, firstData.data(), std::min<size_t>(size, firstData.size()));
+		firstData.clear();
+		return firstDataCabinets;
+	}
+
+	// Forget the last link. firstNumber: the number of the new link's first packet
+	void restartLink(u16 firstNumber)
+	{
+		received.clear();
+		sent.clear();
+		nextNumber = firstNumber;
+		acceptAnyNumber = false;
+		firstData.clear();
+		firstDataCabinets = 0;
+	}
+
+	// Returns the packets strictly in order
 	bool receive(u8 *data, u32 size, u16 *packetNumber)
 	{
 		poll();
-		if (receivedData.empty())
+		auto it = std::find_if(received.begin(), received.end(), [this](const DataPacket& p) { return p.number == nextNumber; });
+		if (it == received.end())
 			return false;
 
-		size = std::min(size, (u32)receivedData.size());
-		memcpy(data, receivedData.data(), size);
-		receivedData.erase(receivedData.begin(), receivedData.begin() + size);
-		*packetNumber = this->packetNumber;
+		memcpy(data, it->data.data(), std::min(size, (u32)it->data.size()));
+		*packetNumber = nextNumber++;
+		received.erase(it);
 
 		return true;
+	}
+
+	// The next packet isn't coming: go on with the oldest one received, or else with the next one to arrive
+	void skipMissing()
+	{
+		if (received.empty())
+		{
+			acceptAnyNumber = true;
+			return;
+		}
+		auto it = std::min_element(received.begin(), received.end(), [this](const DataPacket& a, const DataPacket& b) {
+			return (u16)(a.number - nextNumber) < (u16)(b.number - nextNumber);
+		});
+		nextNumber = it->number;
+	}
+
+	// Send the last packets again, in case the next cabinet missed one. It ignores those it already has
+	void resend()
+	{
+		for (const DataPacket& p : sent)
+			sendData(p);
 	}
 
 	void send(u8 *data, u32 size, u16 packetNumber)
 	{
 		verify(size < sizeof(Packet::data.payload));
-		Packet packet(Data);
-		memcpy(packet.data.payload, data, size);
-		packet.data.packetNumber = packetNumber;
-		send(&nextPeer, &packet, packet.size(size));
+		sent.push_back({ packetNumber, std::vector<u8>(data, data + size) });
+		// The next cabinet can't be further behind than this
+		while (sent.size() > (size_t)slotCount)
+			sent.pop_front();
+		sendData(sent.back());
 	}
 
 	int getSlotCount() const { return slotCount; }
@@ -104,7 +180,19 @@ private:
 		Start,
 		Data,
 		Ack,
-		NAck
+		NAck,
+		Ready,
+		FirstData
+	};
+
+	// Cabinets can only link if they all have the same. Raise it when the packets change
+	static constexpr u16 LINK_VERSION = 1;
+	// "FC". A request without it comes from an older Flycast
+	static constexpr u16 REQUEST_MAGIC = 0x4346;
+
+	enum NackReason : u16 {
+		Refused,
+		OtherVersion
 	};
 
 	#pragma pack(push, 1)
@@ -120,12 +208,25 @@ private:
 				u32 nextNodeIp;
 			} sync;
 			struct {
+				u16 magic;
+				u16 linkVersion;
+				u16 newestFpu;	// the newest FpuMode this cabinet knows
+			} request;
+			struct {
 				u16 nodeCount;
+				u16 fpu;	// the FpuMode all cabinets use
 			} start;
+			struct {
+				NackReason reason;
+			} nack;
 			struct {
 				u16 packetNumber;
 				u8 payload[0x4000];
 			} data;
+			struct {
+				u16 cabinets;
+				u8 payload[0x4000];	// only in FirstData
+			} ring;
 		};
 
 		size_t size(size_t dataSize = 0) const
@@ -133,6 +234,8 @@ private:
 			size_t sz = sizeof(type);
 			switch (type) {
 			case SyncReq:
+				sz += sizeof(request);
+				break;
 			case SyncReply:
 				sz += sizeof(sync);
 				break;
@@ -142,6 +245,13 @@ private:
 			case Data:
 				sz += sizeof(data.packetNumber) + dataSize;
 				break;
+			case Ready:
+			case FirstData:
+				sz += sizeof(ring.cabinets) + dataSize;
+				break;
+			case NAck:
+				sz += sizeof(nack);
+				break;
 			default:
 				break;
 			}
@@ -149,6 +259,22 @@ private:
 		}
 	};
 	#pragma pack(pop)
+
+	struct DataPacket
+	{
+		u16 number;
+		std::vector<u8> data;
+	};
+
+	void sendData(const DataPacket& p)
+	{
+		Packet packet(Data);
+		memcpy(packet.data.payload, p.data.data(), p.data.size());
+		packet.data.packetNumber = p.number;
+		send(&nextPeer, &packet, packet.size(p.data.size()));
+	}
+
+	void receiveData(u16 number, const u8 *data, size_t size);
 
 	bool init();
 
@@ -184,9 +310,16 @@ private:
 
 	bool receive(const sockaddr_in *addr, const Packet *packet, u32 size);
 
-	void sendAck(const sockaddr_in *addr, bool ack = true)
+	void sendAck(const sockaddr_in *addr)
 	{
-		Packet packet(ack ? Ack : NAck);
+		Packet packet(Ack);
+		send(addr, &packet, packet.size());
+	}
+
+	void sendNack(const sockaddr_in *addr, NackReason reason)
+	{
+		Packet packet(NAck);
+		packet.nack.reason = reason;
 		send(addr, &packet, packet.size());
 	}
 
@@ -206,9 +339,15 @@ private:
 	MiniUPnP miniupnp;
 
 	sockaddr_in nextPeer;
-	std::vector<u8> receivedData;
-	u16 packetNumber = 0;
+	std::deque<DataPacket> received;
+	std::deque<DataPacket> sent;		// the last ones, to send them again
+	u16 nextNumber = 0;					// the packet that receive() returns next
+	bool acceptAnyNumber = false;		// go on with whatever packet arrives next
+	int readyBefore = 0;
+	std::vector<u8> firstData;
+	int firstDataCabinets = 0;
 	bool _startNow = false;
+	bool refusedVersion = false;	// a cabinet with another version tried to connect
 	int maxSlots = 0;
 	bool satelliteSupported = false;
 
@@ -217,8 +356,17 @@ private:
 	{
 		int state;
 		sockaddr_in addr;
+		u16 newestFpu;
 	};
 	std::vector<Slave> slaves;
+
+	Slave *findSlave(const sockaddr_in *addr)
+	{
+		for (auto& s : slaves)
+			if (s.addr.sin_port == addr->sin_port && s.addr.sin_addr.s_addr == addr->sin_addr.s_addr)
+				return &s;
+		return nullptr;
+	}
 
 	// Client stuff
 	u32 serverIp;

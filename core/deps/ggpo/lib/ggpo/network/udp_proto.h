@@ -52,6 +52,9 @@ public:
             int         count;
          } synchronizing;
          struct {
+            int         version;
+         } synchronized;
+         struct {
             int         disconnect_timeout;
          } network_interrupted;
          struct {
@@ -95,6 +98,7 @@ public:
 	   this->verification.resize(verification_size);
 	   memcpy(&this->verification[0], verification, verification_size);
    }
+   void SetVersion(uint8 version) { this->version = version; }
 
    void SetDisconnectTimeout(int timeout);
    void SetDisconnectNotifyStart(int timeout);
@@ -156,6 +160,7 @@ protected:
    std::mutex     _send_mutex;
 
    std::vector<uint8> verification;
+   uint8          version = 0;
 
    /*
     * Stats
