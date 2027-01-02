@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: flycast\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 10:37+0100\n"
-"PO-Revision-Date: 2027-01-01 21:51\n"
+"PO-Revision-Date: 2027-01-02 00:35\n"
 "Last-Translator: \n"
 "Language: pt_PT\n"
 "MIME-Version: 1.0\n"
@@ -20,7 +20,7 @@ msgstr ""
 #: core/achievements/achievements.cpp:393
 #, c-format
 msgid "User %s authenticated"
-msgstr ""
+msgstr "Utilizador %s autenticado"
 
 #: core/achievements/achievements.cpp:409
 msgid "RetroAchievements authentication failed"
@@ -481,7 +481,7 @@ msgstr "Falhou em localizar o arquivo de inicialização %s"
 
 #: core/reios/reios.cpp:685
 msgid "Naomi boot failure"
-msgstr ""
+msgstr "Naomi falha de inicialização"
 
 #: core/reios/reios.cpp:691
 msgid "Invalid cart size"
@@ -489,7 +489,7 @@ msgstr ""
 
 #: core/cheats.cpp:804 core/cheats.cpp:809
 msgid "Invalid cheat code"
-msgstr ""
+msgstr "Código de trapaça inválido"
 
 #: core/cheats.cpp:891 core/cheats.cpp:930 core/cheats.cpp:943
 msgid "Missing value"
