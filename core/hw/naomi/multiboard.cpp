@@ -37,6 +37,7 @@
 #include "hw/holly/sb.h"
 #include "ui/gui.h"
 #include "oslib/i18n.h"
+#include <algorithm>
 #include <atomic>
 
 using namespace i18n;
@@ -280,7 +281,8 @@ struct SharedMemory
 	IpcMutex mutex;
 	IpcConditionVariable cond;
 	std::atomic<bool> boardReady[4];
-	std::atomic<bool> boardSynced[4];
+	std::atomic<int> boardCount;
+	std::atomic<u32> syncCount;		// how many times all boards have synced
 	std::atomic<bool> exit;
 	u16 data[MEM_SIZE];
 	PipeData<std::pair<u16, bool>, 16> keyboardEvents;
@@ -403,7 +405,6 @@ Multiboard::Multiboard()
 	{
 		new (sharedMem) SharedMemory();
 		sharedMem->boardReady[1] = sharedMem->boardReady[2] = sharedMem->boardReady[3] = true;
-		sharedMem->boardSynced[1] = sharedMem->boardSynced[2] = sharedMem->boardSynced[3] = true;
 	}
 	if (settings.content.gameId.substr(0, 4) == "F355")
 		syncCycles = BaseSyncCycles / 2;
@@ -431,6 +432,7 @@ void Multiboard::startSlave()
 	else
 		slaves = 1;
 	boardCount = slaves + 1;
+	sharedMem->boardCount = boardCount;
 	for (int i = 0; i < boardCount; i++)
 		sharedMem->boardReady[i] = false;
 
@@ -513,58 +515,32 @@ void Multiboard::syncWait()
 
 	{
 		std::unique_lock<IpcMutex> lock(sharedMem->mutex);
+		const u32 currentSync = sharedMem->syncCount;
 		sharedMem->boardReady[boardId] = true;
-		sharedMem->boardSynced[boardId] = false;
-		sharedMem->cond.notify_all();
-	}
-	do {
-		if (isSlave() && sharedMem->exit) {
-			NOTICE_LOG(NAOMI, "Slave exiting");
-			throw FlycastException("Slave exit");
-		}
+		const bool allReady = std::all_of(std::begin(sharedMem->boardReady), std::end(sharedMem->boardReady),
+				[](const std::atomic<bool>& ready) { return ready.load(); });
+		if (allReady)
 		{
-			std::unique_lock<IpcMutex> lock(sharedMem->mutex);
-			bool allReady = true;
-			for (const auto& ready : sharedMem->boardReady)
-				if (!ready) {
-					allReady = false;
-					break;
-				}
-			if (allReady) {
-				sharedMem->boardSynced[boardId] = true;
-				sharedMem->cond.notify_all();
-				break;
+			// The last board to arrive releases all of them
+			for (int i = 0; i < sharedMem->boardCount; i++)
+				sharedMem->boardReady[i] = false;
+			sharedMem->syncCount++;
+			sharedMem->cond.notify_all();
+		}
+		while (sharedMem->syncCount == currentSync)
+		{
+			if (isSlave() && sharedMem->exit) {
+				NOTICE_LOG(NAOMI, "Slave exiting");
+				throw FlycastException("Slave exit");
 			}
-			if (sharedMem->cond.wait_for(lock, std::chrono::seconds(5)) ==  std::cv_status::timeout) {
+			if (sharedMem->cond.wait_for(lock, std::chrono::seconds(5)) == std::cv_status::timeout) {
 				ERROR_LOG(NAOMI, "Time out waiting for multiboard vsync. Slave %d", isSlave());
 				return;
 			}
 		}
-	} while (true);
+	}
 	if (isMaster())
 	{
-		do {
-			{
-				std::unique_lock<IpcMutex> lock(sharedMem->mutex);
-
-				bool allSynced = true;
-				for (const auto& synced : sharedMem->boardSynced)
-					if (!synced) {
-						allSynced = false;
-						break;
-					}
-				if (allSynced)
-				{
-					for (int i = 0; i < boardCount; i++)
-						sharedMem->boardReady[i] = false;
-					break;
-				}
-				if (sharedMem->cond.wait_for(lock, std::chrono::seconds(5)) ==  std::cv_status::timeout) {
-					ERROR_LOG(NAOMI, "Time out waiting for multiboard vsync");
-					break;
-				}
-			}
-		} while (true);
 		// Receive keyboard events and pipe them back to SDL. Must be done on the main/ui thread
 		if (keyboard != nullptr)
 		{
