@@ -37,11 +37,19 @@
 #include "hw/holly/sb.h"
 #include "ui/gui.h"
 #include "oslib/i18n.h"
+#include <algorithm>
 #include <atomic>
 
 using namespace i18n;
 
 constexpr int BaseSyncCycles = 836208;	// 4 times per frame
+// F355 tests the shared memory when it starts: the master switches banks and gives the slaves about 1 ms to answer.
+// That takes up to two syncs: one for the slave to see the switch, one for the master to see the answer.
+constexpr int FastSyncCycles = SH4_MAIN_CLOCK / 5000;	// 0.2 ms
+constexpr int FastSyncCount = 20 * 5000;	// 20 s. The last test comes 12 s after the reset
+// F355: a slave that says "ready" this soon after a bank switch hasn't seen the switch yet.
+// Measured: up to 7 us when it hasn't, 13 us or more when it has
+constexpr u64 OldReadyCycles = SH4_MAIN_CLOCK / 100000;	// 10 us
 constexpr u32 G1_BASE = 0x05F7080;
 constexpr u32 G2_BASE = 0x1010000;
 
@@ -280,7 +288,11 @@ struct SharedMemory
 	IpcMutex mutex;
 	IpcConditionVariable cond;
 	std::atomic<bool> boardReady[4];
-	std::atomic<bool> boardSynced[4];
+	std::atomic<int> boardCount;
+	std::atomic<u32> syncCount;		// how many times all boards have synced
+	std::atomic<int> syncCycles;	// until the next sync
+	std::atomic<int> fastSyncs;		// how many fast syncs are left
+	std::atomic<bool> readyCleared;	// the master has cleared the ready flags since it last switched banks
 	std::atomic<bool> exit;
 	u16 data[MEM_SIZE];
 	PipeData<std::pair<u16, bool>, 16> keyboardEvents;
@@ -403,14 +415,11 @@ Multiboard::Multiboard()
 	{
 		new (sharedMem) SharedMemory();
 		sharedMem->boardReady[1] = sharedMem->boardReady[2] = sharedMem->boardReady[3] = true;
-		sharedMem->boardSynced[1] = sharedMem->boardSynced[2] = sharedMem->boardSynced[3] = true;
+		sharedMem->syncCycles = BaseSyncCycles;
+		sharedMem->fastSyncs = FastSyncCount;
 	}
-	if (settings.content.gameId.substr(0, 4) == "F355")
-		syncCycles = BaseSyncCycles / 2;
-	else
-		syncCycles = BaseSyncCycles;
 	schedId = sh4_sched_register(0, schedCallback, this);
-	sh4_sched_request(schedId, syncCycles);
+	sh4_sched_request(schedId, BaseSyncCycles);
 	keyboard = std::make_unique<MultiKeyboard>(sharedMem->keyboardEvents);
 }
 
@@ -418,7 +427,7 @@ int Multiboard::schedCallback(int tag, int cycles, int jitter, void *arg)
 {
 	Multiboard *multiboard = (Multiboard *)arg;
 	multiboard->syncWait();
-	return multiboard->syncCycles;
+	return multiboard->sharedMem->syncCycles;
 }
 
 void Multiboard::startSlave()
@@ -431,6 +440,7 @@ void Multiboard::startSlave()
 	else
 		slaves = 1;
 	boardCount = slaves + 1;
+	sharedMem->boardCount = boardCount;
 	for (int i = 0; i < boardCount; i++)
 		sharedMem->boardReady[i] = false;
 
@@ -504,6 +514,19 @@ void Multiboard::startSlave()
 
 void sdlReceiveSlaveKeyboardEvent(u16 scancode, bool pressed);
 
+static bool isF355() {
+	return settings.content.gameId.compare(0, 4, "F355") == 0;
+}
+
+// Only one board calls this at each sync. The others use its result
+int Multiboard::nextSyncCycles()
+{
+	if (!isF355() || sharedMem->fastSyncs == 0)
+		return BaseSyncCycles;
+	sharedMem->fastSyncs--;
+	return FastSyncCycles;
+}
+
 void Multiboard::syncWait()
 {
 	if (isMaster() && !slaveStarted) {
@@ -513,58 +536,33 @@ void Multiboard::syncWait()
 
 	{
 		std::unique_lock<IpcMutex> lock(sharedMem->mutex);
+		const u32 currentSync = sharedMem->syncCount;
 		sharedMem->boardReady[boardId] = true;
-		sharedMem->boardSynced[boardId] = false;
-		sharedMem->cond.notify_all();
-	}
-	do {
-		if (isSlave() && sharedMem->exit) {
-			NOTICE_LOG(NAOMI, "Slave exiting");
-			throw FlycastException("Slave exit");
-		}
+		const bool allReady = std::all_of(std::begin(sharedMem->boardReady), std::end(sharedMem->boardReady),
+				[](const std::atomic<bool>& ready) { return ready.load(); });
+		if (allReady)
 		{
-			std::unique_lock<IpcMutex> lock(sharedMem->mutex);
-			bool allReady = true;
-			for (const auto& ready : sharedMem->boardReady)
-				if (!ready) {
-					allReady = false;
-					break;
-				}
-			if (allReady) {
-				sharedMem->boardSynced[boardId] = true;
-				sharedMem->cond.notify_all();
-				break;
+			// The last board to arrive releases all of them
+			for (int i = 0; i < sharedMem->boardCount; i++)
+				sharedMem->boardReady[i] = false;
+			sharedMem->syncCycles = nextSyncCycles();
+			sharedMem->syncCount++;
+			sharedMem->cond.notify_all();
+		}
+		while (sharedMem->syncCount == currentSync)
+		{
+			if (isSlave() && sharedMem->exit) {
+				NOTICE_LOG(NAOMI, "Slave exiting");
+				throw FlycastException("Slave exit");
 			}
-			if (sharedMem->cond.wait_for(lock, std::chrono::seconds(5)) ==  std::cv_status::timeout) {
+			if (sharedMem->cond.wait_for(lock, std::chrono::seconds(5)) == std::cv_status::timeout) {
 				ERROR_LOG(NAOMI, "Time out waiting for multiboard vsync. Slave %d", isSlave());
 				return;
 			}
 		}
-	} while (true);
+	}
 	if (isMaster())
 	{
-		do {
-			{
-				std::unique_lock<IpcMutex> lock(sharedMem->mutex);
-
-				bool allSynced = true;
-				for (const auto& synced : sharedMem->boardSynced)
-					if (!synced) {
-						allSynced = false;
-						break;
-					}
-				if (allSynced)
-				{
-					for (int i = 0; i < boardCount; i++)
-						sharedMem->boardReady[i] = false;
-					break;
-				}
-				if (sharedMem->cond.wait_for(lock, std::chrono::seconds(5)) ==  std::cv_status::timeout) {
-					ERROR_LOG(NAOMI, "Time out waiting for multiboard vsync");
-					break;
-				}
-			}
-		} while (true);
 		// Receive keyboard events and pipe them back to SDL. Must be done on the main/ui thread
 		if (keyboard != nullptr)
 		{
@@ -585,16 +583,45 @@ void Multiboard::syncWait()
 	}
 	else
 	{
-		const u16 newStatus = sharedMem->status;
-		if ((newStatus ^ g2status) & 1) {
-			// Bank switch
-			if ((1 << boardId) & newStatus) {
-				DEBUG_LOG(NAOMI, "[%d] Slave gdrom interrupt", boardId);
-				asic_RaiseInterrupt(holly_GDROM_CMD);
-			}
-		}
-		g2status = newStatus;
+		checkBankSwitch();
 	}
+}
+
+// Slaves only
+void Multiboard::checkBankSwitch()
+{
+	const u16 newStatus = sharedMem->status;
+	if ((newStatus ^ g2status) & 1)
+	{
+		switchTime = sh4_sched_now64();
+		if ((1 << boardId) & newStatus)
+		{
+			DEBUG_LOG(NAOMI, "[%d] Slave gdrom interrupt", boardId);
+			asic_RaiseInterrupt(holly_GDROM_CMD);
+		}
+	}
+	g2status = newStatus;
+}
+
+// Slaves only
+void Multiboard::setReady()
+{
+	const u16 readyFlag = 0x10 << boardId;
+	if (!isF355())
+	{
+		sharedMem->status.fetch_or(readyFlag);
+		return;
+	}
+	// F355's slaves keep saying "ready" while they wait for a bank switch. The master switches, then clears the ready flags
+	// and waits for new ones. A slave that runs a little behind could still say "ready" for the old bank after that.
+	// The master would take it as the answer, so ignore it.
+	u16 status = sharedMem->status;
+	do {
+		checkBankSwitch();
+		if (sharedMem->readyCleared && sh4_sched_now64() - switchTime < OldReadyCycles)
+			return;
+		// Check again if the master changed the status meanwhile
+	} while (!sharedMem->status.compare_exchange_weak(status, status | readyFlag));
 }
 
 Multiboard::~Multiboard()
@@ -727,7 +754,7 @@ bool Multiboard::writeG1(u32 addr, u32 data, u32 size)
 				asic_CancelInterrupt(holly_GDROM_CMD);
 				break;
 			case 4: // board ready
-				sharedMem->status.fetch_or(0x10 << boardId);
+				setReady();
 				break;
 			default:
 				break;
@@ -803,6 +830,8 @@ void Multiboard::writeG2Ext(u32 addr, u32 data, u32 size)
 		DEBUG_LOG(NAOMI, "[%d] G2_STATUS write %x", boardId, data);
 		if (isMaster()) {
 			verify(size == 2);
+			// Bit 0 is the bank. Same bank: this write only clears the ready flags
+			sharedMem->readyCleared = ((sharedMem->status ^ data) & 1) == 0;
 			sharedMem->status = data;
 		}
 		break;
@@ -874,7 +903,10 @@ bool Multiboard::dmaStart()
 void Multiboard::reset()
 {
 	if (isSlave())
+	{
 		sharedMem->status.fetch_and(~(0x10 << boardId));
+		sharedMem->fastSyncs = FastSyncCount;
+	}
 }
 
 void Multiboard::keyboardEvent(u16 code, bool pressed) {
