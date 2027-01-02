@@ -193,6 +193,23 @@ bool NaomiNetwork::startNetwork()
 	return false;
 }
 
+void NaomiNetwork::receiveData(u16 number, const u8 *data, size_t size)
+{
+	if (number < slotCount)
+		// The first packets of a link: the previous cabinet already has everybody's first data
+		firstDataCabinets = slotCount - 1;
+	if (acceptAnyNumber)
+	{
+		nextNumber = number;
+		acceptAnyNumber = false;
+	}
+	// A packet that was already returned, or one of the last link, is far ahead because the numbers wrap around
+	const bool tooOld = (u16)(number - nextNumber) >= 32;
+	const bool alreadyHere = std::any_of(received.begin(), received.end(), [number](const DataPacket& p) { return p.number == number; });
+	if (!tooOld && !alreadyHere)
+		received.push_back({ number, std::vector<u8>(data, data + size) });
+}
+
 bool NaomiNetwork::receive(const sockaddr_in *addr, const Packet *packet, u32 size)
 {
 	DEBUG_LOG(NETWORK, "Received port %d pckt %d size %x", ntohs(addr->sin_port), packet->type, size - (u32)packet->size(0));
@@ -280,13 +297,19 @@ bool NaomiNetwork::receive(const sockaddr_in *addr, const Packet *packet, u32 si
 		break;
 
 	case Data:
-		if (!receivedData.empty())
-			INFO_LOG(NETWORK, "Received packet overwritten");
-		receivedData.resize(size - packet->size(0));
-		memcpy(receivedData.data(), packet->data.payload, receivedData.size());
-		packetNumber = packet->data.packetNumber;
-		// TODO? sendAck(peer, port);
+		receiveData(packet->data.packetNumber, packet->data.payload, size - packet->size(0));
 		return true;
+
+	case Ready:
+		readyBefore = std::max<int>(readyBefore, packet->ring.cabinets);
+		break;
+
+	case FirstData:
+		firstDataCabinets = std::max<int>(firstDataCabinets, packet->ring.cabinets);
+		firstData.assign(packet->ring.payload, (const u8 *)packet + size);
+		// It is only sent once all cabinets are ready
+		readyBefore = slotCount - 1;
+		break;
 
 	case Ack:
 		break;

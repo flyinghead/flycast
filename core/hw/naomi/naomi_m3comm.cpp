@@ -35,6 +35,13 @@
 
 #include <chrono>
 #include <memory>
+#include <thread>
+
+using namespace std::chrono_literals;
+using the_clock = std::chrono::steady_clock;
+
+// How long to wait for the other cabinets once the link is up
+constexpr std::chrono::milliseconds LINK_TIMEOUT = 5s;
 
 constexpr u16 COMM_CTRL_CPU_RAM = 1 << 0;
 constexpr u16 COMM_CTRL_RESET = 1 << 5;		// rising edge
@@ -69,6 +76,7 @@ void NaomiM3Comm::closeNetwork()
 {
 	EventManager::unlisten(Event::VBlank, vblankCallback, this);
 	naomiNetwork.shutdown();
+	linkState = LinkState::Off;
 
 	comm_ctrl = 0xC000;
 	comm_offset = 0;
@@ -89,7 +97,12 @@ void NaomiM3Comm::connectNetwork()
 	slot_id = naomiNetwork.getSlotId();
 	if (slot_count >= 2)
 	{
-		connectedState();
+		// The game waits until connectedState() tells it that the link is up
+		memset(&comm_ram[0xf000], 0, 16);
+		linkState = LinkState::WaitingForCabinets;
+		waitingFrames = 0;
+		dataStopped = false;
+		naomiNetwork.clearReady();
 		EventManager::listen(Event::VBlank, vblankCallback, this);
 	}
 }
@@ -281,22 +294,121 @@ bool NaomiM3Comm::DmaStart(u32 addr, u32 data)
 	return true;
 }
 
-void NaomiM3Comm::vblank()
+// Called on each vblank until all cabinets are ready. Then the game sees the link come up
+void NaomiM3Comm::waitForCabinets()
 {
-	if ((comm_ctrl & COMM_CTRL_RESET) == 0 || comm_status2 == 0)
+	// Games need a few frames before they watch the link, and must all see it come up at the same time.
+	// Otherwise Initial D restarts the link again and again
+	constexpr int FRAMES_UNTIL_READY = 15;
+	waitingFrames++;
+	if (waitingFrames < FRAMES_UNTIL_READY)
 		return;
 
-	using the_clock = std::chrono::high_resolution_clock;
-	the_clock::time_point start = the_clock::now();
+	const int others = slot_count - 1;
+	const int ready = std::min(others, naomiNetwork.getReady());
+	naomiNetwork.sendReady(ready + 1);
+	if (ready == others)
+	{
+		connectedState();
+		linkState = LinkState::SharingFirstData;
+	}
+}
+
+// Games need the data of all cabinets as soon as the link is up. So pass it round the ring until everybody has it.
+// The last cabinet then sends the first normal packet, and the others follow when it reaches them
+void NaomiM3Comm::shareFirstData()
+{
+	const u32 slot_size = swap16(*(u16*)&m68k_ram[0x204]);
+	const u32 packet_size = slot_size * slot_count;
+	const int others = slot_count - 1;
+	const bool last = slot_id == others;
+	int arrived = 0;	// how many cabinets' data is here
+
+	naomiNetwork.restartLink(others);
+	packet_number = others;
+	const the_clock::time_point start = the_clock::now();
+	the_clock::time_point nextSend = start;
+	while (the_clock::now() - start < LINK_TIMEOUT)
+	{
+		if (the_clock::now() >= nextSend)
+		{
+			// Again and again, since a packet may get lost
+			naomiNetwork.sendFirstData(&comm_ram[0x100], packet_size, arrived + 1);
+			nextSend = the_clock::now() + 50ms;
+		}
+		const int cabinets = std::min(others, naomiNetwork.receiveFirstData(&comm_ram[0x100 + slot_size], packet_size));
+		if (cabinets > arrived)
+		{
+			arrived = cabinets;
+			*(u16*)&comm_ram[6] = swap16(arrived - 1);
+			// Pass it on right away
+			nextSend = the_clock::now();
+		}
+		else
+			std::this_thread::sleep_for(1ms);
+		if (last ? arrived == others : receiveNetwork())
+			break;
+	}
+}
+
+// Games freeze when a packet is missing. So wait for it when a cabinet lags or a packet gets lost
+bool NaomiM3Comm::waitForData()
+{
+	// Nothing came last time: don't stop the game that long on every frame
+	const auto timeout = dataStopped ? 100ms : LINK_TIMEOUT;
+	constexpr auto LATE = 30ms;
+	const the_clock::time_point start = the_clock::now();
+	the_clock::time_point nextResend = start + LATE;
+	while (!receiveNetwork())
+	{
+		const the_clock::time_point now = the_clock::now();
+		if (now - start >= timeout)
+			return false;
+		if (now >= nextResend)
+		{
+			// The data goes round, so the missing packet may be one of ours
+			naomiNetwork.resend();
+			nextResend = now + LATE;
+		}
+		if (now - start > LATE)
+			std::this_thread::sleep_for(1ms);
+	}
+	return true;
+}
+
+void NaomiM3Comm::vblank()
+{
+	if ((comm_ctrl & COMM_CTRL_RESET) == 0 || (comm_status2 == 0 && linkState != LinkState::WaitingForCabinets))
+		return;
+
 	try {
-		bool received = false;
-		do {
-			received = receiveNetwork();
-		} while (!received && the_clock::now() - start < std::chrono::milliseconds(100));
-		if (!received)
-			INFO_LOG(NETWORK, "No data received");
-		sendNetwork();
+		switch (linkState)
+		{
+		case LinkState::WaitingForCabinets:
+			waitForCabinets();
+			break;
+
+		case LinkState::SharingFirstData:
+			shareFirstData();
+			sendNetwork();
+			linkState = LinkState::Up;
+			break;
+
+		case LinkState::Up:
+			dataStopped = !waitForData();
+			if (dataStopped)
+			{
+				INFO_LOG(NETWORK, "No data received");
+				naomiNetwork.skipMissing();
+			}
+			sendNetwork();
+			break;
+
+		case LinkState::Off:
+			break;
+		}
 	} catch (const FlycastException& e) {
+		linkState = LinkState::Off;
 		comm_status1 = 0;
 		comm_status2 = 0;
 	}

@@ -26,6 +26,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <deque>
 #include <future>
 #include <vector>
 
@@ -63,27 +64,102 @@ public:
 		}
 	}
 
+	// Starting the link: a cabinet only hears from the one before it in the ring.
+	// So each one tells the next how many cabinets in a row are ready, itself included.
+	void sendReady(u16 cabinets)
+	{
+		Packet packet(Ready);
+		packet.ring.cabinets = cabinets;
+		send(&nextPeer, &packet, packet.size());
+	}
+
+	// How many cabinets in a row before this one are ready
+	int getReady()
+	{
+		poll();
+		return readyBefore;
+	}
+
+	void clearReady()
+	{
+		poll();
+		readyBefore = 0;
+	}
+
+	// Once all are ready, their first data goes round the ring. cabinets: how many have their data in it
+	void sendFirstData(const u8 *data, u32 size, u16 cabinets)
+	{
+		verify(size < sizeof(Packet::ring.payload));
+		Packet packet(FirstData);
+		packet.ring.cabinets = cabinets;
+		memcpy(packet.ring.payload, data, size);
+		send(&nextPeer, &packet, packet.size(size));
+	}
+
+	// Copies the first data if some has arrived. Returns how many cabinets have sent theirs so far
+	int receiveFirstData(u8 *data, u32 size)
+	{
+		poll();
+		memcpy(data, firstData.data(), std::min<size_t>(size, firstData.size()));
+		firstData.clear();
+		return firstDataCabinets;
+	}
+
+	// Forget the last link. firstNumber: the number of the new link's first packet
+	void restartLink(u16 firstNumber)
+	{
+		received.clear();
+		sent.clear();
+		nextNumber = firstNumber;
+		acceptAnyNumber = false;
+		firstData.clear();
+		firstDataCabinets = 0;
+	}
+
+	// Returns the packets strictly in order
 	bool receive(u8 *data, u32 size, u16 *packetNumber)
 	{
 		poll();
-		if (receivedData.empty())
+		auto it = std::find_if(received.begin(), received.end(), [this](const DataPacket& p) { return p.number == nextNumber; });
+		if (it == received.end())
 			return false;
 
-		size = std::min(size, (u32)receivedData.size());
-		memcpy(data, receivedData.data(), size);
-		receivedData.erase(receivedData.begin(), receivedData.begin() + size);
-		*packetNumber = this->packetNumber;
+		memcpy(data, it->data.data(), std::min(size, (u32)it->data.size()));
+		*packetNumber = nextNumber++;
+		received.erase(it);
 
 		return true;
+	}
+
+	// The next packet isn't coming: go on with the oldest one received, or else with the next one to arrive
+	void skipMissing()
+	{
+		if (received.empty())
+		{
+			acceptAnyNumber = true;
+			return;
+		}
+		auto it = std::min_element(received.begin(), received.end(), [this](const DataPacket& a, const DataPacket& b) {
+			return (u16)(a.number - nextNumber) < (u16)(b.number - nextNumber);
+		});
+		nextNumber = it->number;
+	}
+
+	// Send the last packets again, in case the next cabinet missed one. It ignores those it already has
+	void resend()
+	{
+		for (const DataPacket& p : sent)
+			sendData(p);
 	}
 
 	void send(u8 *data, u32 size, u16 packetNumber)
 	{
 		verify(size < sizeof(Packet::data.payload));
-		Packet packet(Data);
-		memcpy(packet.data.payload, data, size);
-		packet.data.packetNumber = packetNumber;
-		send(&nextPeer, &packet, packet.size(size));
+		sent.push_back({ packetNumber, std::vector<u8>(data, data + size) });
+		// The next cabinet can't be further behind than this
+		while (sent.size() > (size_t)slotCount)
+			sent.pop_front();
+		sendData(sent.back());
 	}
 
 	int getSlotCount() const { return slotCount; }
@@ -104,7 +180,9 @@ private:
 		Start,
 		Data,
 		Ack,
-		NAck
+		NAck,
+		Ready,
+		FirstData
 	};
 
 	#pragma pack(push, 1)
@@ -126,6 +204,10 @@ private:
 				u16 packetNumber;
 				u8 payload[0x4000];
 			} data;
+			struct {
+				u16 cabinets;
+				u8 payload[0x4000];	// only in FirstData
+			} ring;
 		};
 
 		size_t size(size_t dataSize = 0) const
@@ -142,6 +224,10 @@ private:
 			case Data:
 				sz += sizeof(data.packetNumber) + dataSize;
 				break;
+			case Ready:
+			case FirstData:
+				sz += sizeof(ring.cabinets) + dataSize;
+				break;
 			default:
 				break;
 			}
@@ -149,6 +235,22 @@ private:
 		}
 	};
 	#pragma pack(pop)
+
+	struct DataPacket
+	{
+		u16 number;
+		std::vector<u8> data;
+	};
+
+	void sendData(const DataPacket& p)
+	{
+		Packet packet(Data);
+		memcpy(packet.data.payload, p.data.data(), p.data.size());
+		packet.data.packetNumber = p.number;
+		send(&nextPeer, &packet, packet.size(p.data.size()));
+	}
+
+	void receiveData(u16 number, const u8 *data, size_t size);
 
 	bool init();
 
@@ -206,8 +308,13 @@ private:
 	MiniUPnP miniupnp;
 
 	sockaddr_in nextPeer;
-	std::vector<u8> receivedData;
-	u16 packetNumber = 0;
+	std::deque<DataPacket> received;
+	std::deque<DataPacket> sent;		// the last ones, to send them again
+	u16 nextNumber = 0;					// the packet that receive() returns next
+	bool acceptAnyNumber = false;		// go on with whatever packet arrives next
+	int readyBefore = 0;
+	std::vector<u8> firstData;
+	int firstDataCabinets = 0;
 	bool _startNow = false;
 	int maxSlots = 0;
 	bool satelliteSupported = false;
