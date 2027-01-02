@@ -183,8 +183,8 @@ extern "C" {
 #define OPTION_VAL_6_AR NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_AR NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_AR NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_AR NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_AR NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_AR NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_AR NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_AR NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_AR NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_AR NULL
@@ -252,6 +252,8 @@ extern "C" {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_AR NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_AR NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_AR NULL
+#define OPTION_VAL_ENABLED_AR NULL
+#define OPTION_VAL_VIDEO_MEMORY_AR NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_AR NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_AR NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_AR NULL
@@ -935,10 +937,10 @@ struct retro_core_option_v2_definition option_defs_ar[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_AR,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_AR,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_AR,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_AR,
 	  NULL,
 	  "video",
       {
@@ -1163,8 +1165,9 @@ struct retro_core_option_v2_definition option_defs_ar[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_AR },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_AR },
          { NULL, NULL },
       },
       "disabled",
@@ -2315,8 +2318,8 @@ struct retro_core_options_v2 options_ar = {
 #define OPTION_VAL_6_AST "x6"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_AST NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_AST NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_AST NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_AST NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_AST NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_AST NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_AST NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_AST NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_AST NULL
@@ -2384,6 +2387,8 @@ struct retro_core_options_v2 options_ar = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_AST NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_AST NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_AST NULL
+#define OPTION_VAL_ENABLED_AST NULL
+#define OPTION_VAL_VIDEO_MEMORY_AST NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_AST NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_AST NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_AST NULL
@@ -3067,10 +3072,10 @@ struct retro_core_option_v2_definition option_defs_ast[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_AST,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_AST,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_AST,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_AST,
 	  NULL,
 	  "video",
       {
@@ -3295,8 +3300,9 @@ struct retro_core_option_v2_definition option_defs_ast[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_AST },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_AST },
          { NULL, NULL },
       },
       "disabled",
@@ -4321,51 +4327,51 @@ struct retro_core_options_v2 options_ast = {
 
 /* RETRO_LANGUAGE_BE */
 
-#define CATEGORY_SYSTEM_LABEL_BE "Сістэма"
-#define CATEGORY_SYSTEM_INFO_0_BE "Настройка рэгіёну, мовы, BIOS і асноўных параметраў абсталявання."
+#define CATEGORY_SYSTEM_LABEL_BE "Сыстэма"
+#define CATEGORY_SYSTEM_INFO_0_BE "Настройка рэгіёну, мовы, BIOS і асноўных парамэтраў абсталяваньня."
 #define CATEGORY_VIDEO_LABEL_BE "Відэа"
-#define CATEGORY_VIDEO_INFO_0_BE "Налады раздзялення, парадка-незалежнай празрыстасці і візуальных эфектаў."
-#define CATEGORY_PERFORMANCE_LABEL_BE "Прадукцыйнасць"
+#define CATEGORY_VIDEO_INFO_0_BE "Налады разьдзяленьня, незалежнай ад парадку празрыстасьці й візуальных эфэктаў."
+#define CATEGORY_PERFORMANCE_LABEL_BE "Прадукцыйнасьць"
 #define CATEGORY_PERFORMANCE_INFO_0_BE "Настройкі шматпаточнага рэндэрынгу і пропуску кадраў."
 #define CATEGORY_HACKS_LABEL_BE "Хакі эмуляцыі"
-#define CATEGORY_HACKS_INFO_0_BE "Налады шырокафарматных чыт-кодаў, хуткасці загрузкі GD-ROM і замены тэкстураў."
+#define CATEGORY_HACKS_INFO_0_BE "Налады шырокафарматных чыт-кодаў, хуткасьці загрузкі GD-ROM і замены тэкстураў."
 #define CATEGORY_INPUT_LABEL_BE "Увод"
-#define CATEGORY_INPUT_INFO_0_BE "Налады геймпада і светлавога пісталета."
-#define CATEGORY_EXPANSIONS_LABEL_BE "Модулі пашырэння кантролераў"
-#define CATEGORY_EXPANSIONS_INFO_0_BE "Выбар прылады (VMU, вібрапак), падлучанага да слотаў пашырэння кантролераў."
+#define CATEGORY_INPUT_INFO_0_BE "Налады геймпада і сьветлавога пісталета."
+#define CATEGORY_EXPANSIONS_LABEL_BE "Модулі пашырэньня кантролераў"
+#define CATEGORY_EXPANSIONS_INFO_0_BE "Выбар прылады (VMU, вібрапак), падлучанай да слотаў пашырэньня кантролераў."
 #define CATEGORY_VMU_LABEL_BE "Візуальныя карты памяці"
-#define CATEGORY_VMU_INFO_0_BE "Настройкі файлаў захаванняў VMU для кожнай гульні і адлюстравання VMU на экране."
+#define CATEGORY_VMU_INFO_0_BE "Настройкі файлаў захаваньняў VMU для кожнай гульні й адлюстраваньня VMU на экране."
 #define CORE_OPTION_NAME_REGION_LABEL_BE "Рэгіён"
 #define OPTION_VAL_JAPAN_BE "Японія"
 #define OPTION_VAL_USA_BE "ЗША"
-#define OPTION_VAL_EUROPE_BE "Еўропа"
+#define OPTION_VAL_EUROPE_BE "Эўропа"
 #define OPTION_VAL_DEFAULT_BE "Прадвызначана"
 #define CORE_OPTION_NAME_LANGUAGE_LABEL_BE "Мова"
 #define CORE_OPTION_NAME_LANGUAGE_INFO_0_BE "Выбар мовы, якая выкарыстоўваецца ў BIOS, а таксама ў любых гульнях з падтрымкай некалькіх моваў."
 #define OPTION_VAL_JAPANESE_BE "Японская"
-#define OPTION_VAL_ENGLISH_BE "Англійская"
+#define OPTION_VAL_ENGLISH_BE "Ангельская"
 #define OPTION_VAL_GERMAN_BE "Нямецкая"
-#define OPTION_VAL_FRENCH_BE "Французская"
-#define OPTION_VAL_SPANISH_BE "Іспанская"
+#define OPTION_VAL_FRENCH_BE "Француская"
+#define OPTION_VAL_SPANISH_BE "Гішпанская"
 #define OPTION_VAL_ITALIAN_BE "Італьянская"
 #define CORE_OPTION_NAME_HLE_BIOS_LABEL_BE "Эмуляцыя BIOS (патрабуецца перазапуск)"
 #define CORE_OPTION_NAME_HLE_BIOS_INFO_0_BE "Прымусова выкарыстоўваць высокаўзроўневую эмуляцыю BIOS."
 #define CORE_OPTION_NAME_ENABLE_DSP_LABEL_BE "Уключыць DSP"
-#define CORE_OPTION_NAME_ENABLE_DSP_INFO_0_BE "Уключае эмуляцыю гукавога DSP (лічбавага сігнальнага працэсара) Dreamcast. Паляпшае дакладнасць згенераванага гуку, але павялічвае сістэмныя патрабаванні."
+#define CORE_OPTION_NAME_ENABLE_DSP_INFO_0_BE "Уключае эмуляцыю гукавога DSP (лічбавага сыгнальнага працэсара) Dreamcast. Паляпшае дакладнасьць згенэраванага гуку, але павялічвае сыстэмныя патрабаваньні."
 #define CORE_OPTION_NAME_ALLOW_SERVICE_BUTTONS_LABEL_BE "Дазваляць сэрвісныя кнопкі аркадных гульняў"
 #define CORE_OPTION_NAME_ALLOW_SERVICE_BUTTONS_INFO_0_BE "Уключае кнопку SERVICE для ўваходу ў налады аўтаматаў аркадных гульняў."
 #define CORE_OPTION_NAME_FORCE_FREEPLAY_LABEL_BE "Рэжым Free Play для гульняў NAOMI"
-#define CORE_OPTION_NAME_FORCE_FREEPLAY_INFO_0_BE "Змяняць наладкі манетызацыі для ўключэння бясплатнай гульні."
+#define CORE_OPTION_NAME_FORCE_FREEPLAY_INFO_0_BE "Зьмяняць наладкі манэтызацыі для ўключэньня бясплатнай гульні."
 #define CORE_OPTION_NAME_COIN_LIMIT_LABEL_BE NULL
 #define CORE_OPTION_NAME_COIN_LIMIT_INFO_0_BE NULL
 #define CORE_OPTION_NAME_EMULATE_BBA_LABEL_BE "Эмуляцыя Broadband Adapter"
-#define CORE_OPTION_NAME_EMULATE_BBA_INFO_0_BE NULL
+#define CORE_OPTION_NAME_EMULATE_BBA_INFO_0_BE "Эмуляваць шырокапалосны адаптар Ethernet замест мадэма. (Патрабуецца перазапуск)"
 #define CORE_OPTION_NAME_UPNP_LABEL_BE "Уключыць UPnP"
-#define CORE_OPTION_NAME_UPNP_INFO_0_BE "Выкарыстоўваць UPnP для аўтаматычнай наладкі вашага Інтэрнэт-роўтара для анлайн-гульняў."
-#define CORE_OPTION_NAME_DCNET_LABEL_BE NULL
-#define CORE_OPTION_NAME_DCNET_INFO_0_BE NULL
-#define CORE_OPTION_NAME_INTERNAL_RESOLUTION_LABEL_BE "Унутраная раздзяляльнасць"
-#define CORE_OPTION_NAME_INTERNAL_RESOLUTION_INFO_0_BE "Змяніць раздзяляльнасць рэндэрынгу."
+#define CORE_OPTION_NAME_UPNP_INFO_0_BE "Выкарыстоўваць UPnP для аўтаматычнай наладкі вашага інтэрнэт-роўтара для анлайн-гульняў."
+#define CORE_OPTION_NAME_DCNET_LABEL_BE "Выкарыстоўваць DCNet"
+#define CORE_OPTION_NAME_DCNET_INFO_0_BE "Выкарыстоўваць воблачны сэрвіс DCNet для доступу Dreamcast да Інтэрнэту."
+#define CORE_OPTION_NAME_INTERNAL_RESOLUTION_LABEL_BE "Унутраная разьдзяляльнасьць"
+#define CORE_OPTION_NAME_INTERNAL_RESOLUTION_INFO_0_BE "Зьмяніць разьдзяляльнасьць рэндэрынгу."
 #define OPTION_VAL_320X240_BE "320x240 (напалову)"
 #define OPTION_VAL_640X480_BE "640x480 (родная)"
 #define OPTION_VAL_800X600_BE NULL
@@ -4393,84 +4399,84 @@ struct retro_core_options_v2 options_ast = {
 #define OPTION_VAL_11520X8640_BE NULL
 #define OPTION_VAL_12160X9120_BE NULL
 #define OPTION_VAL_12800X9600_BE NULL
-#define CORE_OPTION_NAME_CABLE_TYPE_LABEL_BE "Тып кабеля"
-#define CORE_OPTION_NAME_CABLE_TYPE_INFO_0_BE "Тып выходнага сігналу. 'ТБ (кампазіт)' з'яўляецца найболей сумяшчальным."
+#define CORE_OPTION_NAME_CABLE_TYPE_LABEL_BE "Тып кабелю"
+#define CORE_OPTION_NAME_CABLE_TYPE_INFO_0_BE "Тып выходнага сыгналу. 'ТБ (кампазыт)' зьяўляецца найбольш сумяшчальным."
 #define OPTION_VAL_VGA_BE NULL
 #define OPTION_VAL_TV_RGB_BE "ТБ (RGB)"
-#define OPTION_VAL_TV_COMPOSITE_BE "ТБ (кампазітны)"
-#define CORE_OPTION_NAME_BROADCAST_LABEL_BE "Стандарт вяшчання"
+#define OPTION_VAL_TV_COMPOSITE_BE "ТБ (кампазытны)"
+#define CORE_OPTION_NAME_BROADCAST_LABEL_BE "Стандарт вяшчаньня"
 #define OPTION_VAL_NTSC_BE NULL
-#define OPTION_VAL_PAL_BE "PAL (свет)"
-#define OPTION_VAL_PAL_N_BE "PAL-N (Аргенціна, Парагвай, Уругвай)"
-#define OPTION_VAL_PAL_M_BE "PAL-M (Бразілія)"
+#define OPTION_VAL_PAL_BE "PAL (сьвет)"
+#define OPTION_VAL_PAL_N_BE "PAL-N (Аргентына, Парагвай, Уругвай)"
+#define OPTION_VAL_PAL_M_BE "PAL-M (Бразылія)"
 #define CORE_OPTION_NAME_SCREEN_ROTATION_LABEL_BE "Арыентацыя экрана"
 #define OPTION_VAL_HORIZONTAL_BE "Гарызантальная"
-#define OPTION_VAL_VERTICAL_BE "Вертыкальная"
-#define CORE_OPTION_NAME_ALPHA_SORTING_LABEL_BE "Альфа-сартаванне"
-#define CORE_OPTION_NAME_ALPHA_SORTING_INFO_0_BE "Выбар спосабу сартавання празрыстых палігонаў."
+#define OPTION_VAL_VERTICAL_BE "Вэртыкальная"
+#define CORE_OPTION_NAME_ALPHA_SORTING_LABEL_BE "Альфа-сартаваньне"
+#define CORE_OPTION_NAME_ALPHA_SORTING_INFO_0_BE "Выбар спосабу сартаваньня празрыстых палігонаў."
 #define OPTION_VAL_PER_STRIP_FAST_LEAST_ACCURATE_BE "Па пластах (хуткая, найменш дакладная)"
 #define OPTION_VAL_PER_TRIANGLE_NORMAL_BE "Па трыкутніках (стандартная)"
-#define OPTION_VAL_PER_PIXEL_ACCURATE_BE "Па пікселях (дакладная, самая павольная)"
-#define CORE_OPTION_NAME_OIT_ABUFFER_SIZE_LABEL_BE "Памер назапашвальнага буфера пікселяў"
-#define CORE_OPTION_NAME_OIT_ABUFFER_SIZE_INFO_0_BE "Вялікія значэнні могуць спатрэбіцца для правільнага адлюстравання высокіх раздзяленняў."
+#define OPTION_VAL_PER_PIXEL_ACCURATE_BE "Па піксэлях (дакладная, самая павольная)"
+#define CORE_OPTION_NAME_OIT_ABUFFER_SIZE_LABEL_BE "Памер назапашвальнага буфэра піксэляў"
+#define CORE_OPTION_NAME_OIT_ABUFFER_SIZE_INFO_0_BE "Вялікія значэньні могуць спатрэбіцца для правільнага адлюстраваньня высокіх разьдзяленьняў."
 #define OPTION_VAL_512MB_BE "512 МБ"
 #define OPTION_VAL_1GB_BE "1 ГБ"
 #define OPTION_VAL_2GB_BE "2 ГБ"
 #define OPTION_VAL_4GB_BE "4 ГБ"
-#define CORE_OPTION_NAME_OIT_LAYERS_LABEL_BE "Максімум празрыстых пластоў"
-#define CORE_OPTION_NAME_OIT_LAYERS_INFO_0_BE "Для складаных сцэн могуць запатрабавацца больш высокія значэнні."
-#define CORE_OPTION_NAME_EMULATE_FRAMEBUFFER_LABEL_BE "Поўная эмуляцыя фрэймбуфера"
-#define CORE_OPTION_NAME_EMULATE_FRAMEBUFFER_INFO_0_BE "Уключае поўную эмуляцыю кадравага буфера ў VRAM. Карысна для гульняў, якія наўпрост вырабляюць чытанне ці запіс фрэймбуфера ў VRAM. Пры ўключэнні ўнутранае раздзяленне будзе прымусова ўсталявана ў 640×480 і магчыма моцнае падзенне хуткасці."
-#define CORE_OPTION_NAME_ENABLE_RTTB_LABEL_BE "Уключыць RTT буфер (рэндэру ў тэкстуру)"
-#define CORE_OPTION_NAME_ENABLE_RTTB_INFO_0_BE "Капіюе адмаляваныя тэкстуры з GPU зваротна ў VRAM. Дадзеная настройка звычайна ўключана для гульняў, якія гэтага патрабуюць. Пры ўключэнні не выкарыстоўваецца маштабаванне рэндэрынгу тэкстураў і магчыма падзенне прадукцыйнасці."
-#define CORE_OPTION_NAME_MIPMAPPING_LABEL_BE "Mip-тэкстураванне"
-#define CORE_OPTION_NAME_MIPMAPPING_INFO_0_BE "Можа павысіць прадукцыйнасць і знізіць мігаценне пры адлюстраванні на адлегласці паменшаных копій тэкстураў."
-#define CORE_OPTION_NAME_FOG_LABEL_BE "Эфекты туману"
+#define CORE_OPTION_NAME_OIT_LAYERS_LABEL_BE "Максымум празрыстых пластоў"
+#define CORE_OPTION_NAME_OIT_LAYERS_INFO_0_BE "Для складаных сцэнаў могуць спатрэбіцца вышэйшыя значэньні."
+#define CORE_OPTION_NAME_EMULATE_FRAMEBUFFER_LABEL_BE "Поўная эмуляцыя фрэймбуфэра"
+#define CORE_OPTION_NAME_EMULATE_FRAMEBUFFER_INFO_0_BE "Уключае поўную эмуляцыю кадравага буфэра ў VRAM. Карысна для гульняў, якія наўпрост чытаюць ці запісваюць фрэймбуфэр у VRAM. Пры ўключэньні ўнутранае разьдзяленьне будзе прымусова ўсталяванае ў 640×480, і магчымае моцнае падзеньне хуткасьці."
+#define CORE_OPTION_NAME_ENABLE_RTTB_LABEL_BE "Уключыць буфэр RTT (рэндэрынгу ў тэкстуру)"
+#define CORE_OPTION_NAME_ENABLE_RTTB_INFO_0_BE "Капіюе адмаляваныя тэкстуры з GPU зваротна ў VRAM. Гэтая настройка звычайна ўключаная для гульняў, якія гэтага патрабуюць. Пры ўключэньні не выкарыстоўваецца маштабаваньне рэндэрынгу тэкстураў і магчымае падзеньне прадукцыйнасьці."
+#define CORE_OPTION_NAME_MIPMAPPING_LABEL_BE "Mip-тэкстураваньне"
+#define CORE_OPTION_NAME_MIPMAPPING_INFO_0_BE "Можа павысіць прадукцыйнасьць і зьнізіць мігаценьне пры адлюстраваньні на адлегласьці паменшаныя копіі тэкстураў."
+#define CORE_OPTION_NAME_FOG_LABEL_BE "Эфэкты туману"
 #define CORE_OPTION_NAME_VOLUME_MODIFIER_ENABLE_LABEL_BE "Мадыфікатар аб'ёму"
-#define CORE_OPTION_NAME_VOLUME_MODIFIER_ENABLE_INFO_0_BE "Функцыя графічнага працэсара Dreamcast, якая выкарыстоўваецца ў гульнях для адмалёўкі ценяў аб'ектаў. Па змаўчанні павінна быць уключана - уплыў на прадукцыйнасць звычайна мінімальны ці малазначны."
-#define CORE_OPTION_NAME_ANISOTROPIC_FILTERING_LABEL_BE "Анізатропнае фільтраванне"
-#define CORE_OPTION_NAME_ANISOTROPIC_FILTERING_INFO_0_BE "Паляпшае якасць тэкстураў на паверхнях пад непрамымі кутамі агляду ў адносінах да камеры. Больш высокія значэнні падвышаюць патрабаванні да GPU. Змены налады ўступаюць у сілу пры перазапуску."
-#define CORE_OPTION_NAME_TEXTURE_FILTERING_LABEL_BE "Згладжванне тэкстур"
-#define CORE_OPTION_NAME_TEXTURE_FILTERING_INFO_0_BE "Выбар метаду згладжвання тэкстураў. Выкарыстоўваецца для прымусовага фільтравання ўсіх тэкстураў, каб атрымаць больш дакладны (або згладжаны) малюнак. Любое значэнне, адрознае ад стандартнага можа прыводзіць да памылак рэндэрынгу. Для прымянення наладкі патрабуецца перазапуск."
-#define OPTION_VAL_1_BE "Прымусова метадам бліжэйшага суседа"
+#define CORE_OPTION_NAME_VOLUME_MODIFIER_ENABLE_INFO_0_BE "Функцыя графічнага працэсара Dreamcast, якая выкарыстоўваецца ў гульнях для адмалёўкі ценяў аб'ектаў. Па змаўчаньні павінная быць уключаная — уплыў на прадукцыйнасьць звычайна мінімальны ці малазначны."
+#define CORE_OPTION_NAME_ANISOTROPIC_FILTERING_LABEL_BE "Анізатропнае фільтраваньне"
+#define CORE_OPTION_NAME_ANISOTROPIC_FILTERING_INFO_0_BE "Паляпшае якасьць тэкстураў на паверхнях пад непрамымі кутамі агляду ў адносінах да камэры. Вышэйшыя значэньні падвышаюць патрабаваньні да GPU. Зьмены налады набываюць моц пры перазапуску."
+#define CORE_OPTION_NAME_TEXTURE_FILTERING_LABEL_BE "Згладжваньне тэкстураў"
+#define CORE_OPTION_NAME_TEXTURE_FILTERING_INFO_0_BE "Выбар мэтаду згладжваньня тэкстураў. Выкарыстоўваецца для прымусовага фільтраваньня ўсіх тэкстураў, каб атрымаць больш дакладны (або згладжаны) малюнак. Любое значэньне, адрознае ад стандартнага, можа прыводзіць да памылак рэндэрынгу. Для ўжываньня наладкі патрабуецца перазапуск."
+#define OPTION_VAL_1_BE "Прымусова мэтадам бліжэйшага суседа"
 #define OPTION_VAL_2_BE "Прымусова лінейнае"
-#define CORE_OPTION_NAME_DELAY_FRAME_SWAPPING_LABEL_BE "Затрымліваць змену кадраў"
-#define CORE_OPTION_NAME_DELAY_FRAME_SWAPPING_INFO_0_BE "Дапамагае пазбегнуць мігацення экрана або скажэння заставак. Не рэкамендуецца на марудных платформах."
-#define CORE_OPTION_NAME_DETECT_VSYNC_SWAP_INTERVAL_LABEL_BE "Вызначаць змену частаты кадраў"
-#define CORE_OPTION_NAME_DETECT_VSYNC_SWAP_INTERVAL_INFO_0_BE "Апавяшчаць франтэнд аб зменах унутранай частаты кадраў (напр. з 60 да 30 кад/хв). Паляпшае размеркаванне кадраў у гульнях з сталай частатой у 30 ці 20 кад/хв, але павінна быць выключана для гульняў з плывучым значэннем частаты кадраў (напр. Ecco the Dolphin, Unreal Tournament). Недаступна пры вкл. опцыі 'Аўтапропуск кадраў'."
+#define CORE_OPTION_NAME_DELAY_FRAME_SWAPPING_LABEL_BE "Затрымліваць зьмену кадраў"
+#define CORE_OPTION_NAME_DELAY_FRAME_SWAPPING_INFO_0_BE "Дапамагае пазьбегнуць мігаценьня экрана або скажэньня заставак. Не рэкамэндуецца на марудных плятформах."
+#define CORE_OPTION_NAME_DETECT_VSYNC_SWAP_INTERVAL_LABEL_BE "Вызначаць зьмену частаты кадраў"
+#define CORE_OPTION_NAME_DETECT_VSYNC_SWAP_INTERVAL_INFO_0_BE "Апавяшчаць франтэнд пра зьмены ўнутранай частаты кадраў (напр., з 60 да 30 кадраў/с). Паляпшае разьмеркаваньне кадраў у гульнях са сталай частатой у 30 ці 20 кадраў/с, але павіннае быць выключанае для гульняў з плывучым значэньнем частаты кадраў (напр., Ecco the Dolphin, Unreal Tournament). Недаступна пры ўключанай опцыі 'Аўтапропуск кадраў'."
 #define CORE_OPTION_NAME_PVR2_FILTERING_LABEL_BE "Фільтр постапрацоўкі PowerVR2"
-#define CORE_OPTION_NAME_PVR2_FILTERING_INFO_0_BE "Робіць постапрацоўку выявы для імітацыі эфектаў, спецыфічных для GPU PowerVR2 і аналагавых відэасігналаў."
-#define CORE_OPTION_NAME_TEXUPSCALE_LABEL_BE "Апскейлінг тэкстур (xBRZ)"
-#define CORE_OPTION_NAME_TEXUPSCALE_INFO_0_BE "Паляпшае 2D піксель-арт з ручной адмалёўкай. Рэкамендуецца толькі для 2D-гульняў з піксельнай графікай."
+#define CORE_OPTION_NAME_PVR2_FILTERING_INFO_0_BE "Робіць постапрацоўку выявы для імітацыі эфэктаў, спэцыфічных для GPU PowerVR2 і аналягавых відэасыгналаў."
+#define CORE_OPTION_NAME_TEXUPSCALE_LABEL_BE "Апскейлінг тэкстураў (xBRZ)"
+#define CORE_OPTION_NAME_TEXUPSCALE_INFO_0_BE "Паляпшае 2D піксэль-арт з ручной адмалёўкай. Рэкамэндуецца толькі для 2D-гульняў зь піксэльнай графікай."
 #define OPTION_VAL_2_O27_BE NULL
 #define OPTION_VAL_4_BE NULL
 #define OPTION_VAL_6_BE NULL
-#define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_BE "Максімальны памер згладжаных тэкстураў пры апскейлінгу"
-#define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_BE "Ўстаноўка максімальнага памеру тэкстураў пры маштабаванні. Для тэкстураў з памерам больш зададзенага значэння маштабаванне не прымяняецца."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_BE "Натыўная глыбіня інтэрпаляцыі"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_BE "Дапамагае пры праблемах з глыбінёй і скажэннем тэкстураў на відэакартах AMD. У шэрагу выпадкаў таксама развязвае праблемы на відэакартах Intel."
-#define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_BE "Выпраўленне прасочвання пры апскейлінгу"
-#define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_BE "Дапамагае ў выпадку прасочвання тэкстураў пры маштабаванні. Адключэнне дапамагае выправіць скажэнні пікселяў пры апскейлінгу 2D-гульняў (MVC2, CVS, KOF і інш.)"
+#define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_BE "Максымальны памер згладжаных тэкстураў пры апскейлінгу"
+#define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_BE "Усталёўка максымальнага памеру тэкстураў пры маштабаваньні. Для тэкстураў з памерам, большым за зададзенае значэньне, маштабаваньне не ўжываецца."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_BE NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_BE NULL
+#define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_BE "Выпраўленьне прасочваньня пры апскэйлінгу"
+#define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_BE "Дапамагае ў выпадку прасочваньня тэкстураў пры маштабаваньні. Адключэньне дапамагае выправіць скажэньні піксэляў пры апскэйлінгу 2D-гульняў (MVC2, CVS, KOF і інш.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_BE "Рэндэрынг у асобным патоку"
-#define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_BE "Запускае графічны і цэнтральны працэсары ў розных патоках. Настойліва рэкамендуецца."
+#define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_BE "Запускае графічны і цэнтральны працэсары ў розных патоках. Настойліва рэкамэндуецца."
 #define CORE_OPTION_NAME_VBLANK_PACING_LABEL_BE NULL
 #define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_BE NULL
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_BE "Аўтапропуск кадраў"
-#define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_BE "Аўтаматычна прапускаць кадры пры запаволенні эмулятара. Ужываецца толькі з уключанай опцыяй 'Рэндэрынг у асобным патоку'."
+#define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_BE "Аўтаматычна прапускаць кадры пры запаволеньні эмулятара. Ужываецца толькі з уключанай опцыяй 'Рэндэрынг у асобным патоку'."
 #define OPTION_VAL_SOME_BE "Звычайна"
 #define OPTION_VAL_MORE_BE "Найбольшы"
 #define CORE_OPTION_NAME_FRAME_SKIPPING_LABEL_BE "Пропуск кадраў"
-#define CORE_OPTION_NAME_FRAME_SKIPPING_INFO_0_BE "Устанаўлівае колькасць пропускаў кадраў паміж кадрамі якія адлюстроўваюцца."
+#define CORE_OPTION_NAME_FRAME_SKIPPING_INFO_0_BE "Устанаўлівае колькасьць пропускаў кадраў паміж кадрамі, якія адлюстроўваюцца."
 #define CORE_OPTION_NAME_WIDESCREEN_CHEATS_LABEL_BE "Шырокаэкранныя чыт-коды (патрабуецца перазапуск)"
 #define CORE_OPTION_NAME_WIDESCREEN_CHEATS_INFO_0_BE "Актывуе чыт-коды, якія дазваляюць адлюстроўваць некаторыя гульні ў фармаце шырокага экрана."
 #define CORE_OPTION_NAME_WIDESCREEN_HACK_LABEL_BE "Шырокафарматны хак"
-#define CORE_OPTION_NAME_WIDESCREEN_HACK_INFO_0_BE "Адмалёўваць геаметрыю за межамі стандартных суадносін 4:3. Можа выклікаць скажэнні графікі ў пашыранай вобласці."
-#define CORE_OPTION_NAME_GDROM_FAST_LOADING_LABEL_BE "Хуткая загрузка GD-ROM (зніжае дакладнасць)"
+#define CORE_OPTION_NAME_WIDESCREEN_HACK_INFO_0_BE "Адмалёўваць геамэтрыю за межамі стандартных суадносінаў 4:3. Можа выклікаць скажэньні графікі ў пашыранай вобласьці."
+#define CORE_OPTION_NAME_GDROM_FAST_LOADING_LABEL_BE "Хуткая загрузка GD-ROM (зьніжае дакладнасьць)"
 #define CORE_OPTION_NAME_GDROM_FAST_LOADING_INFO_0_BE "Паскарае загрузку GD-ROM."
-#define CORE_OPTION_NAME_DC_32MB_MOD_LABEL_BE "Мод Dreamcast на 32 Мбайт АЗП"
-#define CORE_OPTION_NAME_DC_32MB_MOD_INFO_0_BE "Уключае мод для Dreamcast на 32 мегабайта АЗП. Можа ўплываць на сумяшчальнасць"
-#define CORE_OPTION_NAME_SH4CLOCK_LABEL_BE "Разгон/запавольванне SH4"
-#define CORE_OPTION_NAME_SH4CLOCK_INFO_0_BE "Змена стандартнай частаты працэсара SH4 у 200 Мгц. Зніжэнне частаты дапамагае для слабых платформаў. Разгон можа падвышаць частату кадраў у некаторых гульнях. Выкарыстоўвайце з асцярожнасцю."
+#define CORE_OPTION_NAME_DC_32MB_MOD_LABEL_BE "Мод Dreamcast на 32 МБ АЗП"
+#define CORE_OPTION_NAME_DC_32MB_MOD_INFO_0_BE "Уключае мод для Dreamcast на 32 МБ АЗП. Можа ўплываць на сумяшчальнасьць"
+#define CORE_OPTION_NAME_SH4CLOCK_LABEL_BE "Разгон/запавольваньне SH4"
+#define CORE_OPTION_NAME_SH4CLOCK_INFO_0_BE "Зьмена стандартнай частаты працэсара SH4 у 200 МГц. Зьніжэньне частаты дапамагае для слабых плятформаў. Разгон можа падвышаць частату кадраў у некаторых гульнях. Выкарыстоўвайце з асьцярожнасьцю."
 #define OPTION_VAL_100_BE "100 МГц"
 #define OPTION_VAL_110_BE "110 МГц"
 #define OPTION_VAL_120_BE "120 МГц"
@@ -4513,17 +4519,19 @@ struct retro_core_options_v2 options_ast = {
 #define OPTION_VAL_490_BE "490 МГц"
 #define OPTION_VAL_500_BE "500 МГц"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_BE "Загружаць карыстальніцкія тэкстуры"
-#define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_BE "Загружаць прыстасаваныя тэкстуры з тэчкі 'system/dc/textures/<game-id>/'."
+#define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_BE "Загружаць карыстальніцкія тэкстуры з тэчкі 'system/dc/textures/<game-id>/'."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_BE NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_BE NULL
-#define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_BE "Здымаць дамп тэкстур"
-#define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_BE "Пры кожным выкарыстанні гульнёй новай тэкстуры яна будзе захоўвацца ў файл .png у тэчцы 'system/dc/texdump/<game-id>/'."
+#define OPTION_VAL_ENABLED_BE NULL
+#define OPTION_VAL_VIDEO_MEMORY_BE NULL
+#define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_BE "Здымаць дамп тэкстураў"
+#define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_BE "Пры кожным выкарыстаньні гульнёй новай тэкстуры яна будзе захоўвацца ў файл .png у тэчцы 'system/dc/texdump/<game-id>/'."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_BE NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_INFO_0_BE NULL
 #define CORE_OPTION_NAME_DUMP_REPLACED_TEXTURES_LABEL_BE NULL
 #define CORE_OPTION_NAME_DUMP_REPLACED_TEXTURES_INFO_0_BE NULL
-#define CORE_OPTION_NAME_ANALOG_STICK_DEADZONE_LABEL_BE "Мёртвая зона аналагавага стыку"
-#define CORE_OPTION_NAME_ANALOG_STICK_DEADZONE_INFO_0_BE "Настройка велічыні адхілення аналагавага джойсціка для спрацоўвання."
+#define CORE_OPTION_NAME_ANALOG_STICK_DEADZONE_LABEL_BE "Мёртвая зона аналягавага стыку"
+#define CORE_OPTION_NAME_ANALOG_STICK_DEADZONE_INFO_0_BE "Настройка велічыні адхіленьня аналягавага джойсьціка для спрацоўваньня."
 #define OPTION_VAL_0_BE "0 %"
 #define OPTION_VAL_5_BE "5 %"
 #define OPTION_VAL_10_BE "10 %"
@@ -4532,14 +4540,14 @@ struct retro_core_options_v2 options_ast = {
 #define OPTION_VAL_25_BE "25 %"
 #define OPTION_VAL_30_BE "30 %"
 #define CORE_OPTION_NAME_TRIGGER_DEADZONE_LABEL_BE "Мёртвая зона трыгераў"
-#define CORE_OPTION_NAME_TRIGGER_DEADZONE_INFO_0_BE "Настройка ступені націску трыгераў для спрацоўвання."
+#define CORE_OPTION_NAME_TRIGGER_DEADZONE_INFO_0_BE "Настройка ступені націску трыгераў для спрацоўваньня."
 #define CORE_OPTION_NAME_DIGITAL_TRIGGERS_LABEL_BE "Лічбавыя трыгеры"
-#define CORE_OPTION_NAME_DIGITAL_TRIGGERS_INFO_0_BE "Пры ўключэнні трыгеры будуць апрацоўвацца як стандартныя кнопкі, цалкам націснутыя ці не націснутыя, без прамежкавых палажэнняў."
-#define CORE_OPTION_NAME_NETWORK_OUTPUT_LABEL_BE "Трансляваць лічбавыя сігналы"
-#define CORE_OPTION_NAME_NETWORK_OUTPUT_INFO_0_BE "Трансляваць падзеі лічбавага ўводу і стан вібрацыі ў TCP-порт 8000. Сумяшчальна з параметрам MAME \"-output network\"."
-#define CORE_OPTION_NAME_SHOW_LIGHTGUN_SETTINGS_LABEL_BE "Паказваць наладкі светлавога пісталета"
-#define CORE_OPTION_NAME_SHOW_LIGHTGUN_SETTINGS_INFO_0_BE "Уключае канфігурацыю параметраў прыцэла светлавога пісталета. Для прымянення наладкі патрабуецца пераключыць хуткае меню."
-#define CORE_OPTION_NAME_LIGHTGUN_CROSSHAIR_SIZE_SCALING_LABEL_BE "Маштабаванне прыцэлу пісталета"
+#define CORE_OPTION_NAME_DIGITAL_TRIGGERS_INFO_0_BE "Пры ўключэньні трыгеры будуць апрацоўвацца як стандартныя кнопкі — цалкам націснутыя ці не націснутыя, без прамежкавых становішчаў."
+#define CORE_OPTION_NAME_NETWORK_OUTPUT_LABEL_BE "Трансьляваць лічбавыя сыгналы"
+#define CORE_OPTION_NAME_NETWORK_OUTPUT_INFO_0_BE "Трансьляваць падзеі лічбавага ўводу і стан вібрацыі ў TCP-порт 8000. Сумяшчальна з парамэтрам MAME \"-output network\"."
+#define CORE_OPTION_NAME_SHOW_LIGHTGUN_SETTINGS_LABEL_BE "Паказваць наладкі сьветлавога пісталета"
+#define CORE_OPTION_NAME_SHOW_LIGHTGUN_SETTINGS_INFO_0_BE "Уключае канфігурацыю парамэтраў прыцэла сьветлавога пісталета. Для ўжываньня наладкі патрабуецца пераключыць хуткае мэню."
+#define CORE_OPTION_NAME_LIGHTGUN_CROSSHAIR_SIZE_SCALING_LABEL_BE "Маштабаваньне прыцэла пісталета"
 #define OPTION_VAL_50_BE "50 %"
 #define OPTION_VAL_60_BE "60 %"
 #define OPTION_VAL_70_BE "70 %"
@@ -4566,104 +4574,104 @@ struct retro_core_options_v2 options_ast = {
 #define OPTION_VAL_280_O50_BE "280 %"
 #define OPTION_VAL_290_O50_BE "290 %"
 #define OPTION_VAL_300_O50_BE "300 %"
-#define CORE_OPTION_NAME_LIGHTGUN1_CROSSHAIR_LABEL_BE "Адлюстраванне прыцэла пісталета 1"
+#define CORE_OPTION_NAME_LIGHTGUN1_CROSSHAIR_LABEL_BE "Адлюстраваньне прыцэла пісталета 1"
 #define OPTION_VAL_WHITE_BE "Белы"
 #define OPTION_VAL_RED_BE "Чырвоная"
 #define OPTION_VAL_GREEN_BE "Зялёная"
 #define OPTION_VAL_BLUE_BE "Блакітная"
-#define CORE_OPTION_NAME_LIGHTGUN2_CROSSHAIR_LABEL_BE "Адлюстраванне прыцэла пісталета 2"
-#define CORE_OPTION_NAME_LIGHTGUN3_CROSSHAIR_LABEL_BE "Адлюстраванне прыцэла пісталета 3"
-#define CORE_OPTION_NAME_LIGHTGUN4_CROSSHAIR_LABEL_BE "Адлюстраванне прыцэла пісталета 4"
-#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_LABEL_BE "Прылада ў слоце пашырэння A1"
-#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_INFO_0_BE "Выбар прылады, уключанай у слот пашырэння A1 (порт А слот 1)."
+#define CORE_OPTION_NAME_LIGHTGUN2_CROSSHAIR_LABEL_BE "Адлюстраваньне прыцэла пісталета 2"
+#define CORE_OPTION_NAME_LIGHTGUN3_CROSSHAIR_LABEL_BE "Адлюстраваньне прыцэла пісталета 3"
+#define CORE_OPTION_NAME_LIGHTGUN4_CROSSHAIR_LABEL_BE "Адлюстраваньне прыцэла пісталета 4"
+#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_LABEL_BE "Прылада ў слоце пашырэньня A1"
+#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_INFO_0_BE "Выбар прылады, падлучанай у слот пашырэньня A1 (порт A, слот 1)."
 #define OPTION_VAL_VMU_BE NULL
 #define OPTION_VAL_PURUPURU_BE "Вібрапак"
 #define OPTION_VAL_DREAMPOTATO_BE NULL
 #define OPTION_VAL_NONE_BE "Няма"
-#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_LABEL_BE "Прылада ў слоце пашырэння A2"
-#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_INFO_0_BE "Выбар прылады, уключанай у слот пашырэння A2 (порт А слот 2)."
-#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_LABEL_BE "Прылада ў слоце пашырэння B1"
-#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_INFO_0_BE "Выбар прылады, уключанай у слот пашырэння B1 (порт B слот 1)."
-#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_LABEL_BE "Прылада ў слоце пашырэння B2"
-#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_INFO_0_BE "Выбар прылады, уключанай у слот пашырэння B2 (порт B слот 2)."
-#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_LABEL_BE "Прылада ў слоце пашырэння C1"
-#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_INFO_0_BE "Выбар прылады, уключанай у слот пашырэння C1 (порт C слот 1)."
-#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_LABEL_BE "Прылада ў слоце пашырэння C2"
-#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_INFO_0_BE "Выбар прылады, уключанай у слот пашырэння C2 (порт C слот 2)."
-#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_LABEL_BE "Прылада ў слоце пашырэння D1"
-#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_INFO_0_BE "Выбар прылады, уключанай у слот пашырэння D1 (порт D слот 1)."
-#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT2_LABEL_BE "Прылада ў слоце пашырэння D2"
-#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT2_INFO_0_BE "Выбар прылады, уключанай у слот пашырэння D2 (порт D слот 2)."
+#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_LABEL_BE "Прылада ў слоце пашырэньня A2"
+#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_INFO_0_BE "Выбар прылады, падлучанай у слот пашырэньня A2 (порт A, слот 2)."
+#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_LABEL_BE "Прылада ў слоце пашырэньня B1"
+#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_INFO_0_BE "Выбар прылады, падлучанай у слот пашырэньня B1 (порт B, слот 1)."
+#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_LABEL_BE "Прылада ў слоце пашырэньня B2"
+#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_INFO_0_BE "Выбар прылады, падлучанай у слот пашырэньня B2 (порт B, слот 2)."
+#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_LABEL_BE "Прылада ў слоце пашырэньня C1"
+#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_INFO_0_BE "Выбар прылады, падлучанай у слот пашырэньня C1 (порт C, слот 1)."
+#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_LABEL_BE "Прылада ў слоце пашырэньня C2"
+#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_INFO_0_BE "Выбар прылады, падлучанай у слот пашырэньня C2 (порт C, слот 2)."
+#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_LABEL_BE "Прылада ў слоце пашырэньня D1"
+#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_INFO_0_BE "Выбар прылады, падлучанай у слот пашырэньня D1 (порт D, слот 1)."
+#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT2_LABEL_BE "Прылада ў слоце пашырэньня D2"
+#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT2_INFO_0_BE "Выбар прылады, падлучанай у слот пашырэньня D2 (порт D, слот 2)."
 #define CORE_OPTION_NAME_PER_CONTENT_VMUS_LABEL_BE "Асобныя візуальныя карты памяці (VMU) для гульняў"
 #define CORE_OPTION_NAME_PER_CONTENT_VMUS_LABEL_CAT_BE "VMU для кожнай гульні"
-#define CORE_OPTION_NAME_PER_CONTENT_VMUS_INFO_0_BE "Калі выключана, усе гульні выкарыстоўваюць да 8 файлаў захавання VMU (A1/A2/B1/B2/C1/C2/D1/D2), размешчаных у сістэмнай тэчцы RetroArch.\nНалада 'VMU A1' стварае на кожную запушчаную гульню ўнікальны файл VMU 'A1' у тэчцы захавання RetroArch.\nНалада 'Усе VMU' стварае да 8 унікальных файлаў VMU (A1/A2/B1/B2/C1/C2/D1/D2) на кожную запушчаную гульню."
+#define CORE_OPTION_NAME_PER_CONTENT_VMUS_INFO_0_BE "Калі выключана, усе гульні выкарыстоўваюць да 8 файлаў захаваньня VMU (A1/A2/B1/B2/C1/C2/D1/D2), разьмешчаных у сыстэмнай тэчцы RetroArch.\nНалада 'VMU A1' стварае для кожнай запушчанай гульні ўнікальны файл VMU 'A1' у тэчцы захаваньня RetroArch.\nНалада 'Усе VMU' стварае да 8 унікальных файлаў VMU (A1/A2/B1/B2/C1/C2/D1/D2) для кожнай запушчанай гульні."
 #define OPTION_VAL_VMU_A1_BE NULL
 #define OPTION_VAL_ALL_VMUS_BE "Усе VMU"
-#define CORE_OPTION_NAME_VMU_SOUND_LABEL_BE "Гукавыя сігналы візуальных карт памяці (VMU)"
-#define CORE_OPTION_NAME_VMU_SOUND_LABEL_CAT_BE "Сігналы VMU"
-#define CORE_OPTION_NAME_VMU_SOUND_INFO_0_BE "Уключае прайграванне сігналаў VMU."
+#define CORE_OPTION_NAME_VMU_SOUND_LABEL_BE "Гукавыя сыгналы візуальных картаў памяці (VMU)"
+#define CORE_OPTION_NAME_VMU_SOUND_LABEL_CAT_BE "Сыгналы VMU"
+#define CORE_OPTION_NAME_VMU_SOUND_INFO_0_BE "Уключае прайграваньне сыгналаў VMU."
 #define CORE_OPTION_NAME_LINKED_VMU_STORAGE_LABEL_BE NULL
 #define CORE_OPTION_NAME_LINKED_VMU_STORAGE_INFO_0_BE NULL
-#define CORE_OPTION_NAME_SHOW_VMU_SCREEN_SETTINGS_LABEL_BE "Паказваць настройкі адлюстравання візуальных карт памяці (VMU)"
-#define CORE_OPTION_NAME_SHOW_VMU_SCREEN_SETTINGS_LABEL_CAT_BE "Паказваць наладкі адлюстравання VMU"
-#define CORE_OPTION_NAME_SHOW_VMU_SCREEN_SETTINGS_INFO_0_BE "Уключае канфігурацыю памеру, становішча, колеру і бачнасці якая эмулюецца LCD-экранам VMU. Для прымянення наладкі патрабуецца пераключэнне хуткага меню."
+#define CORE_OPTION_NAME_SHOW_VMU_SCREEN_SETTINGS_LABEL_BE "Паказваць настройкі адлюстраваньня візуальных картаў памяці (VMU)"
+#define CORE_OPTION_NAME_SHOW_VMU_SCREEN_SETTINGS_LABEL_CAT_BE "Паказваць наладкі адлюстраваньня VMU"
+#define CORE_OPTION_NAME_SHOW_VMU_SCREEN_SETTINGS_INFO_0_BE "Уключае канфігурацыю памеру, становішча, колеру і бачнасьці эмуляванага LCD-экрана VMU. Для ўжываньня наладкі патрабуецца пераключэньне хуткага мэню."
 #define CORE_OPTION_NAME_VMU1_SCREEN_DISPLAY_LABEL_BE "Паказаць экран VMU 1"
-#define CORE_OPTION_NAME_VMU1_SCREEN_POSITION_LABEL_BE "Палажэнне экрана VMU 1"
-#define OPTION_VAL_UPPER_LEFT_BE "Зверху злева"
-#define OPTION_VAL_UPPER_RIGHT_BE "Зверху справа"
-#define OPTION_VAL_LOWER_LEFT_BE "Унізе злева"
+#define CORE_OPTION_NAME_VMU1_SCREEN_POSITION_LABEL_BE "Палажэньне экрана VMU 1"
+#define OPTION_VAL_UPPER_LEFT_BE "Зьверху зьлева"
+#define OPTION_VAL_UPPER_RIGHT_BE "Зьверху справа"
+#define OPTION_VAL_LOWER_LEFT_BE "Унізе зьлева"
 #define OPTION_VAL_LOWER_RIGHT_BE "Унізе справа"
 #define CORE_OPTION_NAME_VMU1_SCREEN_SIZE_MULT_LABEL_BE "Памер экрана VMU 1"
 #define OPTION_VAL_1X_BE NULL
 #define OPTION_VAL_3X_BE NULL
 #define OPTION_VAL_5X_BE NULL
-#define CORE_OPTION_NAME_VMU1_PIXEL_ON_COLOR_LABEL_BE "Колер уключаных пікселяў VMU 1"
-#define OPTION_VAL_DEFAULT_ON_00_BE "Па змаўчанні ЎКЛ"
-#define OPTION_VAL_DEFAULT_OFF_01_BE "Па змаўчанні ВЫКЛ"
+#define CORE_OPTION_NAME_VMU1_PIXEL_ON_COLOR_LABEL_BE "Колер уключаных піксэляў VMU 1"
+#define OPTION_VAL_DEFAULT_ON_00_BE "Па змаўчаньні УКЛ"
+#define OPTION_VAL_DEFAULT_OFF_01_BE "Па змаўчаньні ВЫКЛ"
 #define OPTION_VAL_BLACK_02_BE "Чорны"
-#define OPTION_VAL_LIGHT_BLUE_04_BE "Светла-блакітны"
+#define OPTION_VAL_LIGHT_BLUE_04_BE "Сьветла-блакітны"
 #define OPTION_VAL_CYAN_06_BE "Марской хвалі"
 #define OPTION_VAL_CYAN_BLUE_07_BE "Блакітна-сіні"
-#define OPTION_VAL_LIGHT_GREEN_08_BE "Светла-зялёны"
+#define OPTION_VAL_LIGHT_GREEN_08_BE "Сьветла-зялёны"
 #define OPTION_VAL_CYAN_GREEN_09_BE "Блакітна-зялёны"
-#define OPTION_VAL_LIGHT_CYAN_10_BE "Светла-блакітны"
+#define OPTION_VAL_LIGHT_CYAN_10_BE "Сьветла-блакітны"
 #define OPTION_VAL_PURPLE_12_BE "Фіялетавы"
-#define OPTION_VAL_LIGHT_PURPLE_13_BE "Светла-фіялетавы"
+#define OPTION_VAL_LIGHT_PURPLE_13_BE "Сьветла-фіялетавы"
 #define OPTION_VAL_YELLOW_14_BE "Жоўтая"
 #define OPTION_VAL_GRAY_15_BE "Шэры"
-#define OPTION_VAL_LIGHT_PURPLE_2_16_BE "Светла-фіялетавы (2)"
-#define OPTION_VAL_LIGHT_GREEN_2_17_BE "Светла-зялёны (2)"
-#define OPTION_VAL_LIGHT_GREEN_3_18_BE "Светла-зялёны (3)"
-#define OPTION_VAL_LIGHT_CYAN_2_19_BE "Светла-блакітны (2)"
-#define OPTION_VAL_LIGHT_RED_2_20_BE "Светла-чырвоны (2)"
+#define OPTION_VAL_LIGHT_PURPLE_2_16_BE "Сьветла-фіялетавы (2)"
+#define OPTION_VAL_LIGHT_GREEN_2_17_BE "Сьветла-зялёны (2)"
+#define OPTION_VAL_LIGHT_GREEN_3_18_BE "Сьветла-зялёны (3)"
+#define OPTION_VAL_LIGHT_CYAN_2_19_BE "Сьветла-блакітны (2)"
+#define OPTION_VAL_LIGHT_RED_2_20_BE "Сьветла-чырвоны (2)"
 #define OPTION_VAL_MAGENTA_21_BE "Пурпурны"
-#define OPTION_VAL_LIGHT_PURPLE_3_22_BE "Светла-фіялетавы (3)"
-#define OPTION_VAL_LIGHT_ORANGE_23_BE "Светла-аранжавы"
+#define OPTION_VAL_LIGHT_PURPLE_3_22_BE "Сьветла-фіялетавы (3)"
+#define OPTION_VAL_LIGHT_ORANGE_23_BE "Сьветла-аранжавы"
 #define OPTION_VAL_ORANGE_24_BE "Аранжавы"
-#define OPTION_VAL_LIGHT_PURPLE_4_25_BE "Светла-фіялетавы (4)"
-#define OPTION_VAL_LIGHT_YELLOW_26_BE "Светла-жоўты"
-#define OPTION_VAL_LIGHT_YELLOW_2_27_BE "Светла-жоўты (2)"
-#define CORE_OPTION_NAME_VMU1_PIXEL_OFF_COLOR_LABEL_BE "Колер выключаных пікселяў VMU 1"
-#define CORE_OPTION_NAME_VMU1_SCREEN_OPACITY_LABEL_BE "Бачнасць экрана VMU 1"
+#define OPTION_VAL_LIGHT_PURPLE_4_25_BE "Сьветла-фіялетавы (4)"
+#define OPTION_VAL_LIGHT_YELLOW_26_BE "Сьветла-жоўты"
+#define OPTION_VAL_LIGHT_YELLOW_2_27_BE "Сьветла-жоўты (2)"
+#define CORE_OPTION_NAME_VMU1_PIXEL_OFF_COLOR_LABEL_BE "Колер выключаных піксэляў VMU 1"
+#define CORE_OPTION_NAME_VMU1_SCREEN_OPACITY_LABEL_BE "Бачнасьць экрана VMU 1"
 #define OPTION_VAL_40_BE "40 %"
 #define CORE_OPTION_NAME_VMU2_SCREEN_DISPLAY_LABEL_BE "Паказаць экран VMU 2"
-#define CORE_OPTION_NAME_VMU2_SCREEN_POSITION_LABEL_BE "Палажэнне экрана VMU 2"
+#define CORE_OPTION_NAME_VMU2_SCREEN_POSITION_LABEL_BE "Палажэньне экрана VMU 2"
 #define CORE_OPTION_NAME_VMU2_SCREEN_SIZE_MULT_LABEL_BE "Памер экрана VMU 2"
-#define CORE_OPTION_NAME_VMU2_PIXEL_ON_COLOR_LABEL_BE "Колер уключаных пікселяў VMU 2"
-#define CORE_OPTION_NAME_VMU2_PIXEL_OFF_COLOR_LABEL_BE "Колер выключаных пікселяў VMU 2"
-#define CORE_OPTION_NAME_VMU2_SCREEN_OPACITY_LABEL_BE "Бачнасць экрана VMU 2"
+#define CORE_OPTION_NAME_VMU2_PIXEL_ON_COLOR_LABEL_BE "Колер уключаных піксэляў VMU 2"
+#define CORE_OPTION_NAME_VMU2_PIXEL_OFF_COLOR_LABEL_BE "Колер выключаных піксэляў VMU 2"
+#define CORE_OPTION_NAME_VMU2_SCREEN_OPACITY_LABEL_BE "Бачнасьць экрана VMU 2"
 #define CORE_OPTION_NAME_VMU3_SCREEN_DISPLAY_LABEL_BE "Паказаць экран VMU 3"
-#define CORE_OPTION_NAME_VMU3_SCREEN_POSITION_LABEL_BE "Палажэнне экрана VMU 3"
+#define CORE_OPTION_NAME_VMU3_SCREEN_POSITION_LABEL_BE "Палажэньне экрана VMU 3"
 #define CORE_OPTION_NAME_VMU3_SCREEN_SIZE_MULT_LABEL_BE "Памер экрана VMU 3"
-#define CORE_OPTION_NAME_VMU3_PIXEL_ON_COLOR_LABEL_BE "Колер уключаных пікселяў VMU 3"
-#define CORE_OPTION_NAME_VMU3_PIXEL_OFF_COLOR_LABEL_BE "Колер выключаных пікселяў VMU 3"
-#define CORE_OPTION_NAME_VMU3_SCREEN_OPACITY_LABEL_BE "Бачнасць экрана VMU 3"
+#define CORE_OPTION_NAME_VMU3_PIXEL_ON_COLOR_LABEL_BE "Колер уключаных піксэляў VMU 3"
+#define CORE_OPTION_NAME_VMU3_PIXEL_OFF_COLOR_LABEL_BE "Колер выключаных піксэляў VMU 3"
+#define CORE_OPTION_NAME_VMU3_SCREEN_OPACITY_LABEL_BE "Бачнасьць экрана VMU 3"
 #define CORE_OPTION_NAME_VMU4_SCREEN_DISPLAY_LABEL_BE "Паказаць экран VMU 4"
-#define CORE_OPTION_NAME_VMU4_SCREEN_POSITION_LABEL_BE "Палажэнне экрана VMU 4"
+#define CORE_OPTION_NAME_VMU4_SCREEN_POSITION_LABEL_BE "Палажэньне экрана VMU 4"
 #define CORE_OPTION_NAME_VMU4_SCREEN_SIZE_MULT_LABEL_BE "Памер экрана VMU 4"
-#define CORE_OPTION_NAME_VMU4_PIXEL_ON_COLOR_LABEL_BE "Колер уключаных пікселяў VMU 4"
-#define CORE_OPTION_NAME_VMU4_PIXEL_OFF_COLOR_LABEL_BE "Колер выключаных пікселяў VMU 4"
-#define CORE_OPTION_NAME_VMU4_SCREEN_OPACITY_LABEL_BE "Бачнасць экрана VMU 4"
+#define CORE_OPTION_NAME_VMU4_PIXEL_ON_COLOR_LABEL_BE "Колер уключаных піксэляў VMU 4"
+#define CORE_OPTION_NAME_VMU4_PIXEL_OFF_COLOR_LABEL_BE "Колер выключаных піксэляў VMU 4"
+#define CORE_OPTION_NAME_VMU4_SCREEN_OPACITY_LABEL_BE "Бачнасьць экрана VMU 4"
 
 struct retro_core_option_v2_category option_cats_be[] = {
    {
@@ -5199,10 +5207,10 @@ struct retro_core_option_v2_definition option_defs_be[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_BE,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_BE,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_BE,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_BE,
 	  NULL,
 	  "video",
       {
@@ -5427,8 +5435,9 @@ struct retro_core_option_v2_definition option_defs_be[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_BE },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_BE },
          { NULL, NULL },
       },
       "disabled",
@@ -6579,8 +6588,8 @@ struct retro_core_options_v2 options_be = {
 #define OPTION_VAL_6_BG NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_BG NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_BG NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_BG NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_BG NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_BG NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_BG NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_BG NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_BG NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_BG NULL
@@ -6648,6 +6657,8 @@ struct retro_core_options_v2 options_be = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_BG NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_BG NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_BG NULL
+#define OPTION_VAL_ENABLED_BG NULL
+#define OPTION_VAL_VIDEO_MEMORY_BG NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_BG NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_BG NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_BG NULL
@@ -7331,10 +7342,10 @@ struct retro_core_option_v2_definition option_defs_bg[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_BG,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_BG,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_BG,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_BG,
 	  NULL,
 	  "video",
       {
@@ -7559,8 +7570,9 @@ struct retro_core_option_v2_definition option_defs_bg[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_BG },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_BG },
          { NULL, NULL },
       },
       "disabled",
@@ -8711,14 +8723,14 @@ struct retro_core_options_v2 options_bg = {
 #define OPTION_VAL_6_CA NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_CA "Mida màxima de l'escalat de textures"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_CA "Selecciona un valor màxim per a l'escalat de textures. Si la mida de la textura és superior al valor seleccionat, no s'escalarà."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_CA "Interpolació nativa de profunditat"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_CA "Esmorteeix la corrupció de textures i els problemes gràfics de profunditat en fer servir una GPU de AMB. En alguns casos també pot ajudar en una GPU de Intel."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_CA "Posició de l'escala del vèrtex"
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_CA "Esmorteeix la corrupció de textures i els problemes gràfics de profunditat en fer servir una GPU de AMB. En alguns casos també pot ajudar en una GPU de Intel."
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_CA "Corregeix els defectes de les vores en escalar"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_CA "Dona suport si les textures mostren vores sagnants en escalar-les. Desactivar aquesta opció pot ser útil si hi ha distorsió de píxels en escalar jocs 2D (MVC2, CVS, KOF, etç...)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_CA "Renderitzat multifil"
 #define CORE_OPTION_NAME_THREADED_RENDERING_INFO_0_CA "Executa la GPU i la CPU en diferents fils. Molt recomanat."
-#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_CA NULL
-#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_CA NULL
+#define CORE_OPTION_NAME_VBLANK_PACING_LABEL_CA "Cadència del Vblank"
+#define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_CA "Cada fotograma que executa el frontend emula exactament un vblank, tant si el joc s'ha dibuixat com si no. Per als frontends que regulen el nucli per la seva velocitat de fotogrames en lloc de bloquejar l'àudio; sense això, les pantalles de càrrega que no dibuixen res executen diversos vblanks per fotograma i el seu so arriba en ràfegues, i amb el renderitzat per fils, un joc dibuixat a 30 fps s'executa al doble de velocitat."
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_CA "Omissió automàtica de fotogrames"
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_CA "Omet fotogrames automàticament si l'emulador funciona amb lentitud. Nota: Aquesta opció només funciona si l'opció 'Renderitzat multifil' està activada."
 #define OPTION_VAL_SOME_CA NULL
@@ -8779,7 +8791,9 @@ struct retro_core_options_v2 options_bg = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_CA "Carregar textures personalitzades"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_CA "Carrega textures personalitzades que es trobin a la carpeta 'system/dc/textures/<game-id>/'."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_CA "Carregar textures personalitzades"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_CA "Carrega les textures personalitzades a l'inici. Pot millorar el rendiment però augment l'ús de memòria."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_CA "Trieu on es precarregaran les textures personalitzades a l'inici del joc. La memòria del sistema redueix l'aparició de textures però utilitza més memòria del sistema. La memòria de vídeo es precarrega directament a la GPU i requereix un renderitzador compatible."
+#define OPTION_VAL_ENABLED_CA "Memòria del sistema"
+#define OPTION_VAL_VIDEO_MEMORY_CA "Memòria de Vídeo"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_CA "Abocar textures"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_CA "Cada vegada que un joc faci servir una nova textura, aquesta es desarà en un fitxer .png a la carpeta 'system/dc/texdump/<game-id>/'."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_CA "Descarta el vídeo i les textures animades"
@@ -9463,10 +9477,10 @@ struct retro_core_option_v2_definition option_defs_ca[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_CA,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_CA,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_CA,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_CA,
 	  NULL,
 	  "video",
       {
@@ -9691,8 +9705,9 @@ struct retro_core_option_v2_definition option_defs_ca[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_CA },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_CA },
          { NULL, NULL },
       },
       "disabled",
@@ -10843,8 +10858,8 @@ struct retro_core_options_v2 options_ca = {
 #define OPTION_VAL_6_CHS NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_CHS "纹理放大最大过滤尺寸"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_CHS "为要放大的纹理选择一个最大尺寸值。如果纹理尺寸高于所选值，则不会进行放大。"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_CHS "原生深度插值"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_CHS "有助于解决 AMD GPU 上的纹理损坏和深度问题。在某些情况下也可能对 Intel GPU 有帮助。"
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_CHS NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_CHS NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_CHS "修复放大边缘渗色"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_CHS "在放大时有助于解决纹理渗色问题。如果在 2D 游戏（如 MVC2、CVS、KOF 等）放大时像素出现扭曲，禁用它可能会有所帮助"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_CHS "多线程渲染"
@@ -10911,7 +10926,9 @@ struct retro_core_options_v2 options_ca = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_CHS "加载自定义纹理"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_CHS "加载位于 'system/dc/textures/<游戏ID>/' 文件夹中的自定义纹理。"
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_CHS "预加载自定义纹理"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_CHS "游戏启动时预先加载自定义纹理贴图。这可能提升性能，但会增加内存占用。"
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_CHS NULL
+#define OPTION_VAL_ENABLED_CHS NULL
+#define OPTION_VAL_VIDEO_MEMORY_CHS NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_CHS "转储纹理"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_CHS "每当游戏使用一个新纹理时，它将被保存为一个 .png 文件，存放于 'system/dc/texdump/<游戏ID>/' 文件夹中。"
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_CHS "丢弃视频和动画纹理"
@@ -11595,10 +11612,10 @@ struct retro_core_option_v2_definition option_defs_chs[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_CHS,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_CHS,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_CHS,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_CHS,
 	  NULL,
 	  "video",
       {
@@ -11823,8 +11840,9 @@ struct retro_core_option_v2_definition option_defs_chs[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_CHS },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_CHS },
          { NULL, NULL },
       },
       "disabled",
@@ -12975,8 +12993,8 @@ struct retro_core_options_v2 options_chs = {
 #define OPTION_VAL_6_CHT "6倍"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_CHT NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_CHT NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_CHT NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_CHT NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_CHT NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_CHT NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_CHT NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_CHT NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_CHT NULL
@@ -13044,6 +13062,8 @@ struct retro_core_options_v2 options_chs = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_CHT NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_CHT NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_CHT NULL
+#define OPTION_VAL_ENABLED_CHT NULL
+#define OPTION_VAL_VIDEO_MEMORY_CHT NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_CHT NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_CHT NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_CHT NULL
@@ -13727,10 +13747,10 @@ struct retro_core_option_v2_definition option_defs_cht[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_CHT,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_CHT,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_CHT,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_CHT,
 	  NULL,
 	  "video",
       {
@@ -13955,8 +13975,9 @@ struct retro_core_option_v2_definition option_defs_cht[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_CHT },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_CHT },
          { NULL, NULL },
       },
       "disabled",
@@ -15107,8 +15128,8 @@ struct retro_core_options_v2 options_cht = {
 #define OPTION_VAL_6_CS NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_CS "Zvýšení Rozlišení Textur Max. Filtrovaná Velikost"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_CS "Vyberte maximální hodnotu velikosti textury, která má být zvětšena, pokud je velikost textury větší než vybraná hodnota, nebude zvětšena."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_CS "Nativní interpolace hloubky"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_CS "Pomáhá řešit problémy s poškozením textur a hloubkou na grafických procesorech AMD. V některých případech může pomoci i GPU Intel."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_CS NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_CS NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_CS "Fix Upscalingu krvacející okraj"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_CS "Pomáhá v případě krvácení textur při upscalingu. Jeho vypnutí může pomoci, pokud se pixely při upscalingu ve 2D hrách (MVC2, CVS, KOF atd.) deformují."
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_CS "Vykreslování Vláken"
@@ -15175,7 +15196,9 @@ struct retro_core_options_v2 options_cht = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_CS "Načíst Vlastní Textury"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_CS "Načtení vlastních textur umístěných ve složce 'system/dc/textures/<game-id>/'."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_CS "Přednačíst vlastní textury"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_CS "Načíst vlastní textury při spuštění hry. Může zlepšit výkon, ale zvyšuje využití paměti."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_CS NULL
+#define OPTION_VAL_ENABLED_CS NULL
+#define OPTION_VAL_VIDEO_MEMORY_CS NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_CS "Skladiště Textur"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_CS "Pokaždé, když hra použije novou texturu, uloží ji jako soubor .png do složky 'system/dc/texdump/<game-id>/'."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_CS NULL
@@ -15859,10 +15882,10 @@ struct retro_core_option_v2_definition option_defs_cs[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_CS,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_CS,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_CS,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_CS,
 	  NULL,
 	  "video",
       {
@@ -16087,8 +16110,9 @@ struct retro_core_option_v2_definition option_defs_cs[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_CS },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_CS },
          { NULL, NULL },
       },
       "disabled",
@@ -17239,8 +17263,8 @@ struct retro_core_options_v2 options_cs = {
 #define OPTION_VAL_6_CY NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_CY NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_CY NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_CY NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_CY NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_CY NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_CY NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_CY NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_CY NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_CY NULL
@@ -17308,6 +17332,8 @@ struct retro_core_options_v2 options_cs = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_CY NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_CY NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_CY NULL
+#define OPTION_VAL_ENABLED_CY NULL
+#define OPTION_VAL_VIDEO_MEMORY_CY NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_CY NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_CY NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_CY NULL
@@ -17991,10 +18017,10 @@ struct retro_core_option_v2_definition option_defs_cy[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_CY,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_CY,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_CY,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_CY,
 	  NULL,
 	  "video",
       {
@@ -18219,8 +18245,9 @@ struct retro_core_option_v2_definition option_defs_cy[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_CY },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_CY },
          { NULL, NULL },
       },
       "disabled",
@@ -19371,8 +19398,8 @@ struct retro_core_options_v2 options_cy = {
 #define OPTION_VAL_6_DA NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_DA NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_DA NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_DA NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_DA NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_DA NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_DA NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_DA NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_DA NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_DA NULL
@@ -19440,6 +19467,8 @@ struct retro_core_options_v2 options_cy = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_DA NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_DA NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_DA NULL
+#define OPTION_VAL_ENABLED_DA NULL
+#define OPTION_VAL_VIDEO_MEMORY_DA NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_DA NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_DA NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_DA NULL
@@ -20123,10 +20152,10 @@ struct retro_core_option_v2_definition option_defs_da[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_DA,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_DA,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_DA,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_DA,
 	  NULL,
 	  "video",
       {
@@ -20351,8 +20380,9 @@ struct retro_core_option_v2_definition option_defs_da[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_DA },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_DA },
          { NULL, NULL },
       },
       "disabled",
@@ -21503,8 +21533,8 @@ struct retro_core_options_v2 options_da = {
 #define OPTION_VAL_6_DE "6×"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_DE "Texturhochskalierung Max. gefilterte Größe"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_DE "Einen Maximalwert für die Größe einer hochzuskalierenden Textur auswählen. Wenn die Texturgröße größer als der ausgewählte Wert ist, wird sie nicht hochskaliert."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_DE "Native Tiefeninterpolation"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_DE "Hilft bei Texturfehlern und tieferen Problemen mit AMD GPUs. Kann auch Intel GPUs in einigen Fällen helfen."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_DE NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_DE NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_DE "Ausfransende Kanten beim Hochskalieren beheben"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_DE "Hilft im Fall von Texture Bleeding beim Hochskalieren. Ein Deaktivieren kann helfen, wenn in 2D-Spielen Pixel beim Hochskalieren verformt werden (MVC2, CVS, KOF usw.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_DE NULL
@@ -21571,7 +21601,9 @@ struct retro_core_options_v2 options_da = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_DE "Eigene Texturen laden"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_DE "Benutzerdefinierte Texturen aus dem Ordner „system/dc/textures/<game-id>/“ laden."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_DE "Eigene Texturen vorabladen"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_DE "Eigene Texturen beim Start von Spielen vorabladen. Dies kann die Leistung verbessern, erhöht jedoch den Speicherverbrauch."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_DE NULL
+#define OPTION_VAL_ENABLED_DE NULL
+#define OPTION_VAL_VIDEO_MEMORY_DE NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_DE "Texturen dumpen"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_DE "Jedes Mal, wenn eine neue Textur vom Spiel verwendet wird, wird sie als .png-Datei im Ordner „system/dc/texdump/<game-id>/“ gespeichert."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_DE "Videotexturen und animierte Texturen verwerfen"
@@ -22255,10 +22287,10 @@ struct retro_core_option_v2_definition option_defs_de[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_DE,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_DE,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_DE,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_DE,
 	  NULL,
 	  "video",
       {
@@ -22483,8 +22515,9 @@ struct retro_core_option_v2_definition option_defs_de[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_DE },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_DE },
          { NULL, NULL },
       },
       "disabled",
@@ -23635,8 +23668,8 @@ struct retro_core_options_v2 options_de = {
 #define OPTION_VAL_6_EL NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_EL NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_EL NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_EL NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_EL NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_EL NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_EL NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_EL NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_EL NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_EL NULL
@@ -23704,6 +23737,8 @@ struct retro_core_options_v2 options_de = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_EL NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_EL NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_EL NULL
+#define OPTION_VAL_ENABLED_EL NULL
+#define OPTION_VAL_VIDEO_MEMORY_EL NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_EL NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_EL NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_EL NULL
@@ -24387,10 +24422,10 @@ struct retro_core_option_v2_definition option_defs_el[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_EL,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_EL,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_EL,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_EL,
 	  NULL,
 	  "video",
       {
@@ -24615,8 +24650,9 @@ struct retro_core_option_v2_definition option_defs_el[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_EL },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_EL },
          { NULL, NULL },
       },
       "disabled",
@@ -25767,8 +25803,8 @@ struct retro_core_options_v2 options_el = {
 #define OPTION_VAL_6_EN NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_EN "Texture Upscaling Maximum Filtered Size"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_EN NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_EN NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_EN NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_EN NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_EN NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_EN NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_EN NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_EN NULL
@@ -25836,6 +25872,8 @@ struct retro_core_options_v2 options_el = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_EN NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_EN NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_EN NULL
+#define OPTION_VAL_ENABLED_EN NULL
+#define OPTION_VAL_VIDEO_MEMORY_EN NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_EN NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_EN NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_EN NULL
@@ -26519,10 +26557,10 @@ struct retro_core_option_v2_definition option_defs_en[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_EN,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_EN,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_EN,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_EN,
 	  NULL,
 	  "video",
       {
@@ -26747,8 +26785,9 @@ struct retro_core_option_v2_definition option_defs_en[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_EN },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_EN },
          { NULL, NULL },
       },
       "disabled",
@@ -27899,8 +27938,8 @@ struct retro_core_options_v2 options_en = {
 #define OPTION_VAL_6_EO NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_EO "Maksimuma filtrogrando de tekstura skalado"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_EO "Elekti la maksimuman valoron de grando, por ke teksturo estu skalita. Se la tekstura grando estas pli alta ol la elektita valoro, tiam ĝi ne estos skalita."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_EO "Indiĝena interpolado de profundeco"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_EO "Helpas kontraŭ la tekstura difektado kaj problemoj de profundeco je grafikaj procesoroj AMD. Ankaŭ povas helpi al grafikaj procesoroj Intel, kelkfoje."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_EO NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_EO NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_EO "Ripari eĝlikadon skalante"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_EO "Helpas kontraŭ tekstura likado kiam skalante. Malebligi ĉi tion povas helpi se bilderoj distordiĝas kiam skalante 2-dimensiaj ludoj (Marvel vs. Capcom 2, Capcom vs. SNK, King of Fighters, kc.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_EO "Fadenigita bildigo"
@@ -27967,7 +28006,9 @@ struct retro_core_options_v2 options_en = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_EO "Ŝargi proprajn teksturojn"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_EO "Ŝargi proprajn teksturojn lokitajn en la dosierujo \"system/dc/textures/<luda-identigilo>/\"."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_EO "Antaŭŝargi proprajn teksturojn"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_EO "Antaŭŝargi proprajn teksturojn ĉe starto de ludo. Povus plibonigi rendimenton sed pliigas uzon de memoro."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_EO NULL
+#define OPTION_VAL_ENABLED_EO NULL
+#define OPTION_VAL_VIDEO_MEMORY_EO NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_EO "Elŝuti teksturojn"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_EO "Ĉiam, kiam nova teksturo estas uzata de la ludo, ĝi estos konservita kiel dosiero .png en la dosierujo \"system/dc/texdump/<identigilo-de-ludo>/\"."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_EO NULL
@@ -28651,10 +28692,10 @@ struct retro_core_option_v2_definition option_defs_eo[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_EO,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_EO,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_EO,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_EO,
 	  NULL,
 	  "video",
       {
@@ -28879,8 +28920,9 @@ struct retro_core_option_v2_definition option_defs_eo[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_EO },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_EO },
          { NULL, NULL },
       },
       "disabled",
@@ -30031,8 +30073,8 @@ struct retro_core_options_v2 options_eo = {
 #define OPTION_VAL_6_ES "× 6"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_ES "Tamaño máximo del escalado de texturas"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_ES "Selecciona un tamaño máximo para el escalado de texturas. Si el tamaño de una textura es superior al valor seleccionado, no se reescalará."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_ES "Interpolación nativa de profundidad"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_ES "Mitiga la corrupción de texturas y los problemas de profundidad en GPU de AMD. En algunos casos podría ayudar también en GPU de Intel."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_ES NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_ES NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_ES "Corregir sangrado de bordes al escalar"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_ES "Ayuda cuando las texturas muestren bordes sangrados al escalarlas. Desactivar esta opción puede ser útil si hay distorsión de píxeles al escalar juegos 2D (MVC2, CVS, KOF, etcétera)."
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_ES "Renderizado multihilo"
@@ -30099,7 +30141,9 @@ struct retro_core_options_v2 options_eo = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_ES "Cargar texturas personalizadas"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_ES "Carga las texturas personalizadas que se encuentren en la carpeta \"system/dc/textures/<id-del-juego>/\"."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_ES "Precargar texturas personalizadas"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_ES "Carga las texturas personalizadas al ejecutar un juego. Podría mejorar el rendimiento, pero aumentará el consumo de memoria."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_ES NULL
+#define OPTION_VAL_ENABLED_ES NULL
+#define OPTION_VAL_VIDEO_MEMORY_ES NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_ES "Volcar texturas"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_ES "Cada vez que aparezca una textura nueva en el juego, se guardará en formato .PNG dentro de la carpeta \"system/dc/texdump/<id-del-juego>/\"."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_ES "Omitir vídeos y texturas animadas"
@@ -30783,10 +30827,10 @@ struct retro_core_option_v2_definition option_defs_es[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_ES,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_ES,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_ES,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_ES,
 	  NULL,
 	  "video",
       {
@@ -31011,8 +31055,9 @@ struct retro_core_option_v2_definition option_defs_es[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_ES },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_ES },
          { NULL, NULL },
       },
       "disabled",
@@ -32163,8 +32208,8 @@ struct retro_core_options_v2 options_es = {
 #define OPTION_VAL_6_FA NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_FA NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_FA NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_FA NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_FA NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_FA NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_FA NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_FA NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_FA NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_FA NULL
@@ -32232,6 +32277,8 @@ struct retro_core_options_v2 options_es = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_FA NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_FA NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_FA NULL
+#define OPTION_VAL_ENABLED_FA NULL
+#define OPTION_VAL_VIDEO_MEMORY_FA NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_FA NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_FA NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_FA NULL
@@ -32915,10 +32962,10 @@ struct retro_core_option_v2_definition option_defs_fa[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_FA,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_FA,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_FA,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_FA,
 	  NULL,
 	  "video",
       {
@@ -33143,8 +33190,9 @@ struct retro_core_option_v2_definition option_defs_fa[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_FA },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_FA },
          { NULL, NULL },
       },
       "disabled",
@@ -34295,8 +34343,8 @@ struct retro_core_options_v2 options_fa = {
 #define OPTION_VAL_6_FI NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_FI NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_FI NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_FI NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_FI NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_FI NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_FI NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_FI NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_FI NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_FI "Säikeistetty renderöinti"
@@ -34364,6 +34412,8 @@ struct retro_core_options_v2 options_fa = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_FI NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_FI NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_FI NULL
+#define OPTION_VAL_ENABLED_FI NULL
+#define OPTION_VAL_VIDEO_MEMORY_FI NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_FI NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_FI NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_FI NULL
@@ -35047,10 +35097,10 @@ struct retro_core_option_v2_definition option_defs_fi[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_FI,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_FI,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_FI,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_FI,
 	  NULL,
 	  "video",
       {
@@ -35275,8 +35325,9 @@ struct retro_core_option_v2_definition option_defs_fi[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_FI },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_FI },
          { NULL, NULL },
       },
       "disabled",
@@ -36427,8 +36478,8 @@ struct retro_core_options_v2 options_fi = {
 #define OPTION_VAL_6_FR "x6"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_FR "Facteur maximal du filtre d'agrandissement de textures"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_FR "Sélectionner une valeur de taille maximale pour les textures à agrandir, si la taille de la texture est supérieure à la valeur sélectionnée, elle ne sera pas redimensionnée."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_FR "Interpolation de profondeur native"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_FR "Aide pour la corruption de textures et les problèmes de profondeur sur les processeurs graphiques AMD. Peut aussi aider les processeurs graphiques Intel dans certains cas."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_FR NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_FR NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_FR "Corriger les bords débordant à l'agrandissement"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_FR "Aide avec le cas de débordement de textures lors de l'agrandissement. Désactiver cette option peut aider si les pixels se déforment lors de l'agrandissement dans les jeux 2D (MVC2, CVS, KOF, etc.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_FR "Rendu sur plusieurs fils d'exécution"
@@ -36495,7 +36546,9 @@ struct retro_core_options_v2 options_fi = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_FR "Charger les textures personnalisées"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_FR "Charger les textures personnalisées situées dans le dossier 'system/dc/textures/<game-id>/'."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_FR "Précharger les textures personnalisées"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_FR "Précharge les textures personnalisées au lancement du jeu. Peut améliorer les performances mais augmente l'utilisation de la mémoire."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_FR NULL
+#define OPTION_VAL_ENABLED_FR NULL
+#define OPTION_VAL_VIDEO_MEMORY_FR NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_FR "Importer les textures"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_FR "Chaque fois qu'une nouvelle texture est utilisée par le jeu, elle sera sauvegardée en tant que fichier .png dans le dossier 'system/dc/texdump/<game-id>/'."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_FR "Ignorer les vidéos et les textures animées"
@@ -37179,10 +37232,10 @@ struct retro_core_option_v2_definition option_defs_fr[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_FR,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_FR,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_FR,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_FR,
 	  NULL,
 	  "video",
       {
@@ -37407,8 +37460,9 @@ struct retro_core_option_v2_definition option_defs_fr[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_FR },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_FR },
          { NULL, NULL },
       },
       "disabled",
@@ -38559,8 +38613,8 @@ struct retro_core_options_v2 options_fr = {
 #define OPTION_VAL_6_GA NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_GA "Uasmhéid Scagtha Uasmhéid Uigeachta"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_GA "Roghnaigh uasluach méide le haghaidh uigeachta atá le huaslagadh, mura bhfuil méid na huigeachta níos airde ná an luach roghnaithe ní dhéanfar í a uaslagadh."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_GA "Idirshuíomh Doimhneachta Dúchasach"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_GA "Cabhraíonn sé le truailliú uigeachta agus fadhbanna doimhneachta ar GPUanna AMD. Is féidir leis cabhrú le GPUanna Intel i gcásanna áirithe freisin."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_GA NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_GA NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_GA "Deisigh Imeall Fuilteach Uasghrádaithe"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_GA "Cuidíonn sé le cás fuilithe uigeachta agus uas-scálú á dhéanamh. Is féidir le díchumasú cabhrú má tá picteilíní ag saobhadh agus uas-scálú á dhéanamh i gcluichí 2T (MVC2, CVS, KOF, srl.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_GA "Rindreáil Snáithithe"
@@ -38627,7 +38681,9 @@ struct retro_core_options_v2 options_fr = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_GA "Luchtaigh Uigeachtaí Saincheaptha"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_GA "Luchtaigh uigeachtaí saincheaptha atá suite sa bhfillteán 'system/dc/textures/<game-id>/'."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_GA "Réamhluchtaigh Uigeachtaí Saincheaptha"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_GA "Réamhlódáil uigeachtaí saincheaptha ag tús an chluiche. Féadfaidh sé feidhmíocht a fheabhsú ach méadaíonn sé úsáid cuimhne."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_GA NULL
+#define OPTION_VAL_ENABLED_GA NULL
+#define OPTION_VAL_VIDEO_MEMORY_GA NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_GA "Uigeachtaí Dumpála"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_GA "Gach uair a úsáideann an cluiche uigeacht nua, sábhálfar í mar chomhad .png sa bhfillteán 'system/dc/texdump/<game-id>/'."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_GA "Caith amach físeáin agus uigeachtaí beoite"
@@ -39311,10 +39367,10 @@ struct retro_core_option_v2_definition option_defs_ga[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_GA,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_GA,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_GA,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_GA,
 	  NULL,
 	  "video",
       {
@@ -39539,8 +39595,9 @@ struct retro_core_option_v2_definition option_defs_ga[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_GA },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_GA },
          { NULL, NULL },
       },
       "disabled",
@@ -40691,8 +40748,8 @@ struct retro_core_options_v2 options_ga = {
 #define OPTION_VAL_6_GL NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_GL "Aumento da escala das texturas. Tamaño filtrado"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_GL "Seleccione un valor de tamaño máximo para unha textura a escalar, se o tamaño da textura é superior ao valor seleccionado, non se ampliará."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_GL "Interpolación de profundidade nativa"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_GL "Axuda coa corrupción da textura e os problemas de profundidade nas GPU AMD. Tamén pode axudar ás GPU Intel nalgúns casos."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_GL NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_GL NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_GL "Corrixir Bleeding Edge de luxo"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_GL "Axuda co caso de sangramento da textura ao aumentar a escala. Desactivalo pode axudar se os píxeles se deforman ao aumentar a escala en xogos en 2D (MVC2, CVS, KOF, etc.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_GL "Renderizado de fíos"
@@ -40759,7 +40816,9 @@ struct retro_core_options_v2 options_ga = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_GL "Carga as texturas personalizadas"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_GL "Carga texturas personalizadas situadas no cartafol \"system/dc/textures/<game-id>/\"."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_GL "Precargar texturas personalizadas"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_GL "Precarga as texturas personalizadas ao iniciar o xogo. Pode mellorar o rendemento, pero aumenta o uso de memoria."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_GL NULL
+#define OPTION_VAL_ENABLED_GL NULL
+#define OPTION_VAL_VIDEO_MEMORY_GL NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_GL "Texturas de volcado"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_GL "Cada vez que o xogo use unha textura nova, gardarase como ficheiro .png no cartafol 'system/dc/texdump/<game-id>/'."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_GL NULL
@@ -41443,10 +41502,10 @@ struct retro_core_option_v2_definition option_defs_gl[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_GL,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_GL,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_GL,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_GL,
 	  NULL,
 	  "video",
       {
@@ -41671,8 +41730,9 @@ struct retro_core_option_v2_definition option_defs_gl[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_GL },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_GL },
          { NULL, NULL },
       },
       "disabled",
@@ -42823,8 +42883,8 @@ struct retro_core_options_v2 options_gl = {
 #define OPTION_VAL_6_HE NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_HE NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_HE NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_HE NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_HE NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_HE NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_HE NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_HE NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_HE NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_HE NULL
@@ -42892,6 +42952,8 @@ struct retro_core_options_v2 options_gl = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_HE NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_HE NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_HE NULL
+#define OPTION_VAL_ENABLED_HE NULL
+#define OPTION_VAL_VIDEO_MEMORY_HE NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_HE NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_HE NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_HE NULL
@@ -43575,10 +43637,10 @@ struct retro_core_option_v2_definition option_defs_he[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_HE,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_HE,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_HE,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_HE,
 	  NULL,
 	  "video",
       {
@@ -43803,8 +43865,9 @@ struct retro_core_option_v2_definition option_defs_he[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_HE },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_HE },
          { NULL, NULL },
       },
       "disabled",
@@ -44955,8 +45018,8 @@ struct retro_core_options_v2 options_he = {
 #define OPTION_VAL_6_HR NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_HR "Maksimalna filtrirana veličina za povećanje razlučivosti tekstura"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_HR NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_HR NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_HR NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_HR NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_HR NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_HR NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_HR NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_HR NULL
@@ -45024,6 +45087,8 @@ struct retro_core_options_v2 options_he = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_HR NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_HR NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_HR NULL
+#define OPTION_VAL_ENABLED_HR NULL
+#define OPTION_VAL_VIDEO_MEMORY_HR NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_HR NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_HR NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_HR NULL
@@ -45707,10 +45772,10 @@ struct retro_core_option_v2_definition option_defs_hr[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_HR,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_HR,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_HR,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_HR,
 	  NULL,
 	  "video",
       {
@@ -45935,8 +46000,9 @@ struct retro_core_option_v2_definition option_defs_hr[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_HR },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_HR },
          { NULL, NULL },
       },
       "disabled",
@@ -47087,8 +47153,8 @@ struct retro_core_options_v2 options_hr = {
 #define OPTION_VAL_6_HU NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_HU "Textúra felméretezés maximális szűrt mérete"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_HU "A textúra legnagyobb mérete felméretezéshez. Ha a textúra mérete nagyobb, mint az itt kiválasztott, nem lesz felméretezve."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_HU "Natív mélységi interpoláció"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_HU "Segíthet a textúrahibákon és mélységi problémákon AMD GPU-k, vagy néhány esetben Intel GPU-k használatakor is."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_HU NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_HU NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_HU "Felméretezés széleinek javítása"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_HU "Segít a textúrák túlcsordulásán felméretezéskor. Kikapcsolva segíthet a 2D játékok (MVC2, CVS, KOF stb.) felméretezésekor jelentkező pixeltorzuláson."
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_HU "Többszálas képelőállítás"
@@ -47155,7 +47221,9 @@ struct retro_core_options_v2 options_hr = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_HU "Egyedi textúrák betöltése"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_HU "Egyedi textúrák betöltése a 'system/dc/textures/<game-id>/' mappából."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_HU "Egyéni textúrák előzetes betöltése"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_HU "A játék indításakor előre betölti az egyéni textúrákat. Javíthatja a teljesítményt, de növeli a memóriahasználatot."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_HU NULL
+#define OPTION_VAL_ENABLED_HU NULL
+#define OPTION_VAL_VIDEO_MEMORY_HU NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_HU "Textúrák lementése"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_HU "A textúrák lementése .png fájlként a 'system/dc/texdump/<game-id>/' mappába, amint a játék új textúrát használ."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_HU NULL
@@ -47839,10 +47907,10 @@ struct retro_core_option_v2_definition option_defs_hu[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_HU,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_HU,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_HU,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_HU,
 	  NULL,
 	  "video",
       {
@@ -48067,8 +48135,9 @@ struct retro_core_option_v2_definition option_defs_hu[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_HU },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_HU },
          { NULL, NULL },
       },
       "disabled",
@@ -49219,8 +49288,8 @@ struct retro_core_options_v2 options_hu = {
 #define OPTION_VAL_6_ID NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_ID "Ukuran Saring Maks. Tekstur Naik Skala"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_ID NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_ID NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_ID NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_ID NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_ID NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_ID NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_ID NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_ID "Perenderan Berutas"
@@ -49288,6 +49357,8 @@ struct retro_core_options_v2 options_hu = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_ID NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_ID NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_ID NULL
+#define OPTION_VAL_ENABLED_ID NULL
+#define OPTION_VAL_VIDEO_MEMORY_ID NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_ID "Dump Tekstur"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_ID NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_ID NULL
@@ -49971,10 +50042,10 @@ struct retro_core_option_v2_definition option_defs_id[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_ID,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_ID,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_ID,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_ID,
 	  NULL,
 	  "video",
       {
@@ -50199,8 +50270,9 @@ struct retro_core_option_v2_definition option_defs_id[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_ID },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_ID },
          { NULL, NULL },
       },
       "disabled",
@@ -51351,8 +51423,8 @@ struct retro_core_options_v2 options_id = {
 #define OPTION_VAL_6_IT NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_IT "Miglioramento Texture Dimensione Massima Filtrata"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_IT "Seleziona un valore di dimensione massima per una texture da aggiornare, se la dimensione della texture è superiore al valore selezionato, allora non verrà modificata."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_IT "Interpolazione Di Profondità Nativa"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_IT "Aiuta con la corruzione della texture e problemi di profondità sulle GPU AMD. Può anche aiutare le GPU Intel in alcuni casi."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_IT NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_IT NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_IT "Correzione Upscale Bleeding Edge"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_IT "Aiuta con il caso di sanguinamento della texture durante l'upscaling. Disabilitarlo può aiutare se i pixel sono deformazioni durante l'upscaling in giochi 2D (MVC2, CVS, KOF, ecc.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_IT "Rendering Filettato"
@@ -51419,7 +51491,9 @@ struct retro_core_options_v2 options_id = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_IT "Carica Texture Personalizzate"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_IT "Carica texture personalizzate nella cartella 'system/dc/textures/<game-id>/'."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_IT "Precarica texture personalizzate"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_IT "Precarica texture personalizzate all'avvio del gioco. Può migliorare le prestazioni, ma aumenta l'utilizzo della memoria."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_IT NULL
+#define OPTION_VAL_ENABLED_IT NULL
+#define OPTION_VAL_VIDEO_MEMORY_IT NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_IT "Scarica Texture"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_IT "Ogni volta che un nuovo texture viene utilizzato dal gioco, verrà salvato come file .png nella cartella 'system/dc/texdump/<game-id>/'."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_IT NULL
@@ -52103,10 +52177,10 @@ struct retro_core_option_v2_definition option_defs_it[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_IT,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_IT,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_IT,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_IT,
 	  NULL,
 	  "video",
       {
@@ -52331,8 +52405,9 @@ struct retro_core_option_v2_definition option_defs_it[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_IT },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_IT },
          { NULL, NULL },
       },
       "disabled",
@@ -53483,8 +53558,8 @@ struct retro_core_options_v2 options_it = {
 #define OPTION_VAL_6_JA NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_JA "テクスチャアップスケーリング最大フィルターサイズ"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_JA "アップスケーリングされるテクスチャの最大サイズ値を選択します。テクスチャサイズが選択された値より大きい場合はアップスケーリングされなくなります。"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_JA "ネイティブ深度補完"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_JA "AMD GPU でテクスチャの破損や深度の問題を改善します。場合によっては インテル GPU でを改善することもできます。"
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_JA NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_JA NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_JA "アップスケーリング滲み修正"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_JA "アップスケーリング時のテクスチャの滲みを改善します。2D ゲームのアップスケーリング時にピクセルが歪む場合、無効にすることで解決できます。"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_JA "スレッド化されたレンダリング"
@@ -53552,6 +53627,8 @@ struct retro_core_options_v2 options_it = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_JA "[system/dc/textures/<game-id>/] フォルダに置かれたカスタムテクスチャを読み込みます。"
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_JA NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_JA NULL
+#define OPTION_VAL_ENABLED_JA NULL
+#define OPTION_VAL_VIDEO_MEMORY_JA NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_JA "テクスチャをダンプ"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_JA "ゲームで新しいテクスチャが使用されるたび、テクスチャを .png ファイルとして [system/dc/texdump/<game-id>] フォルダに保存します。"
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_JA NULL
@@ -54235,10 +54312,10 @@ struct retro_core_option_v2_definition option_defs_ja[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_JA,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_JA,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_JA,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_JA,
 	  NULL,
 	  "video",
       {
@@ -54463,8 +54540,9 @@ struct retro_core_option_v2_definition option_defs_ja[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_JA },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_JA },
          { NULL, NULL },
       },
       "disabled",
@@ -55615,8 +55693,8 @@ struct retro_core_options_v2 options_ja = {
 #define OPTION_VAL_6_KO NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_KO "텍스쳐 업스케일링 필터 최대 크기"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_KO "텍스처를 업스케일할 최대 크기를 선택합니다. 텍스처의 크기가 설정한 크기보다 클 경우에는 텍스처를 업스케일하지 않습니다."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_KO "네이티브 깊이 보간"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_KO "AMD GPU에서 깊이 문제와 텍스쳐 망가짐 증상을 개선하는 데 도움이 됩니다. 일부 상황에서는 인텔 GPU에서도 도움이 될 수 있습니다."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_KO NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_KO NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_KO "업스케일 시 테두리 블리딩 억제"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_KO "업스케일 시 텍스처 블리딩 문제를 완화합니다. 비활성화할 경우 일부 2D 게임(MVC2, CVS, KOF 등)에서 픽셀이 뒤틀리는 현상이 해결될 수 있습니다."
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_KO "스레드 렌더링"
@@ -55683,7 +55761,9 @@ struct retro_core_options_v2 options_ja = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_KO "커스텀 텍스처 불러오기"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_KO "'system/dc/textures/<game-id>/' 폴더에서 커스텀 텍스처를 불러옵니다."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_KO "커스텀 텍스처 미리 불러오기"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_KO "커스텀 텍스처를 게임 시작 시에 미리 불러옵니다. 성능이 향상될 수 있지만 메모리 사용량이 늘어납니다."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_KO NULL
+#define OPTION_VAL_ENABLED_KO NULL
+#define OPTION_VAL_VIDEO_MEMORY_KO NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_KO "텍스쳐 덤프하기"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_KO "게임이 새로운 텍스처를 사용할 때마다, 'system/dc/texdump/<game-id>/' 폴더 안에 .png 파일로 저장되게 합니다."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_KO "비디오 및 애니메이션 텍스쳐 무시하기"
@@ -56367,10 +56447,10 @@ struct retro_core_option_v2_definition option_defs_ko[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_KO,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_KO,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_KO,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_KO,
 	  NULL,
 	  "video",
       {
@@ -56595,8 +56675,9 @@ struct retro_core_option_v2_definition option_defs_ko[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_KO },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_KO },
          { NULL, NULL },
       },
       "disabled",
@@ -57747,8 +57828,8 @@ struct retro_core_options_v2 options_ko = {
 #define OPTION_VAL_6_NL NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_NL NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_NL NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_NL NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_NL NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_NL NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_NL NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_NL NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_NL NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_NL "Gedraaide Rendering"
@@ -57816,6 +57897,8 @@ struct retro_core_options_v2 options_ko = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_NL NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_NL NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_NL NULL
+#define OPTION_VAL_ENABLED_NL NULL
+#define OPTION_VAL_VIDEO_MEMORY_NL NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_NL NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_NL NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_NL NULL
@@ -58499,10 +58582,10 @@ struct retro_core_option_v2_definition option_defs_nl[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_NL,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_NL,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_NL,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_NL,
 	  NULL,
 	  "video",
       {
@@ -58727,8 +58810,9 @@ struct retro_core_option_v2_definition option_defs_nl[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_NL },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_NL },
          { NULL, NULL },
       },
       "disabled",
@@ -59879,8 +59963,8 @@ struct retro_core_options_v2 options_nl = {
 #define OPTION_VAL_6_NO NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_NO NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_NO NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_NO NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_NO NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_NO NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_NO NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_NO NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_NO NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_NO NULL
@@ -59948,6 +60032,8 @@ struct retro_core_options_v2 options_nl = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_NO NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_NO NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_NO NULL
+#define OPTION_VAL_ENABLED_NO NULL
+#define OPTION_VAL_VIDEO_MEMORY_NO NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_NO NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_NO NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_NO NULL
@@ -60631,10 +60717,10 @@ struct retro_core_option_v2_definition option_defs_no[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_NO,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_NO,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_NO,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_NO,
 	  NULL,
 	  "video",
       {
@@ -60859,8 +60945,9 @@ struct retro_core_option_v2_definition option_defs_no[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_NO },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_NO },
          { NULL, NULL },
       },
       "disabled",
@@ -62011,8 +62098,8 @@ struct retro_core_options_v2 options_no = {
 #define OPTION_VAL_6_OR NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_OR NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_OR NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_OR NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_OR NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_OR NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_OR NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_OR NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_OR NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_OR NULL
@@ -62080,6 +62167,8 @@ struct retro_core_options_v2 options_no = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_OR NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_OR NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_OR NULL
+#define OPTION_VAL_ENABLED_OR NULL
+#define OPTION_VAL_VIDEO_MEMORY_OR NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_OR NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_OR NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_OR NULL
@@ -62763,10 +62852,10 @@ struct retro_core_option_v2_definition option_defs_or[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_OR,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_OR,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_OR,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_OR,
 	  NULL,
 	  "video",
       {
@@ -62991,8 +63080,9 @@ struct retro_core_option_v2_definition option_defs_or[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_OR },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_OR },
          { NULL, NULL },
       },
       "disabled",
@@ -64143,8 +64233,8 @@ struct retro_core_options_v2 options_or = {
 #define OPTION_VAL_6_PL NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_PL "Filtr maksymalnego rozmiaru upscalowanych tekstur"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_PL "Wybierz maksymalną wartość rozmiaru tekstur do upscalowania, jeżeli rozmiar tekstury jest większy niż wybrana wartość nie będzie ona upscalowana."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_PL "Natywna interpolacja głębokości"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_PL "Pomaga z uszkadzaniem tekstur i problemami z głębią na kartach graficznych AMD. W niektórych przypadkach może też pomagać na kartach Intela."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_PL NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_PL NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_PL "Napraw rozlewanie się tesktur przy upscalingu"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_PL "Pomaga z rozlewaniem się tekstur przy upscalowaniu. Wyłączenie tego może pomóc jeżeli tekstury są powyginane podczas upscalowania gier 2D (MVC2, CVS, KOF, itp.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_PL "Renderowanie wielowątkowe"
@@ -64211,7 +64301,9 @@ struct retro_core_options_v2 options_or = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_PL "Załaduj niestandardowe tekstury"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_PL "Załaduj niestandardowe tekstury znajdujące się w folderze 'system/dc/textures/<game-id>/'."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_PL "Wstępnie załaduj niestandardowe tekstury"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_PL "Wstępnie załaduj niestandardowe tekstury przy starcie gry. Może poprawić wydajność, ale zwiększa zużycie pamięci."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_PL NULL
+#define OPTION_VAL_ENABLED_PL NULL
+#define OPTION_VAL_VIDEO_MEMORY_PL NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_PL "Zgraj tekstury"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_PL "Za każdym razem, gdy nowa tekstura jest używana przez grę, zostanie zapisana jako plik .png w folderze 'system/dc/texdump/<game-id>/'."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_PL NULL
@@ -64895,10 +64987,10 @@ struct retro_core_option_v2_definition option_defs_pl[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_PL,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_PL,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_PL,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_PL,
 	  NULL,
 	  "video",
       {
@@ -65123,8 +65215,9 @@ struct retro_core_option_v2_definition option_defs_pl[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_PL },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_PL },
          { NULL, NULL },
       },
       "disabled",
@@ -66275,8 +66368,8 @@ struct retro_core_options_v2 options_pl = {
 #define OPTION_VAL_6_PT_BR "600%"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_PT_BR "Tamanho máximo das texturas"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_PT_BR "Define o tamanho máximo que uma textura ser aumentada, se o tamanho da textura for maior que o valor definido, enquanto não será aumentada."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_PT_BR "Interpolação nativa de profundidade"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_PT_BR "Ajuda com corrupção de textura e problemas de profundidade em GPU da AMD. Pode ajudar em GPU da Intel em alguns casos."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_PT_BR NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_PT_BR NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_PT_BR "Corrigir vazamento de arestas"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_PT_BR "Ajuda com vazamento de textura ao mudar escala. Desativar pode ajudar se os píxeis são deformados pela mudança de escala em jogos 2D (MVC2, CVS, KOF etc.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_PT_BR "Renderização multithread"
@@ -66343,7 +66436,9 @@ struct retro_core_options_v2 options_pl = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_PT_BR "Carregar texturas personalizadas"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_PT_BR "Carrega as texturas personalizadas.\nEndereço da pasta: \"system/dc/textures/<game-id>/\"."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_PT_BR "Pré-carregar texturas personalizadas"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_PT_BR "Pré-carrega as texturas personalizadas ao iniciar um jogo. Otimiza o desempenho, mas aumenta o uso de memória."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_PT_BR NULL
+#define OPTION_VAL_ENABLED_PT_BR NULL
+#define OPTION_VAL_VIDEO_MEMORY_PT_BR NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_PT_BR "Descarregar texturas"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_PT_BR "Toda vez que uma nova textura for usada pelo jogo, a textura será salva como um .PNG na pasta \"system/dc/texdump/<game-id>/\"."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_PT_BR NULL
@@ -67027,10 +67122,10 @@ struct retro_core_option_v2_definition option_defs_pt_br[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_PT_BR,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_PT_BR,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_PT_BR,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_PT_BR,
 	  NULL,
 	  "video",
       {
@@ -67255,8 +67350,9 @@ struct retro_core_option_v2_definition option_defs_pt_br[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_PT_BR },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_PT_BR },
          { NULL, NULL },
       },
       "disabled",
@@ -68407,8 +68503,8 @@ struct retro_core_options_v2 options_pt_br = {
 #define OPTION_VAL_6_PT_PT NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_PT_PT NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_PT_PT NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_PT_PT NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_PT_PT NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_PT_PT NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_PT_PT NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_PT_PT NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_PT_PT NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_PT_PT "Renderização multithread"
@@ -68476,6 +68572,8 @@ struct retro_core_options_v2 options_pt_br = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_PT_PT NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_PT_PT NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_PT_PT NULL
+#define OPTION_VAL_ENABLED_PT_PT NULL
+#define OPTION_VAL_VIDEO_MEMORY_PT_PT NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_PT_PT NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_PT_PT NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_PT_PT NULL
@@ -69159,10 +69257,10 @@ struct retro_core_option_v2_definition option_defs_pt_pt[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_PT_PT,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_PT_PT,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_PT_PT,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_PT_PT,
 	  NULL,
 	  "video",
       {
@@ -69387,8 +69485,9 @@ struct retro_core_option_v2_definition option_defs_pt_pt[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_PT_PT },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_PT_PT },
          { NULL, NULL },
       },
       "disabled",
@@ -70539,8 +70638,8 @@ struct retro_core_options_v2 options_pt_pt = {
 #define OPTION_VAL_6_RU NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_RU "Макс. размер сглаженных текстур при апскейлинге"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_RU "Установка максимального размера текстур при масштабировании. Для текстур с размером больше заданного значения масштабирование не применяется."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_RU "Нативная глубина интерполяции"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_RU "Помогает при проблемах с глубиной и искажением текстур на видеокартах AMD. В ряде случаев также устраняет проблемы на видеокартах Intel."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_RU NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_RU NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_RU "Исправление просачивания при апскейлинге"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_RU "Помогает в случае просачивания текстур при масштабировании. Отключение помогает исправить искажения пикселей при апскейлинге 2D-игр (MVC2, CVS, KOF и др.)."
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_RU "Рендеринг в отдельном потоке"
@@ -70607,7 +70706,9 @@ struct retro_core_options_v2 options_pt_pt = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_RU "Загружать внешние текстуры"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_RU "Загружать пользовательские текстуры из папки 'system/dc/textures/<game-id>/'."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_RU "Предзагрузка кастомных текстур"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_RU "Использовать предзагрузку кастомных текстур при запуске игры. Может улучшить производительность, но увеличивает расход памяти."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_RU NULL
+#define OPTION_VAL_ENABLED_RU NULL
+#define OPTION_VAL_VIDEO_MEMORY_RU NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_RU "Дамп текстур"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_RU "При каждом использовании игрой новой текстуры она будет сохраняться в файл .png в папке 'system/dc/texdump/<game-id>/'."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_RU NULL
@@ -71291,10 +71392,10 @@ struct retro_core_option_v2_definition option_defs_ru[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_RU,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_RU,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_RU,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_RU,
 	  NULL,
 	  "video",
       {
@@ -71519,8 +71620,9 @@ struct retro_core_option_v2_definition option_defs_ru[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_RU },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_RU },
          { NULL, NULL },
       },
       "disabled",
@@ -72671,8 +72773,8 @@ struct retro_core_options_v2 options_ru = {
 #define OPTION_VAL_6_SK NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_SK "Max. filtrovaná veľkosť pri zväčšení textúr"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_SK "Vyberte maximálnu veľkosť textúry, ktorá sa má zväčšiť. Ak je veľkosť textúry vyššia než vybraná hodnota, nebude zväčšená."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_SK "Natívna interpolácia hĺbky"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_SK "Pomáha s poškodením textúr a problémami hĺbky na AMD GPU. Môže pomôcť aj na Intel GPU v niektorých prípadoch."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_SK NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_SK NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_SK "Oprava presakujúceho okraja pri zväčšení"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_SK "Pomáha s presakovaním textúr pri zväčšení. Zakázanie môže pomôcť, ak sa pixely deformujú pri zväčšení v 2D hrách (MVC2, CVS, KOF atď.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_SK "Viacvláknové vykresľovanie"
@@ -72739,7 +72841,9 @@ struct retro_core_options_v2 options_ru = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_SK "Načítať vlastné textúry"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_SK "Načítať vlastné textúry umiestnené v priečinku 'system/dc/textures/<game-id>/'."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_SK "Predčítať vlastné textúry"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_SK "Predčíta vlastné textúry pri spustení hry. Môže zlepšiť výkon, ale zvyšuje využitie pamäte."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_SK NULL
+#define OPTION_VAL_ENABLED_SK NULL
+#define OPTION_VAL_VIDEO_MEMORY_SK NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_SK "Dumpovať textúry"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_SK "Vždy, keď hra použije novú textúru, sa uloží ako súbor .png v priečinku 'system/dc/texdump/<game-id>/'."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_SK "Vynechať video a animované textúry"
@@ -73423,10 +73527,10 @@ struct retro_core_option_v2_definition option_defs_sk[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_SK,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_SK,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_SK,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_SK,
 	  NULL,
 	  "video",
       {
@@ -73651,8 +73755,9 @@ struct retro_core_option_v2_definition option_defs_sk[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_SK },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_SK },
          { NULL, NULL },
       },
       "disabled",
@@ -74803,8 +74908,8 @@ struct retro_core_options_v2 options_sk = {
 #define OPTION_VAL_6_SR NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_SR NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_SR NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_SR NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_SR NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_SR NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_SR NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_SR NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_SR NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_SR NULL
@@ -74872,6 +74977,8 @@ struct retro_core_options_v2 options_sk = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_SR NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_SR NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_SR NULL
+#define OPTION_VAL_ENABLED_SR NULL
+#define OPTION_VAL_VIDEO_MEMORY_SR NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_SR NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_SR NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_SR NULL
@@ -75555,10 +75662,10 @@ struct retro_core_option_v2_definition option_defs_sr[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_SR,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_SR,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_SR,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_SR,
 	  NULL,
 	  "video",
       {
@@ -75783,8 +75890,9 @@ struct retro_core_option_v2_definition option_defs_sr[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_SR },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_SR },
          { NULL, NULL },
       },
       "disabled",
@@ -76840,7 +76948,7 @@ struct retro_core_options_v2 options_sr = {
 #define CORE_OPTION_NAME_HLE_BIOS_INFO_0_SV "Tvinga användning av högnivåemulering av BIOS."
 #define CORE_OPTION_NAME_ENABLE_DSP_LABEL_SV "Aktivera DSP"
 #define CORE_OPTION_NAME_ENABLE_DSP_INFO_0_SV "Aktivera emulering av Dreamcasts ljud-DSP (digital signalprocessor). Förbättrar noggrannheten i genererat ljud, men ökar prestandakraven."
-#define CORE_OPTION_NAME_ALLOW_SERVICE_BUTTONS_LABEL_SV "Tillåt knappar för arkadservice"
+#define CORE_OPTION_NAME_ALLOW_SERVICE_BUTTONS_LABEL_SV "Tillåt serviceknappar för arkadspel"
 #define CORE_OPTION_NAME_ALLOW_SERVICE_BUTTONS_INFO_0_SV "Aktiverar SERVICE-knappen för arkadspel så att du kan öppna kabinettinställningarna."
 #define CORE_OPTION_NAME_FORCE_FREEPLAY_LABEL_SV "Ställ in NAOMI-spel på gratisspel"
 #define CORE_OPTION_NAME_FORCE_FREEPLAY_INFO_0_SV "Ändra spelets myntinställningar till gratisspel."
@@ -76882,7 +76990,7 @@ struct retro_core_options_v2 options_sr = {
 #define OPTION_VAL_12160X9120_SV NULL
 #define OPTION_VAL_12800X9600_SV NULL
 #define CORE_OPTION_NAME_CABLE_TYPE_LABEL_SV "Kabeltyp"
-#define CORE_OPTION_NAME_CABLE_TYPE_INFO_0_SV "Utgångssignalstyp. \"TV (Komposit)\" är den mest välkomna."
+#define CORE_OPTION_NAME_CABLE_TYPE_INFO_0_SV "Typ av utsignal. ”TV (komposit)” har bredast stöd."
 #define OPTION_VAL_VGA_SV NULL
 #define OPTION_VAL_TV_RGB_SV NULL
 #define OPTION_VAL_TV_COMPOSITE_SV "TV (Komposit)"
@@ -76897,8 +77005,8 @@ struct retro_core_options_v2 options_sr = {
 #define CORE_OPTION_NAME_ALPHA_SORTING_LABEL_SV "Alfasortering"
 #define CORE_OPTION_NAME_ALPHA_SORTING_INFO_0_SV "Välj hur transparenta polygoner sorteras."
 #define OPTION_VAL_PER_STRIP_FAST_LEAST_ACCURATE_SV "Per remsa (snabbast, minst noggrann)"
-#define OPTION_VAL_PER_TRIANGLE_NORMAL_SV "Per-Triangel (normal)"
-#define OPTION_VAL_PER_PIXEL_ACCURATE_SV "Per-Pixel (noggrann, men långsammast)"
+#define OPTION_VAL_PER_TRIANGLE_NORMAL_SV "Per triangel (normal)"
+#define OPTION_VAL_PER_PIXEL_ACCURATE_SV "Per bildpunkt (noggrann, men långsammast)"
 #define CORE_OPTION_NAME_OIT_ABUFFER_SIZE_LABEL_SV "Storlek på ackumulerande pixelbuffert"
 #define CORE_OPTION_NAME_OIT_ABUFFER_SIZE_INFO_0_SV "Högre värden kan vara nödvändiga för att korrekt visa utdata i högre upplösningar."
 #define OPTION_VAL_512MB_SV NULL
@@ -76920,8 +77028,8 @@ struct retro_core_options_v2 options_sr = {
 #define CORE_OPTION_NAME_ANISOTROPIC_FILTERING_INFO_0_SV "Förbättra kvaliteten på texturer på ytor som betraktas från sneda vinklar i förhållande till kameran. Högre värden ställer högre krav på GPU:n. Ändringar av inställningen börjar gälla efter omstart."
 #define CORE_OPTION_NAME_TEXTURE_FILTERING_LABEL_SV "Texturfiltrering"
 #define CORE_OPTION_NAME_TEXTURE_FILTERING_INFO_0_SV "Välj texturfiltreringsläge. Det kan användas för att tvinga ett visst texturfiltreringsläge för alla texturer och ge ett skarpare eller mjukare utseende än standardläget. Andra värden än standardläget kan orsaka olika renderingsproblem. Ändringar av inställningen börjar gälla efter omstart."
-#define OPTION_VAL_1_SV "Tvinga Närmsta granne"
-#define OPTION_VAL_2_SV "Tvinga Linjär"
+#define OPTION_VAL_1_SV "Tvinga närmaste granne"
+#define OPTION_VAL_2_SV "Tvinga linjär filtrering"
 #define CORE_OPTION_NAME_DELAY_FRAME_SWAPPING_LABEL_SV "Fördröj bildrutebyte"
 #define CORE_OPTION_NAME_DELAY_FRAME_SWAPPING_INFO_0_SV "Användbart för att undvika blinkande skärmar eller störningsfyllda videor. Rekommenderas inte på långsamma plattformar."
 #define CORE_OPTION_NAME_DETECT_VSYNC_SWAP_INTERVAL_LABEL_SV "Upptäck ändringar i bildhastighet"
@@ -76934,9 +77042,9 @@ struct retro_core_options_v2 options_sr = {
 #define OPTION_VAL_4_SV NULL
 #define OPTION_VAL_6_SV NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_SV "Maximalt filtrerad storlek för texturuppskalning"
-#define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_SV "Välj ett maximalt storleksvärde för en textur som ska skalas upp, om texturstorleken är högre än det valda värdet kommer den inte att skalas upp."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_SV "Ursprunglig djupinterpolation"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_SV "Hjälper till med texturkorruption och djupproblem på AMD-GPU:er. Kan även hjälpa Intel-GPU:er i vissa fall."
+#define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_SV "Välj den största texturstorleken som ska skalas upp. Texturer som är större än det valda värdet skalas inte upp."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_SV "Skala vertexposition"
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_SV "Minskar texturfel och djupproblem på AMD- och Mali-grafikprocessorer. Kan även hjälpa andra grafikprocessorer i vissa fall."
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_SV "Rätta till blödande kanter vid uppskalning"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_SV "Hjälper till med texturblödning vid uppskalning. Att inaktivera funktionen kan hjälpa om bildpunkter förvrängs vid uppskalning i 2D-spel (MVC2, CVS, KOF osv.)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_SV "Trådad rendering"
@@ -76944,7 +77052,7 @@ struct retro_core_options_v2 options_sr = {
 #define CORE_OPTION_NAME_VBLANK_PACING_LABEL_SV "Vblank-takt"
 #define CORE_OPTION_NAME_VBLANK_PACING_INFO_0_SV "Gränssnittet simulerar exakt ett vertikalt blankningsintervall per bildruta, oavsett om spelet ritade något. Avsett för gränssnitt som synkroniserar kärnan efter dess bildfrekvens i stället för att vänta på ljudet. Utan detta kör laddningsskärmar som inte ritar något flera blankningsintervall per bildruta, vilket gör att ljudet kommer i stötar. Med trådad rendering kör ett spel som ritar i 30 fps dessutom dubbelt så snabbt."
 #define CORE_OPTION_NAME_AUTO_SKIP_FRAME_LABEL_SV "Hoppa över bildrutor automatiskt"
-#define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_SV "Hoppa automatiskt över bildrutor när emuleringen går långsamt. Observera!: Denna inställning gäller endast när \"Trådad Rendering\" är aktiverad."
+#define CORE_OPTION_NAME_AUTO_SKIP_FRAME_INFO_0_SV "Hoppa automatiskt över bildrutor när emuleringen går långsamt. Obs! Inställningen gäller bara när ”Trådad rendering” är aktiverad."
 #define OPTION_VAL_SOME_SV NULL
 #define OPTION_VAL_MORE_SV "Maximalt"
 #define CORE_OPTION_NAME_FRAME_SKIPPING_LABEL_SV "Överhoppning av bildrutor"
@@ -76952,8 +77060,8 @@ struct retro_core_options_v2 options_sr = {
 #define CORE_OPTION_NAME_WIDESCREEN_CHEATS_LABEL_SV "Bredbildsfusk (omstart krävs)"
 #define CORE_OPTION_NAME_WIDESCREEN_CHEATS_INFO_0_SV "Aktiverar fusk som gör det möjligt för vissa spel att visas i bredbildsformat."
 #define CORE_OPTION_NAME_WIDESCREEN_HACK_LABEL_SV "Bredbildshackning"
-#define CORE_OPTION_NAME_WIDESCREEN_HACK_INFO_0_SV "Ritar geometrin utanför den normala 4:3 bildformatet. Kan leda till grafiska fel i de avslöjade områdena."
-#define CORE_OPTION_NAME_GDROM_FAST_LOADING_LABEL_SV "GD-ROM Snabbladdning (felaktig)"
+#define CORE_OPTION_NAME_WIDESCREEN_HACK_INFO_0_SV "Rita geometri utanför det normala bildförhållandet 4:3. Det kan orsaka grafikfel i de områden som då visas."
+#define CORE_OPTION_NAME_GDROM_FAST_LOADING_LABEL_SV "Snabb inläsning från GD-ROM (mindre exakt)"
 #define CORE_OPTION_NAME_GDROM_FAST_LOADING_INFO_0_SV "Ökar hastigheten på GD-ROM-inläsningen."
 #define CORE_OPTION_NAME_DC_32MB_MOD_LABEL_SV "Dreamcast-modifikation med 32 MB RAM"
 #define CORE_OPTION_NAME_DC_32MB_MOD_INFO_0_SV "Aktiverar modifikationen med 32 MB RAM för Dreamcast. Kan påverka kompatibiliteten"
@@ -77003,7 +77111,9 @@ struct retro_core_options_v2 options_sr = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_SV "Läs in anpassade texturer"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_SV "Läs in anpassade texturer som finns i mappen 'system/dc/textures/<game-id>/'."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_SV "Förinläs anpassade texturer"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_SV "Förinläs anpassade texturer vid spelstart. Kan förbättra prestanda men ökar minnesanvändningen."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_SV "Välj var anpassade texturer förladdas när spelet startar. Systemminne minskar texturväxlingar men använder mer systemminne. Grafikminne förladdar direkt till grafikprocessorn och kräver en renderer som stöds."
+#define OPTION_VAL_ENABLED_SV "Systemminne"
+#define OPTION_VAL_VIDEO_MEMORY_SV "Grafikminne"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_SV "Dumpa texturer"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_SV "Varje gång en ny textur används av spelet sparas den som en .png-fil i mappen 'system/dc/texdump/<game-id>/'."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_SV "Ignorera video och animerade texturer"
@@ -77019,14 +77129,14 @@ struct retro_core_options_v2 options_sr = {
 #define OPTION_VAL_20_SV "20 %"
 #define OPTION_VAL_25_SV "25 %"
 #define OPTION_VAL_30_SV "30 %"
-#define CORE_OPTION_NAME_TRIGGER_DEADZONE_LABEL_SV "Dödläge för avtryckare"
+#define CORE_OPTION_NAME_TRIGGER_DEADZONE_LABEL_SV "Dödzon för avtryckare"
 #define CORE_OPTION_NAME_TRIGGER_DEADZONE_INFO_0_SV "Välj hur mycket du måste trycka på avtryckaren innan den börjar bearbetas."
 #define CORE_OPTION_NAME_DIGITAL_TRIGGERS_LABEL_SV "Digitala avtryckare"
 #define CORE_OPTION_NAME_DIGITAL_TRIGGERS_INFO_0_SV "När avtryckare är aktiverade fungerar de som vanliga knappar, vilket innebär att de behandlas som antingen helt intryckta eller inte intryckta alls, utan något mellanting."
 #define CORE_OPTION_NAME_NETWORK_OUTPUT_LABEL_SV "Sänd ut digitala utgångar"
 #define CORE_OPTION_NAME_NETWORK_OUTPUT_INFO_0_SV "Sänd digitala utgångar och force-feedbackstatus på TCP-port 8000. Kompatibelt med MAME-alternativet ”-output network”."
 #define CORE_OPTION_NAME_SHOW_LIGHTGUN_SETTINGS_LABEL_SV "Visa ljuspistolinställningar"
-#define CORE_OPTION_NAME_SHOW_LIGHTGUN_SETTINGS_INFO_0_SV "Aktivera konfiguration av alternativ för ljuspistolens hårkors. OBS!: Snabbmenyn kan behöva aktiveras och avaktiveras för att denna inställning ska träda i kraft."
+#define CORE_OPTION_NAME_SHOW_LIGHTGUN_SETTINGS_INFO_0_SV "Aktivera inställningar för visning av ljuspistolens hårkors. Obs! Snabbmenyn kan behöva öppnas och stängas för att inställningen ska träda i kraft."
 #define CORE_OPTION_NAME_LIGHTGUN_CROSSHAIR_SIZE_SCALING_LABEL_SV "Storleksskalning för pistolhårkors"
 #define OPTION_VAL_50_SV "50 %"
 #define OPTION_VAL_60_SV "60 %"
@@ -77063,22 +77173,22 @@ struct retro_core_options_v2 options_sr = {
 #define CORE_OPTION_NAME_LIGHTGUN3_CROSSHAIR_LABEL_SV "Visa hårkors för pistol 3"
 #define CORE_OPTION_NAME_LIGHTGUN4_CROSSHAIR_LABEL_SV "Visa hårkors för pistol 4"
 #define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_LABEL_SV "Enhet i expansionsfack A1"
-#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_INFO_0_SV "Välj den enhet som är ansluten till expansionsfack A1 (port A plats 1)."
+#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT1_INFO_0_SV "Välj enheten som är ansluten till expansionsfack A1 (port A, fack 1)."
 #define OPTION_VAL_VMU_SV NULL
-#define OPTION_VAL_PURUPURU_SV "Vibrationspaket"
+#define OPTION_VAL_PURUPURU_SV "Välj enheten som är ansluten till expansionsfack A2 (port A, fack 2)."
 #define OPTION_VAL_DREAMPOTATO_SV NULL
 #define OPTION_VAL_NONE_SV "Ingen"
-#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_LABEL_SV "Enhet i expansionsfack A2"
+#define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_LABEL_SV "Välj enheten som är ansluten till expansionsfack B1 (port B, fack 1)."
 #define CORE_OPTION_NAME_DEVICE_PORT1_SLOT2_INFO_0_SV "Välj den enhet som är ansluten till expansionsfack A2 (port A plats 2)."
-#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_LABEL_SV "Enhet i expansionsfack B1"
+#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_LABEL_SV "Välj enheten som är ansluten till expansionsfack B2 (port B, fack 2)."
 #define CORE_OPTION_NAME_DEVICE_PORT2_SLOT1_INFO_0_SV "Välj den enhet som är ansluten till expansionsfack B1 (port B plats 1)."
-#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_LABEL_SV "Enhet i expansionsfack B2"
+#define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_LABEL_SV "Välj enheten som är ansluten till expansionsfack C1 (port C, fack 1)."
 #define CORE_OPTION_NAME_DEVICE_PORT2_SLOT2_INFO_0_SV "Välj den enhet som är ansluten till expansionsfack B2 (port B plats 2)."
-#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_LABEL_SV "Enhet i expansionsfack C1"
+#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_LABEL_SV "Välj enheten som är ansluten till expansionsfack C2 (port C, fack 2)."
 #define CORE_OPTION_NAME_DEVICE_PORT3_SLOT1_INFO_0_SV "Välj den enhet som är ansluten till expansionsfack C1 (port C plats 1)."
-#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_LABEL_SV "Enhet i expansionsfack C2"
+#define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_LABEL_SV "Välj enheten som är ansluten till expansionsfack D1 (port D, fack 1)."
 #define CORE_OPTION_NAME_DEVICE_PORT3_SLOT2_INFO_0_SV "Välj den enhet som är ansluten till expansionsfack C2 (port C plats 2)."
-#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_LABEL_SV "Enhet i expansionsfack D1"
+#define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_LABEL_SV "Välj enheten som är ansluten till expansionsfack D2 (port D, fack 2)."
 #define CORE_OPTION_NAME_DEVICE_PORT4_SLOT1_INFO_0_SV "Välj den enhet som är ansluten till expansionsfack D1 (port D plats 1)."
 #define CORE_OPTION_NAME_DEVICE_PORT4_SLOT2_LABEL_SV "Enhet i expansionsfack D2"
 #define CORE_OPTION_NAME_DEVICE_PORT4_SLOT2_INFO_0_SV "Välj den enhet som är ansluten till expansionsfack D2 (port D plats 2)."
@@ -77094,7 +77204,7 @@ struct retro_core_options_v2 options_sr = {
 #define CORE_OPTION_NAME_LINKED_VMU_STORAGE_INFO_0_SV "Aktivera lagring av VMU-data på den anslutna DreamPotato-emulatorn. När denna funktion är aktiverad används inte den lokala VMU-sparfil."
 #define CORE_OPTION_NAME_SHOW_VMU_SCREEN_SETTINGS_LABEL_SV "Visa inställningar för Visual Memory Unit/System (VMU)-skärmen"
 #define CORE_OPTION_NAME_SHOW_VMU_SCREEN_SETTINGS_LABEL_CAT_SV "Visa VMU-skärminställningar"
-#define CORE_OPTION_NAME_SHOW_VMU_SCREEN_SETTINGS_INFO_0_SV "Möjliggör konfiguration av emulerad VMU LCD-skärmens synlighet, storlek, position och färg. OBS!: Snabbmenyn kan behöva aktiveras/dras fram för att den här inställningen ska träda i kraft."
+#define CORE_OPTION_NAME_SHOW_VMU_SCREEN_SETTINGS_INFO_0_SV "Aktivera inställningar för synlighet, storlek, position och färg för den emulerade VMU-enhetens LCD-skärm. Obs! Snabbmenyn kan behöva öppnas och stängas för att inställningen ska träda i kraft."
 #define CORE_OPTION_NAME_VMU1_SCREEN_DISPLAY_LABEL_SV "Visa VMU-skärm 1"
 #define CORE_OPTION_NAME_VMU1_SCREEN_POSITION_LABEL_SV "Position för VMU-skärm 1"
 #define OPTION_VAL_UPPER_LEFT_SV "Övre vänstra"
@@ -77140,15 +77250,15 @@ struct retro_core_options_v2 options_sr = {
 #define CORE_OPTION_NAME_VMU2_PIXEL_ON_COLOR_LABEL_SV "VMU Skärm 2 Pixel PÅ Färg"
 #define CORE_OPTION_NAME_VMU2_PIXEL_OFF_COLOR_LABEL_SV "VMU Skärm 2 Pixel AV Färg"
 #define CORE_OPTION_NAME_VMU2_SCREEN_OPACITY_LABEL_SV "VMU Skärm 2 Opacitet"
-#define CORE_OPTION_NAME_VMU3_SCREEN_DISPLAY_LABEL_SV "Visa VMU skärm 3"
-#define CORE_OPTION_NAME_VMU3_SCREEN_POSITION_LABEL_SV "Positionen för VMU skärm 3"
-#define CORE_OPTION_NAME_VMU3_SCREEN_SIZE_MULT_LABEL_SV "VMU skärm 3 Storlek"
-#define CORE_OPTION_NAME_VMU3_PIXEL_ON_COLOR_LABEL_SV "Aktivera pixelfärg på VMU skärm 3"
-#define CORE_OPTION_NAME_VMU3_PIXEL_OFF_COLOR_LABEL_SV "Avaktivera pixelfärg på VMU skärm 3"
-#define CORE_OPTION_NAME_VMU3_SCREEN_OPACITY_LABEL_SV "Opaciteten för VMU Skärm 3"
-#define CORE_OPTION_NAME_VMU4_SCREEN_DISPLAY_LABEL_SV "Visa VMU skärm 4"
-#define CORE_OPTION_NAME_VMU4_SCREEN_POSITION_LABEL_SV "Positionen för VMU skärm 4"
-#define CORE_OPTION_NAME_VMU4_SCREEN_SIZE_MULT_LABEL_SV "VMU skärm 4 Storlek"
+#define CORE_OPTION_NAME_VMU3_SCREEN_DISPLAY_LABEL_SV "Visa VMU-skärm 3"
+#define CORE_OPTION_NAME_VMU3_SCREEN_POSITION_LABEL_SV "Position för VMU-skärm 3"
+#define CORE_OPTION_NAME_VMU3_SCREEN_SIZE_MULT_LABEL_SV "Storlek för VMU-skärm 3"
+#define CORE_OPTION_NAME_VMU3_PIXEL_ON_COLOR_LABEL_SV "Färg för tända bildpunkter på VMU-skärm 3"
+#define CORE_OPTION_NAME_VMU3_PIXEL_OFF_COLOR_LABEL_SV "Färg för släckta bildpunkter på VMU-skärm 3"
+#define CORE_OPTION_NAME_VMU3_SCREEN_OPACITY_LABEL_SV "Opacitet för VMU-skärm 3"
+#define CORE_OPTION_NAME_VMU4_SCREEN_DISPLAY_LABEL_SV "Visa VMU-skärm 4"
+#define CORE_OPTION_NAME_VMU4_SCREEN_POSITION_LABEL_SV "Position för VMU-skärm 4"
+#define CORE_OPTION_NAME_VMU4_SCREEN_SIZE_MULT_LABEL_SV "Storlek för VMU-skärm 4"
 #define CORE_OPTION_NAME_VMU4_PIXEL_ON_COLOR_LABEL_SV "VMU Skärm 4 Pixel PÅ Färg"
 #define CORE_OPTION_NAME_VMU4_PIXEL_OFF_COLOR_LABEL_SV "VMU Skärm 4 Pixel AV Färg"
 #define CORE_OPTION_NAME_VMU4_SCREEN_OPACITY_LABEL_SV "VMU Skärm 4 Opacitet"
@@ -77687,10 +77797,10 @@ struct retro_core_option_v2_definition option_defs_sv[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_SV,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_SV,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_SV,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_SV,
 	  NULL,
 	  "video",
       {
@@ -77915,8 +78025,9 @@ struct retro_core_option_v2_definition option_defs_sv[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_SV },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_SV },
          { NULL, NULL },
       },
       "disabled",
@@ -79067,8 +79178,8 @@ struct retro_core_options_v2 options_sv = {
 #define OPTION_VAL_6_TH NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_TH NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_TH "เลือกค่าขนาดสูงสุดของพื้นผิวที่จะทำการขยาย (Upscale) หากพื้นผิวมีขนาดใหญ่กว่าค่าที่เลือกไว้ พื้นผิวนั้นจะไม่ถูกนำไปขยายขนาด"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_TH NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_TH "ช่วยแก้ไขปัญหาพื้นผิวผิดเพี้ยน และปัญหาด้านมิติความลึก สำหรับการ์ดจอ AMD และแก้ปัญหาในบางกรณีสำหรับการ์ดจอ Intel ได้ด้วย"
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_TH NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_TH NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_TH "แก้ไขขอบภาพเบลอจากการขยายขนาด"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_TH "ช่วยแก้ปัญหาขอบสีพื้นผิวเหลือบหรือกลืนกัน (Bleeding) เมื่อมีการขยายขนาด (Upscaling) การปิดฟังก์ชันนี้อาจช่วยได้หากพบอาการพิกเซลบิดเบี้ยวในขณะขยายขนาดภาพในเกม 2D (เช่น MVC2, CVS, KOF ฯลฯ)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_TH "การเรนเดอร์แบบแยกเธรด"
@@ -79135,7 +79246,9 @@ struct retro_core_options_v2 options_sv = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_TH "โหลดพื้นผิวแบบกำหนดเอง"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_TH "โหลดพื้นผิวแบบกำหนดเองที่อยู่ในโฟลเดอร์ 'system/dc/textures/<game-id>/'"
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_TH "โหลดพื้นผิวแบบกำหนดเองล่วงหน้า"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_TH "โหลดพื้นผิวแบบกำหนดเองล่วงหน้า เมื่อเริ่มเกม อาจช่วยปรับปรุงประสิทธิภาพให้ดีขึ้น แต่จะใช้ RAM เพิ่มมากขึ้น"
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_TH NULL
+#define OPTION_VAL_ENABLED_TH NULL
+#define OPTION_VAL_VIDEO_MEMORY_TH NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_TH NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_TH "ทุกครั้งที่มีการใช้งานพื้นผิวใหม่ในเกม ไฟล์นั้นจะถูกบันทึกเป็นไฟล์ .png ไว้ในโฟลเดอร์ 'system/dc/texdump/<game-id>/'"
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_TH NULL
@@ -79819,10 +79932,10 @@ struct retro_core_option_v2_definition option_defs_th[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_TH,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_TH,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_TH,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_TH,
 	  NULL,
 	  "video",
       {
@@ -80047,8 +80160,9 @@ struct retro_core_option_v2_definition option_defs_th[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_TH },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_TH },
          { NULL, NULL },
       },
       "disabled",
@@ -81199,8 +81313,8 @@ struct retro_core_options_v2 options_th = {
 #define OPTION_VAL_6_TR NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_TR "Doku Yükseltme Azami Filtre Boyutu"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_TR "Yükseltilecek doku için azami boyut değerini seçin; eğer doku boyutu seçilen değerden yüksekse büyütülmeyecektir."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_TR "Yerel Derinlik Enterpolasyonu"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_TR "AMD GPU'larda doku bozulması ve derinlik sorunlarına yardımcı olur. Bazı durumlarda Intel GPU'lara da yardımcı olabilir."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_TR NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_TR NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_TR "Yükseltirken Doku Kenarlarını Düzelt"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_TR "Yükseltme işleminde doku bozulması durumunda yardımcı olur. Bunu devre dışı bırakmak, 2D oyunlarda (MVC2, CVS, KOF, vb.) yükseltme sırasında piksellerin çarpık olması durumunda yardımcı olabilir"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_TR "Zorlu İşleme"
@@ -81267,7 +81381,9 @@ struct retro_core_options_v2 options_th = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_TR "Özel Dokular Yükle"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_TR "'system/dc/textures/<game-id>/' klasöründe bulunan özel dokuları yükleyin."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_TR "Özel Dokuları Önceden Yükle"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_TR "Oyun başlangıcında özel dokuları önceden yükleyin. Bu, performansı artırabilir ancak bellek kullanımını yükseltir."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_TR NULL
+#define OPTION_VAL_ENABLED_TR NULL
+#define OPTION_VAL_VIDEO_MEMORY_TR NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_TR "Dokuları Sakla"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_TR "Oyun tarafından her yeni doku kullanıldığında, 'system/dc/texdump/<game-id>/' klasörüne .png dosyası olarak kaydedilecektir."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_TR NULL
@@ -81951,10 +82067,10 @@ struct retro_core_option_v2_definition option_defs_tr[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_TR,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_TR,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_TR,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_TR,
 	  NULL,
 	  "video",
       {
@@ -82179,8 +82295,9 @@ struct retro_core_option_v2_definition option_defs_tr[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_TR },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_TR },
          { NULL, NULL },
       },
       "disabled",
@@ -83331,8 +83448,8 @@ struct retro_core_options_v2 options_tr = {
 #define OPTION_VAL_6_TT NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_TT NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_TT NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_TT NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_TT NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_TT NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_TT NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_TT NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_TT NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_TT NULL
@@ -83400,6 +83517,8 @@ struct retro_core_options_v2 options_tr = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_TT NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_TT NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_TT NULL
+#define OPTION_VAL_ENABLED_TT NULL
+#define OPTION_VAL_VIDEO_MEMORY_TT NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_TT NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_TT NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_TT NULL
@@ -84083,10 +84202,10 @@ struct retro_core_option_v2_definition option_defs_tt[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_TT,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_TT,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_TT,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_TT,
 	  NULL,
 	  "video",
       {
@@ -84311,8 +84430,9 @@ struct retro_core_option_v2_definition option_defs_tt[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_TT },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_TT },
          { NULL, NULL },
       },
       "disabled",
@@ -85463,8 +85583,8 @@ struct retro_core_options_v2 options_tt = {
 #define OPTION_VAL_6_UK NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_UK "Збільшення масштабу текстур. Відфільтрований розмір"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_UK "Виберіть максимальний розмір для масштабування текстури, якщо розмір текстури більший за вибране значення, тоді значення не буде збільшуватися."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_UK "Інтерполяція Рідної глибини"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_UK "Допомагає в корупції текстур та глибинних питаннях AMD GPU. Може також допомогти Intel GPU в деяких випадках."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_UK NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_UK NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_UK "Закруглити відстань по краї"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_UK "Підтримує випадок кровотечі текстур під час масштабування. Відключення може допомогти, якщо пікселі попереджають при збільшенні масштабу в 2D іграх (MVC2, CVS, KOF тощо)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_UK "Візуалізація за потоком"
@@ -85531,7 +85651,9 @@ struct retro_core_options_v2 options_tt = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_UK "Завантажити користувацькі текстури"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_UK "Завантажити спеціальні текстури, які можна знайти в теці 'system/dc/textures/<game-id>/'."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_UK "Попередити завантаження користувацьких текстур"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_UK "При запуску гри попередньо завантажуйте спеціальні текстури. Може покращити продуктивність, але збільшує використання пам'яті."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_UK NULL
+#define OPTION_VAL_ENABLED_UK NULL
+#define OPTION_VAL_VIDEO_MEMORY_UK NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_UK "Дамп текстур"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_UK "Кожного разу, коли гра використовує нову текстуру, вона буде збережена як файл .png у теці 'system/dc/texdump/<game-id>/'."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_UK NULL
@@ -86215,10 +86337,10 @@ struct retro_core_option_v2_definition option_defs_uk[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_UK,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_UK,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_UK,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_UK,
 	  NULL,
 	  "video",
       {
@@ -86443,8 +86565,9 @@ struct retro_core_option_v2_definition option_defs_uk[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_UK },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_UK },
          { NULL, NULL },
       },
       "disabled",
@@ -87595,8 +87718,8 @@ struct retro_core_options_v2 options_uk = {
 #define OPTION_VAL_6_VAL NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_VAL NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_VAL NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_VAL NULL
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_VAL NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_VAL NULL
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_VAL NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_VAL NULL
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_VAL NULL
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_VAL NULL
@@ -87664,6 +87787,8 @@ struct retro_core_options_v2 options_uk = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_VAL NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_VAL NULL
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_VAL NULL
+#define OPTION_VAL_ENABLED_VAL NULL
+#define OPTION_VAL_VIDEO_MEMORY_VAL NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_VAL NULL
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_VAL NULL
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_VAL NULL
@@ -88347,10 +88472,10 @@ struct retro_core_option_v2_definition option_defs_val[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_VAL,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_VAL,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_VAL,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_VAL,
 	  NULL,
 	  "video",
       {
@@ -88575,8 +88700,9 @@ struct retro_core_option_v2_definition option_defs_val[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_VAL },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_VAL },
          { NULL, NULL },
       },
       "disabled",
@@ -89628,7 +89754,7 @@ struct retro_core_options_v2 options_val = {
 #define OPTION_VAL_FRENCH_VN "Tiếng Pháp"
 #define OPTION_VAL_SPANISH_VN "Tiếng Tây Ban Nha"
 #define OPTION_VAL_ITALIAN_VN "Tiếng Ý"
-#define CORE_OPTION_NAME_HLE_BIOS_LABEL_VN "HLE BIOS (Cần khởi động lại)"
+#define CORE_OPTION_NAME_HLE_BIOS_LABEL_VN "Mô phỏng BIOS cấp cao (Cần khởi động lại)"
 #define CORE_OPTION_NAME_HLE_BIOS_INFO_0_VN "Ép sử dụng BIOS giả lập cấp cao."
 #define CORE_OPTION_NAME_ENABLE_DSP_LABEL_VN "Bật DSP"
 #define CORE_OPTION_NAME_ENABLE_DSP_INFO_0_VN "Bật mô phỏng DSP âm thanh (bộ xử lý tín hiệu số) của Dreamcast. Cải thiện độ chính xác của âm thanh phát ra, nhưng tăng yêu cầu về hiệu năng."
@@ -89727,8 +89853,8 @@ struct retro_core_options_v2 options_val = {
 #define OPTION_VAL_6_VN NULL
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_LABEL_VN "Kích thước tối đa khi phóng to họa tiết đã lọc"
 #define CORE_OPTION_NAME_TEXUPSCALE_MAX_FILTERED_TEXTURE_SIZE_INFO_0_VN "Chọn giá trị kích thước tối đa của họa tiết khi tăng độ phân giải.Nếu kích thước họa tiết lớn hơn giá trị chọn, nó sẽ không được tăng."
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_VN "Nội suy độ sâu gốc"
-#define CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_VN "Giúp giảm lỗi họa tiết và vấn đề độ sâu trên GPU AMD. Cũng có thể hỗ trợ GPU Intel trong một số trường hợp."
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_VN "Điều chỉnh vị trí đỉnh"
+#define CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_VN "Giúp khắc phục lỗi họa tiết và vấn đề về độ sâu trên GPU AMD và Mali. Trong một số trường hợp cũng có thể cải thiện tình trạng trên các GPU khác."
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_LABEL_VN "Khắc phục tràn màu khi tăng độ phân giải"
 #define CORE_OPTION_NAME_FIX_UPSCALE_BLEEDING_EDGE_INFO_0_VN "Giúp xử lý tình trạng tràn màu khi tăng độ phân giải.Tắt tính năng này có thể giúp nếu pixel bị méo khi tăng độ phân giải trong game 2D (MVC2, CVS, KOF…)"
 #define CORE_OPTION_NAME_THREADED_RENDERING_LABEL_VN "Dựng hình đa luồng"
@@ -89795,7 +89921,9 @@ struct retro_core_options_v2 options_val = {
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_LABEL_VN "Tải họa tiết tùy chỉnh"
 #define CORE_OPTION_NAME_CUSTOM_TEXTURES_INFO_0_VN "Tải các họa tiết tùy chỉnh từ thư mục 'system/dc/họa tiếts/<game-id>/'."
 #define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_LABEL_VN "Tải trước họa tiết tùy chỉnh"
-#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_VN "Nạp sẵn các họa tiết tùy chỉnh ngay khi game bắt đầu. Có thể giúp tăng hiệu năng nhưng sẽ sử dụng nhiều bộ nhớ hơn."
+#define CORE_OPTION_NAME_PRELOAD_CUSTOM_TEXTURES_INFO_0_VN "Chọn nơi nạp trước họa tiết tùy chỉnh khi bắt đầu trò chơi. Bộ nhớ hệ thống giúp giảm hiện tượng họa tiết xuất hiện chậm nhưng sử dụng nhiều bộ nhớ hệ thống hơn. Bộ nhớ đồ họa nạp họa tiết trực tiếp vào GPU và yêu cầu bộ dựng hình được hỗ trợ."
+#define OPTION_VAL_ENABLED_VN "Bộ nhớ hệ thống"
+#define OPTION_VAL_VIDEO_MEMORY_VN "Bộ nhớ đồ họa"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_LABEL_VN "Xuất họa tiết"
 #define CORE_OPTION_NAME_DUMP_TEXTURES_INFO_0_VN "Mỗi khi trò chơi sử dụng một họa tiết mới, nó sẽ được lưu dưới dạng tệp .png trong thư mục 'system/dc/texdump/<game-id>/'."
 #define CORE_OPTION_NAME_DUMP_UNIQUE_TEXTURES_LABEL_VN "Bỏ qua video và họa tiết động"
@@ -90479,10 +90607,10 @@ struct retro_core_option_v2_definition option_defs_vn[] = {
    },
 #endif
    {
-      CORE_OPTION_NAME "_native_depth_interpolation",
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_LABEL_VN,
+      CORE_OPTION_NAME "_scale_vertex_position",
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_LABEL_VN,
 	  NULL,
-	  CORE_OPTION_NAME_NATIVE_DEPTH_INTERPOLATION_INFO_0_VN,
+	  CORE_OPTION_NAME_SCALE_VERTEX_POSITION_INFO_0_VN,
 	  NULL,
 	  "video",
       {
@@ -90707,8 +90835,9 @@ struct retro_core_option_v2_definition option_defs_vn[] = {
       NULL,
       "hacks",
       {
-         { "disabled", NULL },
-         { "enabled",  NULL },
+         { "disabled",     "Off" },
+         { "enabled",      OPTION_VAL_ENABLED_VN },
+         { "video_memory", OPTION_VAL_VIDEO_MEMORY_VN },
          { NULL, NULL },
       },
       "disabled",
