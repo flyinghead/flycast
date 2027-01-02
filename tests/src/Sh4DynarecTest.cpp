@@ -81,6 +81,22 @@ private:
 	fenv_t hostFpEnv;
 };
 
+// Linked machines must get the same result, with or without a fused multiply-add
+TEST_F(Sh4DynarecTest, FmacNetplayTest)
+{
+	for (auto option : { &config::GGPOEnable, &config::NetworkEnable })
+	{
+		option->override(true);
+		ClearRegs();
+		fr(0) = fr(5) = 1.f + 0x1p-12f;
+		fr(4) = -(1.f + 0x1p-11f);
+		PrepareOp(0xF45E);	// fmac fr0, fr5, fr4
+		RunOp();
+		option->reset();
+		ASSERT_EQ(fr(4), 0.f);	// fused: 0x1p-24
+	}
+}
+
 TEST_F(Sh4DynarecTest, MovRmRnTest)
 {
 	Sh4OpTest::MovRmRnTest();

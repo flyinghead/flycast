@@ -39,6 +39,9 @@ private:
 	bool receiveNetwork();
 	void sendNetwork();
 	void connectedState();
+	void waitForCabinets();
+	void shareFirstData();
+	bool waitForData();
 
 	u16 comm_ctrl = 0xC000;
 	u16 comm_offset = 0;
@@ -50,4 +53,15 @@ private:
 
 	int slot_count = 0;
 	int slot_id = 0;
+
+	enum class LinkState
+	{
+		Off,
+		WaitingForCabinets,	// the game doesn't see a link yet
+		SharingFirstData,
+		Up
+	};
+	LinkState linkState = LinkState::Off;
+	int waitingFrames = 0;
+	bool dataStopped = false;	// nothing came from the previous cabinet for a long time
 };

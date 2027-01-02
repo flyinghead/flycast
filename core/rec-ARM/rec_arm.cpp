@@ -38,6 +38,7 @@ using namespace vixl::aarch32;
 #pragma pop_macro("Yield")
 #endif
 
+#include "hw/sh4/fpu_mode.h"
 #include "hw/sh4/sh4_opcode_list.h"
 
 #include "hw/sh4/sh4_mmr.h"
@@ -1963,7 +1964,10 @@ void Arm32Assembler::compileOp(RuntimeBlockInfo* block, shil_opcode* op, bool op
 				}
 				if (!rd.Is(rs1))
 					Vmov(rd, rs1);
-				Vfma(rd, rs2, rs3);
+				if (getFpuMode() == FpuMode::NetplayLegacy)
+					Vmla(rd, rs2, rs3);
+				else
+					Vfma(rd, rs2, rs3);
 			}
 			break;
 
