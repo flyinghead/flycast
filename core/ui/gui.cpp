@@ -1178,14 +1178,14 @@ static void gui_network_start()
 			float startWidth = ImGui::CalcTextSize(T("Start Now")).x + ImGui::GetStyle().FramePadding.x * 2;
 			buttonWidth = std::max(buttonWidth, startWidth);
 			ImGui::SetCursorPosX((currentwidth - buttonWidth * 2 - ImGui::GetStyle().ItemSpacing.x) / 2.f + ImGui::GetStyle().WindowPadding.x);
-			if (ImGui::Button(T("Start Now"), ScaledVec2(buttonWidth, 0)) && NetworkHandshake::instance != nullptr)
+			if (ImGui::Button(T("Start Now"), ImVec2(buttonWidth, 0)) && NetworkHandshake::instance != nullptr)
 				NetworkHandshake::instance->startNow();
 			ImGui::SameLine();
 		}
 		else {
 			ImGui::SetCursorPosX((currentwidth - buttonWidth) / 2.f + ImGui::GetStyle().WindowPadding.x);
 		}
-		if (ImGui::Button(T("Cancel"), ScaledVec2(buttonWidth, 0)) && NetworkHandshake::instance != nullptr)
+		if (ImGui::Button(T("Cancel"), ImVec2(buttonWidth, 0)) && NetworkHandshake::instance != nullptr)
 		{
 			NetworkHandshake::instance->stop();
 			try {
