@@ -19,6 +19,7 @@
 #if FEAT_SHREC != DYNAREC_NONE
 #include "cfg/option.h"
 #include "emulator.h"
+#include "hw/sh4/fpu_mode.h"
 #include "hw/sh4/sh4_mem.h"
 #include "hw/sh4/sh4_sched.h"
 #include "oslib/oslib.h"
@@ -81,7 +82,7 @@ private:
 	fenv_t hostFpEnv;
 };
 
-// Linked machines must get the same result, with or without a fused multiply-add
+// NetplayLegacy does the multiply-add in two steps on every machine
 TEST_F(Sh4DynarecTest, FmacNetplayTest)
 {
 	for (auto option : { &config::GGPOEnable, &config::NetworkEnable })
@@ -96,6 +97,65 @@ TEST_F(Sh4DynarecTest, FmacNetplayTest)
 		ASSERT_EQ(fr(4), 0.f);	// fused: 0x1p-24
 	}
 }
+
+#if HOST_CPU != CPU_X86
+// These results must be the same on every machine, to the last bit
+TEST_F(Sh4DynarecTest, FpuNetplayStandardTest)
+{
+	constexpr u16 FADD = 0xF450;	// fadd fr5, fr4
+	constexpr u16 FMUL = 0xF452;
+	constexpr u16 FDIV = 0xF453;
+	constexpr u16 FMAC = 0xF45E;	// fmac fr0, fr5, fr4
+	constexpr u16 FSQRT = 0xF46D;
+	constexpr u16 FSRRA = 0xF47D;
+	constexpr u16 FIPR = 0xF1ED;	// fipr fv4, fv0: the result is in fr3
+	struct {
+		u16 op;
+		u32 fr0, fr4, fr5;
+		u32 result;
+	} tests[] = {
+		// Rounded once
+		{ FMAC, 0x3f800800, 0xbf801000, 0x3f800800, 0x33800000 },
+		// The exact result is just above, exactly at, and just below the middle between two floats
+		{ FMAC, 0x3f800800, 0x21800000, 0x3f800800, 0x3f801001 },
+		{ FMAC, 0x3f800800, 0x00000000, 0x3f800800, 0x3f801000 },
+		{ FMAC, 0x3f800800, 0xa1800000, 0x3f801800, 0x3f802001 },
+		{ FMAC, 0x3f800800, 0x00000000, 0x3f801800, 0x3f802002 },
+		{ FMAC, 0xbf800800, 0xa1800000, 0x3f800800, 0xbf801001 },
+		{ FMAC, 0xbf800800, 0x21800000, 0x3f801800, 0xbf802001 },
+		// NaN
+		{ FADD, 0, 0x7f800000, 0xff800000, 0x7fc00000 },
+		{ FADD, 0, 0xffc12345, 0x3f800000, 0x7fc00000 },
+		{ FMUL, 0, 0x7f800000, 0x00000000, 0x7fc00000 },
+		{ FDIV, 0, 0x00000000, 0x00000000, 0x7fc00000 },
+		{ FMAC, 0x7f800000, 0x3f800000, 0x00000000, 0x7fc00000 },
+		{ FSQRT, 0, 0xbf800000, 0, 0x7fc00000 },
+		{ FSRRA, 0, 0xbf800000, 0, 0x7fc00000 },
+		{ FIPR, 0x7f800000, 0x00000000, 0, 0x7fc00000 },
+		// Denormal inputs are zero
+		{ FADD, 0, 0x00400000, 0x00400000, 0x00000000 },
+		{ FMUL, 0, 0x00400000, 0x4b000000, 0x00000000 },
+	};
+	config::NetworkEnable.override(true);
+	netplayFpuMode = FpuMode::NetplayStandard;
+	for (const auto& test : tests)
+	{
+		ClearRegs();
+		ctx->fpscr.full = 0x00040000;	// denormals are zero, round to nearest
+		for (int i = 0; i < 8; i++)
+			fr(i) = 0.f;
+		ctx->fr_hex(0) = test.fr0;
+		ctx->fr_hex(4) = test.fr4;
+		ctx->fr_hex(5) = test.fr5;
+		PrepareOp(test.op);
+		RunOp();
+		EXPECT_EQ(ctx->fr_hex(test.op == FIPR ? 3 : 4), test.result)
+				<< std::hex << test.op << ' ' << test.fr0 << ' ' << test.fr4 << ' ' << test.fr5;
+	}
+	netplayFpuMode = FpuMode::NetplayLegacy;
+	config::NetworkEnable.reset();
+}
+#endif
 
 TEST_F(Sh4DynarecTest, MovRmRnTest)
 {

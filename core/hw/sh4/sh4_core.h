@@ -1,7 +1,9 @@
 #pragma once
 #include "types.h"
 #include "sh4_if.h"
+#include "fpu_mode.h"
 #include <cmath>
+#include <limits>
 
 int UpdateSystem_INTC();
 bool UpdateSR();
@@ -31,6 +33,10 @@ static inline f32 fixNaN(f32 f)
 	u32& hex = *(u32 *)&f;
 	if (std::isnan(f))
 		hex = 0x7fbfffff;
+#elif HOST_CPU == CPU_X86 || HOST_CPU == CPU_X64
+	// ARM CPUs already return this NaN
+	if (std::isnan(f) && getFpuMode() >= FpuMode::NetplayStandard)
+		return std::numeric_limits<f32>::quiet_NaN();
 #endif
 	return f;
 }
@@ -41,6 +47,9 @@ static inline f64 fixNaN64(f64 f)
 	u64& hex = *(u64 *)&f;
 	if (std::isnan(f))
 		hex = 0x7ff7ffffffffffffll;
+#elif HOST_CPU == CPU_X86 || HOST_CPU == CPU_X64
+	if (std::isnan(f) && getFpuMode() >= FpuMode::NetplayStandard)
+		return std::numeric_limits<f64>::quiet_NaN();
 #endif
 	return f;
 }

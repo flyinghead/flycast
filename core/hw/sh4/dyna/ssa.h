@@ -25,6 +25,7 @@
 #include "types.h"
 #include "shil.h"
 #include "blockmanager.h"
+#include "hw/sh4/fpu_mode.h"
 
 class SSAOptimizer
 {
@@ -152,7 +153,8 @@ private:
 
 	void SingleBranchTargetPass()
 	{
-		if (block->read_only)
+		// This changes the cycle count, and read_only depends on the host's page size
+		if (block->read_only && getFpuMode() < FpuMode::NetplayStandard)
 		{
 			bool updateCycles = !skipSingleBranchTarget(block->BranchBlock, true);
 			skipSingleBranchTarget(block->NextBlock, updateCycles);
