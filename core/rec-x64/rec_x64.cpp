@@ -392,12 +392,14 @@ public:
 			case shop_frswap:
 				mov(rax, (uintptr_t)op.rs1.reg_ptr(sh4ctx));
 				mov(rcx, (uintptr_t)op.rd.reg_ptr(sh4ctx));
+				// SSE code is slow while the upper halves of the AVX registers are in use. vzeroupper clears them
 				if (cpu.has(Cpu::tAVX512F))
 				{
 					vmovaps(zmm0, zword[rax]);
 					vmovaps(zmm1, zword[rcx]);
 					vmovaps(zword[rax], zmm1);
 					vmovaps(zword[rcx], zmm0);
+					vzeroupper();
 				}
 				else if (cpu.has(Cpu::tAVX))
 				{
@@ -410,6 +412,7 @@ public:
 					vmovaps(ymm1, yword[rcx + 32]);
 					vmovaps(yword[rax + 32], ymm1);
 					vmovaps(yword[rcx + 32], ymm0);
+					vzeroupper();
 				}
 				else
 				{
