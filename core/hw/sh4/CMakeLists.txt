@@ -33,6 +33,7 @@ target_sources(${PROJECT_NAME} PRIVATE
         modules/tmu.cpp
         modules/ubc.cpp
         modules/wince.h
+        fpu_mode.h
         sh4_cache.h
         sh4_cycles.cpp
         sh4_cycles.h
