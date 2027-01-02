@@ -189,9 +189,6 @@ private:
 	static constexpr u16 LINK_VERSION = 1;
 	// "FC". A request without it comes from an older Flycast
 	static constexpr u16 REQUEST_MAGIC = 0x4346;
-	// The floating point rules. Cabinets use the newest that all of them know
-	static constexpr u16 FPU_LEGACY = 0;	// FpuMode::NetplayLegacy
-	static constexpr u16 FPU_NEWEST = FPU_LEGACY;	// the newest that this Flycast knows
 
 	enum NackReason : u16 {
 		Refused,
@@ -213,11 +210,11 @@ private:
 			struct {
 				u16 magic;
 				u16 linkVersion;
-				u16 newestFpu;	// the newest rules this cabinet knows
+				u16 newestFpu;	// the newest FpuMode this cabinet knows
 			} request;
 			struct {
 				u16 nodeCount;
-				u16 fpu;	// the rules all cabinets use. Only FPU_LEGACY exists, so nobody reads it yet
+				u16 fpu;	// the FpuMode all cabinets use
 			} start;
 			struct {
 				NackReason reason;
