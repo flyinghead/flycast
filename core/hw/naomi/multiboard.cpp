@@ -47,6 +47,9 @@ constexpr int BaseSyncCycles = 836208;	// 4 times per frame
 // That takes up to two syncs: one for the slave to see the switch, one for the master to see the answer.
 constexpr int FastSyncCycles = SH4_MAIN_CLOCK / 5000;	// 0.2 ms
 constexpr int FastSyncCount = 20 * 5000;	// 20 s. The last test comes 12 s after the reset
+// F355: a slave that says "ready" this soon after a bank switch hasn't seen the switch yet.
+// Measured: up to 7 us when it hasn't, 13 us or more when it has
+constexpr u64 OldReadyCycles = SH4_MAIN_CLOCK / 100000;	// 10 us
 constexpr u32 G1_BASE = 0x05F7080;
 constexpr u32 G2_BASE = 0x1010000;
 
@@ -289,6 +292,7 @@ struct SharedMemory
 	std::atomic<u32> syncCount;		// how many times all boards have synced
 	std::atomic<int> syncCycles;	// until the next sync
 	std::atomic<int> fastSyncs;		// how many fast syncs are left
+	std::atomic<bool> readyCleared;	// the master has cleared the ready flags since it last switched banks
 	std::atomic<bool> exit;
 	u16 data[MEM_SIZE];
 	PipeData<std::pair<u16, bool>, 16> keyboardEvents;
@@ -579,16 +583,45 @@ void Multiboard::syncWait()
 	}
 	else
 	{
-		const u16 newStatus = sharedMem->status;
-		if ((newStatus ^ g2status) & 1) {
-			// Bank switch
-			if ((1 << boardId) & newStatus) {
-				DEBUG_LOG(NAOMI, "[%d] Slave gdrom interrupt", boardId);
-				asic_RaiseInterrupt(holly_GDROM_CMD);
-			}
-		}
-		g2status = newStatus;
+		checkBankSwitch();
 	}
+}
+
+// Slaves only
+void Multiboard::checkBankSwitch()
+{
+	const u16 newStatus = sharedMem->status;
+	if ((newStatus ^ g2status) & 1)
+	{
+		switchTime = sh4_sched_now64();
+		if ((1 << boardId) & newStatus)
+		{
+			DEBUG_LOG(NAOMI, "[%d] Slave gdrom interrupt", boardId);
+			asic_RaiseInterrupt(holly_GDROM_CMD);
+		}
+	}
+	g2status = newStatus;
+}
+
+// Slaves only
+void Multiboard::setReady()
+{
+	const u16 readyFlag = 0x10 << boardId;
+	if (!isF355())
+	{
+		sharedMem->status.fetch_or(readyFlag);
+		return;
+	}
+	// F355's slaves keep saying "ready" while they wait for a bank switch. The master switches, then clears the ready flags
+	// and waits for new ones. A slave that runs a little behind could still say "ready" for the old bank after that.
+	// The master would take it as the answer, so ignore it.
+	u16 status = sharedMem->status;
+	do {
+		checkBankSwitch();
+		if (sharedMem->readyCleared && sh4_sched_now64() - switchTime < OldReadyCycles)
+			return;
+		// Check again if the master changed the status meanwhile
+	} while (!sharedMem->status.compare_exchange_weak(status, status | readyFlag));
 }
 
 Multiboard::~Multiboard()
@@ -721,7 +754,7 @@ bool Multiboard::writeG1(u32 addr, u32 data, u32 size)
 				asic_CancelInterrupt(holly_GDROM_CMD);
 				break;
 			case 4: // board ready
-				sharedMem->status.fetch_or(0x10 << boardId);
+				setReady();
 				break;
 			default:
 				break;
@@ -797,6 +830,8 @@ void Multiboard::writeG2Ext(u32 addr, u32 data, u32 size)
 		DEBUG_LOG(NAOMI, "[%d] G2_STATUS write %x", boardId, data);
 		if (isMaster()) {
 			verify(size == 2);
+			// Bit 0 is the bank. Same bank: this write only clears the ready flags
+			sharedMem->readyCleared = ((sharedMem->status ^ data) & 1) == 0;
 			sharedMem->status = data;
 		}
 		break;
