@@ -43,6 +43,10 @@
 using namespace i18n;
 
 constexpr int BaseSyncCycles = 836208;	// 4 times per frame
+// F355 tests the shared memory when it starts: the master switches banks and gives the slaves about 1 ms to answer.
+// That takes up to two syncs: one for the slave to see the switch, one for the master to see the answer.
+constexpr int FastSyncCycles = SH4_MAIN_CLOCK / 5000;	// 0.2 ms
+constexpr int FastSyncCount = 20 * 5000;	// 20 s. The last test comes 12 s after the reset
 constexpr u32 G1_BASE = 0x05F7080;
 constexpr u32 G2_BASE = 0x1010000;
 
@@ -283,6 +287,8 @@ struct SharedMemory
 	std::atomic<bool> boardReady[4];
 	std::atomic<int> boardCount;
 	std::atomic<u32> syncCount;		// how many times all boards have synced
+	std::atomic<int> syncCycles;	// until the next sync
+	std::atomic<int> fastSyncs;		// how many fast syncs are left
 	std::atomic<bool> exit;
 	u16 data[MEM_SIZE];
 	PipeData<std::pair<u16, bool>, 16> keyboardEvents;
@@ -405,13 +411,11 @@ Multiboard::Multiboard()
 	{
 		new (sharedMem) SharedMemory();
 		sharedMem->boardReady[1] = sharedMem->boardReady[2] = sharedMem->boardReady[3] = true;
+		sharedMem->syncCycles = BaseSyncCycles;
+		sharedMem->fastSyncs = FastSyncCount;
 	}
-	if (settings.content.gameId.substr(0, 4) == "F355")
-		syncCycles = BaseSyncCycles / 2;
-	else
-		syncCycles = BaseSyncCycles;
 	schedId = sh4_sched_register(0, schedCallback, this);
-	sh4_sched_request(schedId, syncCycles);
+	sh4_sched_request(schedId, BaseSyncCycles);
 	keyboard = std::make_unique<MultiKeyboard>(sharedMem->keyboardEvents);
 }
 
@@ -419,7 +423,7 @@ int Multiboard::schedCallback(int tag, int cycles, int jitter, void *arg)
 {
 	Multiboard *multiboard = (Multiboard *)arg;
 	multiboard->syncWait();
-	return multiboard->syncCycles;
+	return multiboard->sharedMem->syncCycles;
 }
 
 void Multiboard::startSlave()
@@ -506,6 +510,19 @@ void Multiboard::startSlave()
 
 void sdlReceiveSlaveKeyboardEvent(u16 scancode, bool pressed);
 
+static bool isF355() {
+	return settings.content.gameId.compare(0, 4, "F355") == 0;
+}
+
+// Only one board calls this at each sync. The others use its result
+int Multiboard::nextSyncCycles()
+{
+	if (!isF355() || sharedMem->fastSyncs == 0)
+		return BaseSyncCycles;
+	sharedMem->fastSyncs--;
+	return FastSyncCycles;
+}
+
 void Multiboard::syncWait()
 {
 	if (isMaster() && !slaveStarted) {
@@ -524,6 +541,7 @@ void Multiboard::syncWait()
 			// The last board to arrive releases all of them
 			for (int i = 0; i < sharedMem->boardCount; i++)
 				sharedMem->boardReady[i] = false;
+			sharedMem->syncCycles = nextSyncCycles();
 			sharedMem->syncCount++;
 			sharedMem->cond.notify_all();
 		}
@@ -850,7 +868,10 @@ bool Multiboard::dmaStart()
 void Multiboard::reset()
 {
 	if (isSlave())
+	{
 		sharedMem->status.fetch_and(~(0x10 << boardId));
+		sharedMem->fastSyncs = FastSyncCount;
+	}
 }
 
 void Multiboard::keyboardEvent(u16 code, bool pressed) {

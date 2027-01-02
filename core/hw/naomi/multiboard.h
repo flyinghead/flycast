@@ -50,6 +50,7 @@ private:
 	bool isMaster() const { return boardId == 0; }
 	bool isSlave() const { return boardId != 0; }
 	void startSlave();
+	int nextSyncCycles();
 	static int schedCallback(int tag, int cycles, int jitter, void *arg);
 
 	int boardId = 0;
@@ -64,7 +65,6 @@ private:
 	int boardCount = 0;
 	bool slaveStarted = false;
 	int schedId;
-	int syncCycles;
 	u16 g2status = 0;
 	u16 dmaOffset = 0;
 	std::unique_ptr<struct MultiKeyboard> keyboard;
